@@ -195,6 +195,10 @@ progreso.alCambiar(({ local }) => {
   if (!local && /^#?\/?(avance|errores|plan|rapida|autoevaluacion|modulo\/.*)?$/.test(location.hash)) navegar();
 });
 addEventListener("hashchange", navegar);
+// Tocar la pestaña donde ya estás no cambia la dirección: se regresa arriba para que se note.
+document.querySelectorAll("[data-nav]").forEach((a) => a.addEventListener("click", () => {
+  if (a.hash === (location.hash || "#/")) scrollTo({ top: 0, behavior: "smooth" });
+}));
 document.getElementById("sin-guardar").hidden = !almacen.temporal;
 navegar();
 contarErrores();

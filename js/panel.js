@@ -9,6 +9,7 @@ export function vistaProgreso(modulos, progreso, nube, rapida, dominio) {
   const pendientes = [...ejercicios, ...modulos.flatMap((m) => m.examen), ...rapida.ejercicios].filter((e) => progreso.ejercicio(e.id)?.pendiente).length;
   const el = nodo(`<div>
     <h1 tabindex="-1">Mi avance</h1><p><a href="#/plan">Ver mi plan diario</a></p>
+    <section><h2>Sincronizar entre dispositivos</h2><div class="cuenta"></div></section>
     <dl class="cifras">
       <div><dt>Lecciones vistas</dt><dd>${t.vistas} <small>de ${t.lecciones}</small></dd></div>
       <div><dt>Ejercicios resueltos</dt><dd>${t.resueltos} <small>de ${t.ejercicios}</small></dd></div>
@@ -25,7 +26,6 @@ export function vistaProgreso(modulos, progreso, nube, rapida, dominio) {
     <section><h2>Práctica rápida</h2><dl class="cifras">
       ${rapida.lecciones.map((l) => { const r = resumir(progreso, [], rapida.ejercicios.filter((e) => e.leccion === l.id)); return `<div><dt><a href="#/${l.id}">${esc(l.titulo)}</a></dt><dd>${r.resueltos} <small>de ${r.ejercicios}</small></dd></div>`; }).join("")}
       <div><dt><a href="#/autoevaluacion">Autoevaluación</a></dt><dd>${dominio} <small>%</small></dd></div></dl></section>
-    <section><h2>Sincronizar entre dispositivos</h2><div class="cuenta"></div></section>
     <section><h2>Respaldo</h2>
       <p>Descarga tu progreso en un archivo JSON o recupéralo en otro dispositivo. Al importar se combina con lo que ya tienes.</p>
       <div class="acciones"><button type="button" data-r="exportar">Exportar progreso</button>

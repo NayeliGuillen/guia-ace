@@ -1,5 +1,5 @@
 // Permite abrir la página sin internet. Siempre intenta primero la red para mostrar lo más reciente.
-const CACHE = "ruta-ace-v5";
+const CACHE = "ruta-ace-v6";
 const BASICO = [
   "./", "css/estilos.css", "fuentes/bricolage-latin.woff2", "js/app.js", "js/contenido.js", "js/ejercicios.js", "js/examen.js", "js/firebase-config.js",
   "js/lecciones.js", "js/nube.js", "js/panel.js", "js/plan.js", "js/progreso.js", "js/rapida.js", "js/util.js", "js/validador.js",

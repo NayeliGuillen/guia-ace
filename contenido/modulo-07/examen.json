@@ -1,0 +1,330 @@
+{
+ "preguntas": [
+  {
+   "id": "m07-x01",
+   "leccion": "m07-l01",
+   "seccion": "s2",
+   "titulo": "Una red para dos regiones",
+   "enunciado": "Una aplicación tendrá VMs en `us-central1` y `europe-west1`. Deben hablarse por IP interna con la configuración más simple.",
+   "pregunta": "¿Qué creas?",
+   "opciones": [
+    {
+     "texto": "Una VPC con una subred en cada región",
+     "porque": "La VPC es global: las subredes de una misma red se alcanzan por IP interna."
+    },
+    {
+     "texto": "Dos VPC, una por región, unidas con VPC Network Peering",
+     "porque": "Funciona, pero agrega una conexión que no hace falta."
+    },
+    {
+     "texto": "Dos VPC unidas con Cloud VPN",
+     "porque": "Es más complejo y más caro."
+    },
+    {
+     "texto": "Una VPC con una sola subred que abarque las dos regiones",
+     "porque": "Una subred vive en una sola región."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "En otras nubes las redes son regionales. En Google Cloud, una sola VPC cubre el mundo.",
+   "clave": "“Varias regiones” + “IP interna” + “simple” → una VPC con varias subredes.",
+   "fuente": [
+    "Redes VPC",
+    "https://docs.cloud.google.com/vpc/docs/vpc"
+   ]
+  },
+  {
+   "id": "m07-x02",
+   "leccion": "m07-l01",
+   "seccion": "s2",
+   "titulo": "Sin IP externa, pero con Cloud Storage",
+   "enunciado": "Las VMs de una subred no tienen IP externa por seguridad. Deben leer archivos de Cloud Storage, y nada más de internet.",
+   "pregunta": "¿Qué activas?",
+   "opciones": [
+    {
+     "texto": "Private Google Access en la subred",
+     "porque": "Permite llegar a las APIs de Google sin IP externa."
+    },
+    {
+     "texto": "Cloud NAT",
+     "porque": "También funcionaría, pero abre la salida a todo internet."
+    },
+    {
+     "texto": "Una regla de firewall de entrada desde Cloud Storage",
+     "porque": "La VM inicia la conexión. No hace falta entrada."
+    },
+    {
+     "texto": "VPC Network Peering con la red de Cloud Storage",
+     "porque": "Cloud Storage no se conecta de esa forma."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "La condición “nada más de internet” separa Private Google Access de Cloud NAT.",
+   "clave": "“Sin IP externa” + “APIs de Google” → Private Google Access. “Internet” → Cloud NAT.",
+   "fuente": [
+    "Private Google Access",
+    "https://docs.cloud.google.com/vpc/docs/private-google-access"
+   ]
+  },
+  {
+   "id": "m07-x03",
+   "leccion": "m07-l02",
+   "seccion": "s2",
+   "titulo": "La misma prohibición en toda la empresa",
+   "enunciado": "Seguridad quiere bloquear cierto rango de IPs en todas las VPC de la organización, actuales y futuras. Los equipos no deben poder anularlo.",
+   "pregunta": "¿Qué usas?",
+   "opciones": [
+    {
+     "texto": "Una política de firewall jerárquica en la organización",
+     "porque": "Se evalúa antes que las reglas de cada red, y todos la heredan."
+    },
+    {
+     "texto": "Una regla de VPC con prioridad 0 en cada red",
+     "porque": "Hay que repetirla en cada red, y los equipos pueden borrarla."
+    },
+    {
+     "texto": "Una política de red global asociada a las VPC que existen hoy en la organización",
+     "porque": "No cubre las redes futuras, y se evalúa después de las reglas de VPC."
+    },
+    {
+     "texto": "Un network tag en todas las VMs",
+     "porque": "Quien edita la VM puede quitarlo."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Solo la política jerárquica se hereda y se evalúa primero.",
+   "clave": "“Toda la organización” + “no se puede anular” → política jerárquica.",
+   "fuente": [
+    "Políticas de firewall",
+    "https://docs.cloud.google.com/firewall/docs/firewall-policies-overview"
+   ]
+  },
+  {
+   "id": "m07-x04",
+   "leccion": "m07-l02",
+   "seccion": "s2",
+   "titulo": "Tags que cualquiera cambia",
+   "enunciado": "Las reglas de una red usan network tags. Un desarrollador agregó el tag `db-admin` a su VM y entró a una base de datos. Quieres que solo personas autorizadas asignen esa marca.",
+   "pregunta": "¿Qué propones?",
+   "opciones": [
+    {
+     "texto": "Usar secure tags en políticas de Cloud NGFW y controlar su uso con IAM",
+     "porque": "Asignar un secure tag exige un permiso propio."
+    },
+    {
+     "texto": "Cambiar el nombre del tag por uno más difícil de adivinar",
+     "porque": "Sigue sin haber control: el nombre se ve en la configuración."
+    },
+    {
+     "texto": "Pedir por correo que nadie use ese tag",
+     "porque": "Una petición no es un control."
+    },
+    {
+     "texto": "Bajar la prioridad de la regla a 65534",
+     "porque": "La regla seguiría coincidiendo con el tag."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Los network tags son texto libre. Los secure tags son recursos con permisos.",
+   "clave": "“Controlar quién asigna la etiqueta” → secure tags, o cuentas de servicio.",
+   "fuente": [
+    "Secure tags",
+    "https://docs.cloud.google.com/firewall/docs/tags-firewalls-overview"
+   ]
+  },
+  {
+   "id": "m07-x05",
+   "leccion": "m07-l03",
+   "seccion": "s2",
+   "titulo": "Un solo equipo de redes",
+   "enunciado": "Una empresa tiene 15 proyectos en una organización. Un equipo central debe administrar subredes y firewall, y los demás solo crear VMs en ellas.",
+   "pregunta": "¿Qué diseñas?",
+   "opciones": [
+    {
+     "texto": "Shared VPC, con el equipo central en el host project",
+     "porque": "Centraliza la red y presta subredes a los demás proyectos."
+    },
+    {
+     "texto": "VPC Network Peering entre los 15 proyectos",
+     "porque": "Cada equipo seguiría administrando su red, y serían muchísimas conexiones."
+    },
+    {
+     "texto": "Un solo proyecto para todos los equipos",
+     "porque": "Se pierden la separación de permisos, cuotas y costos."
+    },
+    {
+     "texto": "Una VPC por proyecto y Cloud VPN hacia una red central",
+     "porque": "Más costo y complejidad, sin administración central."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "“Administración central de la red” es la definición de Shared VPC.",
+   "clave": "“Equipo central de redes” + “misma organización” → Shared VPC.",
+   "fuente": [
+    "Shared VPC",
+    "https://docs.cloud.google.com/vpc/docs/shared-vpc"
+   ]
+  },
+  {
+   "id": "m07-x06",
+   "leccion": "m07-l03",
+   "seccion": "s2",
+   "titulo": "A conoce a B, B conoce a C",
+   "enunciado": "La red A tiene peering con B, y B con C. Las VMs de A no llegan a las de C. Los rangos no se repiten y el firewall lo permite.",
+   "pregunta": "¿Qué haces?",
+   "opciones": [
+    {
+     "texto": "Crear un peering directo entre A y C",
+     "porque": "El peering no es transitivo: cada par necesita su propia conexión."
+    },
+    {
+     "texto": "Agregar en B una ruta estática que lleve el tráfico de A hacia C",
+     "porque": "El peering no reenvía tráfico entre dos vecinos."
+    },
+    {
+     "texto": "Cambiar el modo de enrutamiento de B a global",
+     "porque": "Afecta rutas dinámicas, no vuelve transitivo el peering."
+    },
+    {
+     "texto": "Convertir B en modo automático",
+     "porque": "No se puede, y no resolvería nada."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Que B conozca a los dos no los presenta entre sí.",
+   "clave": "“A–B y B–C, pero A no llega a C” → el peering no es transitivo.",
+   "fuente": [
+    "VPC Network Peering",
+    "https://docs.cloud.google.com/vpc/docs/vpc-peering"
+   ]
+  },
+  {
+   "id": "m07-x07",
+   "leccion": "m07-l04",
+   "seccion": "s2",
+   "titulo": "Conectar la oficina esta semana",
+   "enunciado": "Una oficina necesita acceso privado a sus VMs esta misma semana. Mueve unos 200 Mbps, el tráfico debe ir cifrado y se pide 99.99 % de disponibilidad.",
+   "pregunta": "¿Qué configuras?",
+   "opciones": [
+    {
+     "texto": "HA VPN con dos túneles y Cloud Router",
+     "porque": "Se monta en horas, cifra y alcanza 99.99 % con ambos túneles."
+    },
+    {
+     "texto": "Dedicated Interconnect con dos enlaces de 10 Gbps en ubicaciones distintas",
+     "porque": "Tarda semanas, no cifra por defecto y sobra velocidad."
+    },
+    {
+     "texto": "Classic VPN con un túnel",
+     "porque": "Ofrece 99.9 % y ya no es lo recomendado."
+    },
+    {
+     "texto": "IPs externas en las VMs, con firewall para la oficina",
+     "porque": "No es acceso privado, y expone las VMs."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "El plazo descarta Interconnect y el 99.99 % descarta Classic VPN.",
+   "clave": "“Rápido” + “cifrado” + “99.99 %” → HA VPN.",
+   "fuente": [
+    "Cloud VPN",
+    "https://docs.cloud.google.com/network-connectivity/docs/vpn/concepts/overview"
+   ]
+  },
+  {
+   "id": "m07-x08",
+   "leccion": "m07-l04",
+   "seccion": "s2",
+   "titulo": "Lejos de un punto de Google",
+   "enunciado": "Una fábrica necesita una conexión privada, que no pase por internet, de 1 Gbps. No hay un punto de presencia de Google cerca.",
+   "pregunta": "¿Qué eliges?",
+   "opciones": [
+    {
+     "texto": "Partner Interconnect",
+     "porque": "Un proveedor lleva la conexión hasta Google, con velocidades desde 50 Mbps."
+    },
+    {
+     "texto": "Dedicated Interconnect",
+     "porque": "Exige llegar a una instalación de Google y empieza en 10 Gbps."
+    },
+    {
+     "texto": "HA VPN",
+     "porque": "Viaja por internet, que es lo que se quiere evitar."
+    },
+    {
+     "texto": "VPC Network Peering",
+     "porque": "Une redes VPC, no una fábrica con Google Cloud."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Privada, de velocidad media y sin punto cercano: es trabajo de un proveedor.",
+   "clave": "“Sin internet” + “no llegamos a Google” → Partner Interconnect.",
+   "fuente": [
+    "Cloud Interconnect",
+    "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/overview"
+   ]
+  },
+  {
+   "id": "m07-x09",
+   "leccion": "m07-l05",
+   "seccion": "s2",
+   "titulo": "Un sitio local y barato",
+   "enunciado": "Una pizzería tiene su sitio en `southamerica-west1`. Todos sus clientes viven en la misma ciudad. Quiere bajar el costo del tráfico de salida.",
+   "pregunta": "¿Qué cambias?",
+   "opciones": [
+    {
+     "texto": "Usar Standard Tier con recursos regionales",
+     "porque": "El tráfico cuesta menos, y para un público cercano la diferencia es pequeña."
+    },
+    {
+     "texto": "Usar Premium Tier con un balanceador global",
+     "porque": "Cuesta más y resuelve un problema que no tiene."
+    },
+    {
+     "texto": "Mover el sitio a otro continente con precios de cómputo más bajos",
+     "porque": "Estaría lejos de todos sus clientes."
+    },
+    {
+     "texto": "Instalar Cloud VPN para cada cliente",
+     "porque": "No tiene sentido para un sitio público."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Público local y prioridad en el costo: es el caso ideal de Standard.",
+   "clave": "“Una región” + “bajar costo de red” → Standard Tier.",
+   "fuente": [
+    "Niveles de servicio de red",
+    "https://docs.cloud.google.com/network-tiers/docs/overview"
+   ]
+  },
+  {
+   "id": "m07-x10",
+   "leccion": "m07-l05",
+   "seccion": "s2",
+   "titulo": "Clientes en todo el mundo",
+   "enunciado": "Una aplicación de videollamadas atiende a personas en cuatro continentes. La queja principal es la demora variable. El costo es secundario.",
+   "pregunta": "¿Qué nivel de red usas?",
+   "opciones": [
+    {
+     "texto": "Premium Tier",
+     "porque": "El tráfico entra a la red de Google cerca de cada persona y evita internet público."
+    },
+    {
+     "texto": "Standard Tier con más VMs",
+     "porque": "Más VMs no acortan el camino por internet."
+    },
+    {
+     "texto": "Standard Tier en cada región, con DNS que reparta entre ellas",
+     "porque": "Mejora algo, pero el tráfico sigue por internet público."
+    },
+    {
+     "texto": "Cualquiera, porque el nivel solo cambia el precio",
+     "porque": "También cambia el camino, y con él la velocidad."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "La red privada de Google da menos demora y más estabilidad.",
+   "clave": "“Usuarios globales” + “baja latencia” → Premium Tier."
+  }
+ ]
+}

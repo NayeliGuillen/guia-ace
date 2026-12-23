@@ -1,0 +1,234 @@
+{
+ "ejercicios": [
+  {
+   "id": "m08-e01",
+   "leccion": "m08-l01",
+   "tipo": "huecos",
+   "titulo": "La herramienta de cada quien",
+   "enunciado": "Escribe `Terraform`, `Helm` o `Config Connector`.",
+   "plantilla": "Instalar una aplicación en GKE desde un chart: {{1}}\n\nCrear un bucket aplicando YAML con kubectl: {{2}}\n\nCrear redes y VMs en Google Cloud y en otra nube: {{3}}",
+   "respuestas": [
+    [
+     "Helm"
+    ],
+    [
+     "Config Connector"
+    ],
+    [
+     "Terraform"
+    ]
+   ],
+   "pistas": [
+    "Una instala paquetes llamados charts.",
+    "Otra crea recursos de Google Cloud con YAML de Kubernetes.",
+    "La general funciona con varias nubes."
+   ],
+   "explicacion": "Helm instala aplicaciones en Kubernetes. Config Connector crea recursos de Google Cloud desde Kubernetes."
+  },
+  {
+   "id": "m08-e02",
+   "leccion": "m08-l02",
+   "tipo": "ordenar",
+   "titulo": "El ciclo completo",
+   "enunciado": "Ordena los pasos para crear un bucket con Terraform.",
+   "pasos": [
+    {
+     "id": "a",
+     "texto": "Escribir `main.tf`"
+    },
+    {
+     "id": "b",
+     "texto": "`terraform init`"
+    },
+    {
+     "id": "c",
+     "texto": "`terraform plan`"
+    },
+    {
+     "id": "d",
+     "texto": "`terraform apply`"
+    }
+   ],
+   "pistas": [
+    "Primero hay que tener un archivo.",
+    "`init` descarga lo necesario.",
+    "Se revisa antes de aplicar."
+   ],
+   "explicacion": "Escribir, preparar, revisar, aplicar. Ese orden evita sorpresas.",
+   "dependencias": [
+    [
+     "a",
+     "b"
+    ],
+    [
+     "b",
+     "c"
+    ],
+    [
+     "c",
+     "d"
+    ]
+   ]
+  },
+  {
+   "id": "m08-e03",
+   "leccion": "m08-l02",
+   "tipo": "comando",
+   "titulo": "Mira antes de tocar",
+   "enunciado": "Muestra qué cambiaría Terraform, sin modificar nada.",
+   "solucion": "terraform plan",
+   "salida": "Plan: 1 to add, 0 to change, 0 to destroy.",
+   "pistas": [
+    "No quieres aplicar.",
+    "La palabra es `plan`.",
+    "Son dos palabras."
+   ],
+   "explicacion": "`plan` solo compara. Nada cambia hasta `apply`."
+  },
+  {
+   "id": "m08-e04",
+   "leccion": "m08-l02",
+   "tipo": "diagnostico",
+   "titulo": "Un cambio pequeño, un gran riesgo",
+   "enunciado": "Solo cambiaste la región de la base de datos de producción en el archivo.",
+   "error": "$ terraform plan\n  # google_sql_database_instance.tienda must be replaced\n-/+ resource \"google_sql_database_instance\" \"tienda\" {\n      ~ region = \"us-central1\" -> \"us-east1\" # forces replacement\n    }\n\nPlan: 1 to add, 0 to change, 1 to destroy.",
+   "pregunta": "¿Qué pasará si aplicas?",
+   "opciones": [
+    {
+     "texto": "Se borrará la base y se creará otra vacía",
+     "porque": "`-/+` y “forces replacement” significan borrar y crear."
+    },
+    {
+     "texto": "La base se moverá a la otra región con sus datos",
+     "porque": "La región no se cambia en vivo."
+    },
+    {
+     "texto": "No pasará nada, porque `0 to change`",
+     "porque": "Dice 1 para agregar y 1 para destruir."
+    },
+    {
+     "texto": "Habrá dos bases al mismo tiempo",
+     "porque": "La anterior se destruye."
+    }
+   ],
+   "correcta": 0,
+   "pistas": [
+    "Mira el símbolo `-/+`.",
+    "La región no se puede cambiar en una base que ya existe.",
+    "¿Qué pasa con los datos?"
+   ],
+   "explicacion": "Hay propiedades que no se pueden cambiar en vivo. Terraform las resuelve reemplazando el recurso."
+  },
+  {
+   "id": "m08-e05",
+   "leccion": "m08-l03",
+   "tipo": "opcion",
+   "titulo": "Dos personas, dos estados",
+   "enunciado": "Ana y Beto usan los mismos archivos, pero cada uno tiene `terraform.tfstate` en su computadora. Beto recibe errores de que los recursos ya existen.",
+   "pregunta": "¿Qué lo resuelve?",
+   "opciones": [
+    {
+     "texto": "Un backend remoto en un bucket de Cloud Storage",
+     "porque": "Comparten el mismo estado, con bloqueo."
+    },
+    {
+     "texto": "Que Beto cambie los nombres de los recursos",
+     "porque": "Crearía duplicados."
+    },
+    {
+     "texto": "Subir `terraform.tfstate` a Git",
+     "porque": "No bloquea y puede exponer contraseñas."
+    },
+    {
+     "texto": "Que solo Ana use Terraform",
+     "porque": "Evita el problema, pero el estado sigue en una sola computadora."
+    }
+   ],
+   "correcta": 0,
+   "pistas": [
+    "Beto tiene los mismos archivos que Ana.",
+    "¿Qué no comparten?",
+    "El estado de Beto está vacío."
+   ],
+   "explicacion": "Un estado remoto da a todos la misma lista y evita que apliquen al mismo tiempo."
+  },
+  {
+   "id": "m08-e06",
+   "leccion": "m08-l03",
+   "tipo": "fichas",
+   "titulo": "Adopta el bucket",
+   "enunciado": "Trae al estado el bucket `fotos-tienda-4821`, que en tus archivos es `google_storage_bucket.fotos`.",
+   "solucion": "terraform import google_storage_bucket.fotos fotos-tienda-4821",
+   "distractores": [
+    "apply",
+    "gs://fotos",
+    "google_compute_instance.fotos"
+   ],
+   "pistas": [
+    "El verbo es `import`.",
+    "Primero el nombre en tus archivos.",
+    "Después el identificador real."
+   ],
+   "explicacion": "Importar no crea nada: solo anota en el estado."
+  },
+  {
+   "id": "m08-e07",
+   "leccion": "m08-l04",
+   "tipo": "huecos",
+   "titulo": "¿A quién le pides ayuda?",
+   "enunciado": "Escribe `Gemini Cloud Assist`, `Gemini CLI` o `App Design Center`.",
+   "plantilla": "Preguntar en la consola por qué falla una VM: {{1}}\n\nPedir desde la terminal un script: {{2}}\n\nDibujar la arquitectura y obtener Terraform: {{3}}",
+   "respuestas": [
+    [
+     "Gemini Cloud Assist",
+     "Cloud Assist"
+    ],
+    [
+     "Gemini CLI"
+    ],
+    [
+     "App Design Center"
+    ]
+   ],
+   "pistas": [
+    "Uno trabaja en la terminal.",
+    "Otro es un lienzo visual con plantillas.",
+    "El tercero conoce tus recursos y ayuda en la consola."
+   ],
+   "explicacion": "Terminal → Gemini CLI. Lienzo → App Design Center. Consola → Gemini Cloud Assist."
+  },
+  {
+   "id": "m08-e08",
+   "leccion": "m08-l04",
+   "tipo": "opcion",
+   "titulo": "El comando que te propone la IA",
+   "enunciado": "Pides “que mi compañera pueda ver las VMs” y el asistente propone darle `roles/owner` en el proyecto.",
+   "pregunta": "¿Qué haces?",
+   "opciones": [
+    {
+     "texto": "Cambiarlo por `roles/compute.viewer`",
+     "porque": "Permite ver VMs y nada más."
+    },
+    {
+     "texto": "Ejecutarlo, porque resuelve lo pedido",
+     "porque": "Da control total del proyecto."
+    },
+    {
+     "texto": "Ejecutarlo y quitarlo la semana próxima",
+     "porque": "Durante ese tiempo tendría control total."
+    },
+    {
+     "texto": "Darle tu contraseña",
+     "porque": "Nunca compartas tu cuenta."
+    }
+   ],
+   "correcta": 0,
+   "pistas": [
+    "Funciona, pero ¿es lo mínimo?",
+    "Solo necesita ver.",
+    "Hay un rol de lectura de Compute Engine."
+   ],
+   "explicacion": "Que un comando funcione no significa que sea correcto. Aplica el mínimo privilegio."
+  }
+ ]
+}

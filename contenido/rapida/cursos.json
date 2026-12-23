@@ -1,0 +1,17 @@
+{
+  "cursos": [
+    { "titulo": "Implementing Cloud Load Balancing for Compute Engine", "plantilla": 648, "tema": "Balanceo de carga. Acompaña al módulo 1" },
+    { "titulo": "Google Cloud Fundamentals: Core Infrastructure", "plantilla": 60, "tema": "Conceptos básicos de Google Cloud" },
+    { "titulo": "Set Up an App Dev Environment on Google Cloud", "plantilla": 637, "tema": "Primeros laboratorios de almacenamiento, IAM y funciones" },
+    { "titulo": "Essential Google Cloud Infrastructure: Foundation", "plantilla": 50, "tema": "Redes VPC y máquinas virtuales" },
+    { "titulo": "Essential Google Cloud Infrastructure: Core Services", "plantilla": 49, "tema": "IAM, almacenamiento, facturación y monitoreo" },
+    { "titulo": "Elastic Google Cloud Infrastructure: Scaling and Automation", "plantilla": 178, "tema": "Conectividad, balanceo, autoscaling y Terraform" },
+    { "titulo": "Develop Your Google Cloud Network", "plantilla": 625, "tema": "Práctica de redes" },
+    { "titulo": "Build a Secure Google Cloud Network", "plantilla": 654, "tema": "Seguridad de redes" },
+    { "titulo": "Implement Cloud Security Fundamentals on Google Cloud", "plantilla": 645, "tema": "IAM y cuentas de servicio" },
+    { "titulo": "Getting Started with Google Kubernetes Engine", "plantilla": 2, "tema": "GKE y contenedores" },
+    { "titulo": "Build Infrastructure with Terraform on Google Cloud", "plantilla": 636, "tema": "Infraestructura como código" },
+    { "titulo": "Google Cloud Architecture: Design Principles", "plantilla": 41, "tema": "Diseño de soluciones. Va más allá del ACE" },
+    { "titulo": "Create Your First Gemini Application", "plantilla": 1586, "tema": "Herramientas de IA" }
+  ]
+}

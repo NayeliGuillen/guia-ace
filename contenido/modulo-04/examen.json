@@ -1,0 +1,351 @@
+{
+ "preguntas": [
+  {
+   "id": "m04-x01",
+   "leccion": "m04-l01",
+   "seccion": "s2",
+   "titulo": "Una API con horas vacías",
+   "enunciado": "Una startup tiene una API sin estado en un contenedor. Recibe mucho tráfico de día y nada de noche. Quiere pagar lo menos posible y no administrar servidores.",
+   "pregunta": "¿Qué servicio recomiendas?",
+   "opciones": [
+    {
+     "texto": "Cloud Run",
+     "porque": "Baja a cero cuando no hay visitas y crece solo cuando llegan."
+    },
+    {
+     "texto": "Un managed instance group con autoscaling y un mínimo de 1 VM",
+     "porque": "Siempre queda una VM cobrando, y hay que mantener su sistema operativo."
+    },
+    {
+     "texto": "Un clúster de GKE Standard con autoscaling de nodos",
+     "porque": "Hay que administrar nodos y siempre queda parte del clúster encendida."
+    },
+    {
+     "texto": "Una VM Spot",
+     "porque": "Google puede quitártela en cualquier momento, y no crece sola."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Tres pistas apuntan al mismo lugar: contenedor, bajar a cero y no administrar servidores.",
+   "clave": "“Contenedor sin estado” + “bajar a cero” → Cloud Run.",
+   "fuente": [
+    "Qué es Cloud Run",
+    "https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run"
+   ]
+  },
+  {
+   "id": "m04-x02",
+   "leccion": "m04-l01",
+   "seccion": "s2",
+   "titulo": "Entrenar un modelo grande",
+   "enunciado": "Un equipo entrena desde cero un modelo de lenguaje con JAX durante varias semanas. Casi todo el trabajo son multiplicaciones de matrices.",
+   "pregunta": "¿Qué acelerador se ajusta mejor?",
+   "opciones": [
+    {
+     "texto": "TPU",
+     "porque": "Está diseñada para entrenar modelos grandes con multiplicaciones de matrices, y JAX la aprovecha."
+    },
+    {
+     "texto": "CPU de alta memoria, con muchas VMs en paralelo",
+     "porque": "Haría el cálculo muchísimo más lento y saldría más caro."
+    },
+    {
+     "texto": "SSD local conectado a cada VM",
+     "porque": "Acelera la lectura de datos, no el cálculo."
+    },
+    {
+     "texto": "Una GPU para estaciones de trabajo gráficas",
+     "porque": "Está pensada para gráficos, no para entrenar un modelo durante semanas."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Las GPUs también entrenan modelos, pero ninguna otra opción de la lista ofrece una adecuada para este trabajo.",
+   "clave": "“Modelo grande” + “matrices” + JAX → TPU. “Gráficos o video” → GPU."
+  },
+  {
+   "id": "m04-x03",
+   "leccion": "m04-l02",
+   "seccion": "s2",
+   "titulo": "¿Dónde guardar las imágenes?",
+   "enunciado": "Tu equipo empieza un proyecto con contenedores. Necesita un lugar privado para sus imágenes, con permisos de IAM y búsqueda de vulnerabilidades. Quiere el producto que Google recomienda hoy.",
+   "pregunta": "¿Cuál usas?",
+   "opciones": [
+    {
+     "texto": "Artifact Registry",
+     "porque": "Es el registro actual, con permisos por repositorio y análisis de vulnerabilidades."
+    },
+    {
+     "texto": "Container Registry",
+     "porque": "Fue reemplazado. No conviene para algo nuevo."
+    },
+    {
+     "texto": "Un bucket de Cloud Storage con acceso público de lectura",
+     "porque": "No es un registro de imágenes, y además sería público."
+    },
+    {
+     "texto": "Filestore",
+     "porque": "Es un sistema de archivos compartido para VMs."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Artifact Registry guarda imágenes y también paquetes de otros lenguajes.",
+   "clave": "“Guardar imágenes de contenedor” → Artifact Registry, no Container Registry.",
+   "fuente": [
+    "Transición desde Container Registry",
+    "https://docs.cloud.google.com/artifact-registry/docs/transition/transition-from-gcr"
+   ]
+  },
+  {
+   "id": "m04-x04",
+   "leccion": "m04-l02",
+   "seccion": "s2",
+   "titulo": "Construir sin Docker instalado",
+   "enunciado": "Una desarrolladora tiene el código y un Dockerfile, pero la empresa no permite instalar Docker en las computadoras. Debe dejar la imagen en Artifact Registry.",
+   "pregunta": "¿Qué comando usa?",
+   "opciones": [
+    {
+     "texto": "`gcloud builds submit --tag=RUTA_DE_LA_IMAGEN .`",
+     "porque": "Cloud Build construye en la nube y guarda la imagen."
+    },
+    {
+     "texto": "`docker build -t RUTA_DE_LA_IMAGEN . && docker push RUTA_DE_LA_IMAGEN`",
+     "porque": "Funciona solo si Docker está instalado."
+    },
+    {
+     "texto": "`gcloud compute images create`",
+     "porque": "Crea una imagen de disco para VMs, no una de contenedor."
+    },
+    {
+     "texto": "`gcloud storage cp Dockerfile gs://imagenes`",
+     "porque": "Solo copia un archivo. No construye nada."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "`gcloud builds submit` empaqueta la carpeta y hace todo el trabajo en Cloud Build.",
+   "clave": "“Construir en la nube” → Cloud Build. No confundas imágenes de **contenedor** con imágenes de **disco**."
+  },
+  {
+   "id": "m04-x05",
+   "leccion": "m04-l03",
+   "seccion": "s2",
+   "titulo": "La primera visita tarda mucho",
+   "enunciado": "Un servicio de Cloud Run responde rápido casi siempre, pero la primera solicitud después de un rato sin visitas tarda 8 segundos. El negocio acepta pagar un poco más para evitarlo.",
+   "pregunta": "¿Qué cambias?",
+   "opciones": [
+    {
+     "texto": "Configurar `--min-instances=1`",
+     "porque": "Siempre queda una copia lista, así que nadie espera el arranque."
+    },
+    {
+     "texto": "Configurar `--max-instances=1` para que todas las solicitudes lleguen a la misma copia",
+     "porque": "Limita el crecimiento y no evita que baje a cero."
+    },
+    {
+     "texto": "Subir el tiempo máximo de solicitud a 60 minutos",
+     "porque": "Permite esperar más, pero la espera sigue."
+    },
+    {
+     "texto": "Mover el servicio a otra región",
+     "porque": "El arranque tarda igual en otra región."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "La demora se llama cold start: hay que crear una copia desde cero.",
+   "clave": "“Primera solicitud lenta” → cold start → instancias mínimas.",
+   "fuente": [
+    "Instancias mínimas",
+    "https://docs.cloud.google.com/run/docs/configuring/min-instances"
+   ]
+  },
+  {
+   "id": "m04-x06",
+   "leccion": "m04-l03",
+   "seccion": "s2",
+   "titulo": "Un informe cada noche",
+   "enunciado": "Un contenedor genera un informe durante 3 horas y termina. Debe correr todos los días a las 2:00. No recibe solicitudes web.",
+   "pregunta": "¿Cómo lo ejecutas con la menor administración?",
+   "opciones": [
+    {
+     "texto": "Un Cloud Run job activado por Cloud Scheduler",
+     "porque": "Un job corre hasta terminar, admite horas de trabajo y no deja nada encendido."
+    },
+    {
+     "texto": "Un Cloud Run service que Cloud Scheduler visite cada noche a las 2:00",
+     "porque": "Una solicitud dura como máximo 60 minutos."
+    },
+    {
+     "texto": "Una VM encendida todo el día con una tarea de cron",
+     "porque": "Funciona, pero pagas 24 horas y mantienes el sistema."
+    },
+    {
+     "texto": "Una Cloud Run function activada por HTTP",
+     "porque": "Tiene el mismo límite de 60 minutos."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Una tarea con principio y fin es un job. El programador solo lo arranca.",
+   "clave": "“Empieza y termina”, “no recibe solicitudes” → Cloud Run job.",
+   "fuente": [
+    "Crear jobs",
+    "https://docs.cloud.google.com/run/docs/create-jobs"
+   ]
+  },
+  {
+   "id": "m04-x07",
+   "leccion": "m04-l03",
+   "seccion": "s2",
+   "titulo": "Una API solo para otro servicio",
+   "enunciado": "El servicio `pagos` de Cloud Run solo debe aceptar llamadas del servicio `web`, que usa su propia cuenta de servicio. Nadie más en internet debe poder usarlo.",
+   "pregunta": "¿Qué haces?",
+   "opciones": [
+    {
+     "texto": "Quitar el acceso público y dar Cloud Run Invoker a la cuenta de servicio de `web`",
+     "porque": "IAM verifica la identidad de quien llama y rechaza a los demás."
+    },
+    {
+     "texto": "Permitir acceso público y no compartir la URL con nadie fuera del equipo de desarrollo",
+     "porque": "Una URL secreta no es un control. Cualquiera que la descubra entra."
+    },
+    {
+     "texto": "Poner una contraseña en una variable de entorno de los dos servicios",
+     "porque": "Obliga a escribir y rotar tu propio control, y queda a la vista."
+    },
+    {
+     "texto": "Dar el rol Editor a la cuenta de servicio de `web`",
+     "porque": "Da muchísimos permisos que no hacen falta."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Cloud Run verifica IAM antes de que la solicitud llegue a tu código.",
+   "clave": "“Solo este servicio puede llamar” → sin acceso público + `roles/run.invoker`."
+  },
+  {
+   "id": "m04-x08",
+   "leccion": "m04-l04",
+   "seccion": "s2",
+   "titulo": "Miniaturas automáticas",
+   "enunciado": "Cada vez que alguien sube una foto a un bucket hay que crear una miniatura. Es un código de 40 líneas en Python y se suben unas 200 fotos al día, en momentos imprevisibles.",
+   "pregunta": "¿Cuál es la opción más simple y barata?",
+   "opciones": [
+    {
+     "texto": "Una Cloud Run function activada por el evento de Cloud Storage",
+     "porque": "Corre solo cuando llega una foto y pagas unos segundos de uso."
+    },
+    {
+     "texto": "Una VM que revise el bucket cada minuto en busca de fotos nuevas",
+     "porque": "Paga las 24 horas y hay que mantenerla."
+    },
+    {
+     "texto": "Un clúster de GKE con un Pod que escuche los cambios",
+     "porque": "Es demasiada infraestructura para 40 líneas."
+    },
+    {
+     "texto": "Un Cloud Run job programado cada noche",
+     "porque": "Las miniaturas aparecerían al día siguiente."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Código pequeño que reacciona a un cambio: es el caso típico de una función.",
+   "clave": "“Cuando ocurra X, ejecutar poco código” → Cloud Run functions.",
+   "fuente": [
+    "Cloud Run functions",
+    "https://docs.cloud.google.com/functions/docs/concepts/overview"
+   ]
+  },
+  {
+   "id": "m04-x09",
+   "leccion": "m04-l04",
+   "seccion": "s2",
+   "titulo": "Más que una función",
+   "enunciado": "Una función HTTP creció: ahora necesita una biblioteca del sistema que no está en el entorno de Python y varias rutas web. El equipo quiere seguir sin administrar servidores.",
+   "pregunta": "¿Qué propones?",
+   "opciones": [
+    {
+     "texto": "Un servicio de Cloud Run con su propio contenedor",
+     "porque": "El Dockerfile permite instalar cualquier biblioteca, y sigue sin servidores."
+    },
+    {
+     "texto": "Una función con más memoria y un tiempo máximo mayor",
+     "porque": "La biblioteca del sistema seguiría faltando."
+    },
+    {
+     "texto": "Una VM de Compute Engine con la biblioteca instalada a mano",
+     "porque": "Funciona, pero hay que administrar el servidor."
+    },
+    {
+     "texto": "Dividirla en 12 funciones, una por ruta",
+     "porque": "Complica el proyecto y la biblioteca sigue sin estar."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Cuando necesitas controlar el entorno, pasas de función a contenedor sin dejar Cloud Run.",
+   "clave": "“Dependencias del sistema” + “sin servidores” → contenedor en Cloud Run."
+  },
+  {
+   "id": "m04-x10",
+   "leccion": "m04-l05",
+   "seccion": "s2",
+   "titulo": "Un pedido, tres sistemas",
+   "enunciado": "Al llegar un pedido hay que avisar a Facturación, Inventario y Envíos. Si uno está caído, los otros deben seguir, y el caído debe recibir sus mensajes al volver.",
+   "pregunta": "¿Qué diseñas?",
+   "opciones": [
+    {
+     "texto": "Un tema de Pub/Sub con una suscripción por sistema",
+     "porque": "Cada uno recibe su copia y, si está caído, los mensajes lo esperan."
+    },
+    {
+     "texto": "Un tema de Pub/Sub con una sola suscripción que compartan los tres sistemas",
+     "porque": "Los mensajes se repartirían: cada pedido llegaría a uno solo."
+    },
+    {
+     "texto": "Que la tienda llame por HTTP a los tres, uno tras otro",
+     "porque": "Si uno está caído, el pedido falla o se retrasa."
+    },
+    {
+     "texto": "Tres temas y que la tienda publique en cada uno",
+     "porque": "Funciona, pero hay que cambiar la tienda cada vez que se agregue un sistema."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Una suscripción por receptor da copias independientes. Una suscripción compartida reparte el trabajo.",
+   "clave": "“Todos deben recibirlo” → una suscripción por sistema. “Repartir trabajo” → una suscripción compartida.",
+   "fuente": [
+    "Pub/Sub",
+    "https://docs.cloud.google.com/pubsub/docs/overview"
+   ]
+  },
+  {
+   "id": "m04-x11",
+   "leccion": "m04-l05",
+   "seccion": "s2",
+   "titulo": "Reaccionar a un cambio en Google Cloud",
+   "enunciado": "Cuando alguien suba un archivo a un bucket, un servicio de Cloud Run que ya existe debe procesarlo. Quieres la menor cantidad de código adicional.",
+   "pregunta": "¿Qué configuras?",
+   "opciones": [
+    {
+     "texto": "Un trigger de Eventarc con el evento `finalized` del bucket",
+     "porque": "Conecta el evento con el servicio sin escribir código."
+    },
+    {
+     "texto": "Una tarea de Cloud Scheduler que llame al servicio cada minuto",
+     "porque": "Revisa aunque no haya nada nuevo, y el servicio tendría que buscar los cambios."
+    },
+    {
+     "texto": "Una política de ciclo de vida en el bucket que invoque el servicio",
+     "porque": "El ciclo de vida borra o cambia de clase, no invoca servicios."
+    },
+    {
+     "texto": "Un script en una VM que compare la lista de archivos",
+     "porque": "Es más código y otra máquina que mantener."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Eventarc existe para llevar eventos de Google Cloud a un destino.",
+   "clave": "“Evento de un servicio de Google → Cloud Run” → Eventarc.",
+   "fuente": [
+    "Activadores de Cloud Storage",
+    "https://docs.cloud.google.com/run/docs/triggering/storage-triggers"
+   ]
+  }
+ ]
+}

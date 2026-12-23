@@ -1,0 +1,25 @@
+{
+  "puntos": [
+    { "id": "chk-s1-1", "seccion": "s1", "texto": "Explico la jerarquía: organización, carpetas, proyectos y recursos." },
+    { "id": "chk-s1-2", "seccion": "s1", "texto": "Sé qué hace y qué no hace un presupuesto de facturación." },
+    { "id": "chk-s1-3", "seccion": "s1", "texto": "Distingo las cuotas de asignación de las cuotas de tasa." },
+    { "id": "chk-s1-4", "seccion": "s1", "texto": "Sé exportar los datos de facturación a BigQuery." },
+    { "id": "chk-s1-5", "seccion": "s1", "texto": "Habilito una API y configuro proyecto, región y zona con gcloud." },
+    { "id": "chk-s2-1", "seccion": "s2", "texto": "Elijo entre Compute Engine, GKE, Cloud Run y Cloud Run functions." },
+    { "id": "chk-s2-2", "seccion": "s2", "texto": "Elijo entre Cloud SQL, Spanner, Bigtable, Firestore y BigQuery." },
+    { "id": "chk-s2-3", "seccion": "s2", "texto": "Conozco las clases de Cloud Storage y su permanencia mínima." },
+    { "id": "chk-s2-4", "seccion": "s2", "texto": "Elijo un balanceador según el tráfico y quién se conecta." },
+    { "id": "chk-s2-5", "seccion": "s2", "texto": "Creo un managed instance group desde una plantilla." },
+    { "id": "chk-s2-6", "seccion": "s2", "texto": "Distingo una VPC en modo automático de una personalizada." },
+    { "id": "chk-s3-1", "seccion": "s3", "texto": "Diagnostico un error de conexión: firewall, servicio o backend." },
+    { "id": "chk-s3-2", "seccion": "s3", "texto": "Creo, programo y restauro instantáneas de disco." },
+    { "id": "chk-s3-3", "seccion": "s3", "texto": "Conecto `kubectl` a un clúster y reviso nodos, Pods y Services." },
+    { "id": "chk-s3-4", "seccion": "s3", "texto": "Divido el tráfico entre versiones de Cloud Run." },
+    { "id": "chk-s3-5", "seccion": "s3", "texto": "Sé para qué sirven el Ops Agent y las alertas de Cloud Monitoring." },
+    { "id": "chk-s3-6", "seccion": "s3", "texto": "Envío registros a Cloud Storage, BigQuery o Pub/Sub con un sink." },
+    { "id": "chk-s4-1", "seccion": "s4", "texto": "Elijo entre roles básicos, predefinidos y personalizados." },
+    { "id": "chk-s4-2", "seccion": "s4", "texto": "Explico la herencia de permisos y las políticas de denegación." },
+    { "id": "chk-s4-3", "seccion": "s4", "texto": "Uso cuentas de servicio sin descargar llaves." },
+    { "id": "chk-s4-4", "seccion": "s4", "texto": "Distingo los registros de Admin Activity de los de Data Access." }
+  ]
+}

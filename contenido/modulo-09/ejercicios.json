@@ -1,0 +1,264 @@
+{
+ "ejercicios": [
+  {
+   "id": "m09-e01",
+   "leccion": "m09-l01",
+   "tipo": "comando",
+   "titulo": "Entra por recepción",
+   "enunciado": "Conéctate por SSH a una VM sin IP externa.",
+   "datos": [
+    "VM: `web-1`",
+    "Zona: `us-central1-a`"
+   ],
+   "solucion": "gcloud compute ssh web-1 --zone=us-central1-a --tunnel-through-iap",
+   "salida": "ana@web-1:~$",
+   "pistas": [
+    "Es `gcloud compute ssh`.",
+    "Hace falta la zona.",
+    "El túnel se pide con `--tunnel-through-iap`."
+   ],
+   "explicacion": "IAP verifica tu identidad antes de abrir el túnel."
+  },
+  {
+   "id": "m09-e02",
+   "leccion": "m09-l01",
+   "tipo": "diagnostico",
+   "titulo": "El túnel no llega",
+   "enunciado": "Tienes el rol IAP-secured Tunnel User y la VM está encendida.",
+   "error": "$ gcloud compute ssh web-1 --zone=us-central1-a --tunnel-through-iap\nERROR: (gcloud.compute.start-iap-tunnel) Error while connecting [4003: 'failed to connect to backend'].",
+   "pregunta": "¿Qué falta?",
+   "opciones": [
+    {
+     "texto": "Permitir `tcp:22` desde `35.235.240.0/20`",
+     "porque": "Es el rango desde el que IAP se conecta a las VMs."
+    },
+    {
+     "texto": "Permitir `tcp:22` desde tu IP",
+     "porque": "Con IAP, la VM no ve tu IP."
+    },
+    {
+     "texto": "Asignar una IP externa",
+     "porque": "IAP existe para no necesitarla."
+    },
+    {
+     "texto": "El rol Owner",
+     "porque": "Un problema de permisos daría 4033."
+    }
+   ],
+   "correcta": 0,
+   "pistas": [
+    "El mensaje habla del backend, no de permisos.",
+    "¿Desde qué IPs llega IAP?",
+    "Revisa el firewall del puerto 22."
+   ],
+   "explicacion": "IAP llega desde `35.235.240.0/20`. Si el firewall no lo permite, el túnel no alcanza la VM."
+  },
+  {
+   "id": "m09-e03",
+   "leccion": "m09-l02",
+   "tipo": "ordenar",
+   "titulo": "Más memoria para la VM",
+   "enunciado": "Ordena los pasos para cambiar el tipo de máquina.",
+   "pasos": [
+    {
+     "id": "a",
+     "texto": "Avisar de la interrupción"
+    },
+    {
+     "id": "b",
+     "texto": "`gcloud compute instances stop`"
+    },
+    {
+     "id": "c",
+     "texto": "`gcloud compute instances set-machine-type`"
+    },
+    {
+     "id": "d",
+     "texto": "`gcloud compute instances start`"
+    },
+    {
+     "id": "e",
+     "texto": "Comprobar que la aplicación responde"
+    }
+   ],
+   "pistas": [
+    "Encendida no se puede.",
+    "El cambio va en medio.",
+    "Al final comprueba que el servicio responde."
+   ],
+   "explicacion": "Detener, cambiar, encender y comprobar. Avisa antes: hay una interrupción.",
+   "dependencias": [
+    [
+     "a",
+     "b"
+    ],
+    [
+     "b",
+     "c"
+    ],
+    [
+     "c",
+     "d"
+    ],
+    [
+     "d",
+     "e"
+    ]
+   ]
+  },
+  {
+   "id": "m09-e04",
+   "leccion": "m09-l02",
+   "tipo": "fichas",
+   "titulo": "¿Qué está encendido?",
+   "enunciado": "Lista las VMs que están en `RUNNING`.",
+   "solucion": "gcloud compute instances list --filter=status=RUNNING",
+   "distractores": [
+    "describe",
+    "--status=RUNNING",
+    "--zone=RUNNING"
+   ],
+   "pistas": [
+    "El verbo es `list`.",
+    "Hay un flag para filtrar.",
+    "El campo se llama `status`."
+   ],
+   "explicacion": "`--filter` funciona en casi todos los `list` de gcloud."
+  },
+  {
+   "id": "m09-e05",
+   "leccion": "m09-l03",
+   "tipo": "comando",
+   "titulo": "Se acaba el espacio",
+   "enunciado": "Amplía el disco a 200 GB.",
+   "datos": [
+    "Disco: `datos-1`",
+    "Tamaño: `200GB`",
+    "Zona: `us-central1-a`"
+   ],
+   "solucion": "gcloud compute disks resize datos-1 --size=200GB --zone=us-central1-a",
+   "salida": "Updated [.../zones/us-central1-a/disks/datos-1].",
+   "alternativas": [
+    "gcloud compute disks resize datos-1 --size=200 --zone=us-central1-a"
+   ],
+   "pistas": [
+    "El grupo es `gcloud compute disks`.",
+    "El verbo es `resize`.",
+    "El tamaño es el total final."
+   ],
+   "explicacion": "Después, amplía el sistema de archivos dentro de la VM."
+  },
+  {
+   "id": "m09-e06",
+   "leccion": "m09-l04",
+   "tipo": "comando",
+   "titulo": "Una copia antes del cambio",
+   "enunciado": "Crea una instantánea del disco.",
+   "datos": [
+    "Instantánea: `datos-1-antes`",
+    "Disco: `datos-1`",
+    "Zona: `us-central1-a`"
+   ],
+   "solucion": "gcloud compute snapshots create datos-1-antes --source-disk=datos-1 --source-disk-zone=us-central1-a",
+   "salida": "Creating snapshot(s) datos-1-antes...done.",
+   "pistas": [
+    "El grupo es `gcloud compute snapshots`.",
+    "Indica el disco con `--source-disk`.",
+    "La zona del disco va en `--source-disk-zone`."
+   ],
+   "explicacion": "Es tu regreso seguro si el cambio sale mal."
+  },
+  {
+   "id": "m09-e07",
+   "leccion": "m09-l04",
+   "tipo": "huecos",
+   "titulo": "Del horario al disco",
+   "enunciado": "Completa los dos pasos de una copia programada.",
+   "plantilla": "gcloud compute {{1}} create snapshot-schedule diario --region=us-central1 --daily-schedule --start-time=04:00 {{2}}=14\n\ngcloud compute disks {{3}} datos-1 --resource-policies=diario --zone=us-central1-a",
+   "respuestas": [
+    [
+     "resource-policies"
+    ],
+    [
+     "--max-retention-days"
+    ],
+    [
+     "add-resource-policies"
+    ]
+   ],
+   "pistas": [
+    "El horario es una `resource-policy`.",
+    "Se conserva por días.",
+    "El segundo comando conecta el horario al disco."
+   ],
+   "explicacion": "Crear la política no basta: hay que conectarla a cada disco."
+  },
+  {
+   "id": "m09-e08",
+   "leccion": "m09-l05",
+   "tipo": "diagnostico",
+   "titulo": "El grupo crece sin necesidad",
+   "enunciado": "Cada VM tarda 3 minutos en arrancar y usa mucha CPU mientras lo hace. `--cool-down-period` está en 60.",
+   "error": "NAME         STATUS   CPU   EDAD\ngrupo-web-a  RUNNING  0.35  2h\ngrupo-web-b  RUNNING  0.97  2m\ngrupo-web-c  RUNNING  0.98  1m\nAutoscaler: target 0.60, recommended size 8",
+   "pregunta": "¿Qué ajustas?",
+   "opciones": [
+    {
+     "texto": "Subir `--cool-down-period` a unos 200 segundos",
+     "porque": "Así no confunde el arranque con tráfico."
+    },
+    {
+     "texto": "Bajar `--max-num-replicas` a 2",
+     "porque": "Tampoco crecería cuando de verdad haga falta."
+    },
+    {
+     "texto": "Quitar el health check",
+     "porque": "No decide cuántas VMs hay."
+    },
+    {
+     "texto": "Bajar `--target-cpu-utilization` a 0.3",
+     "porque": "Crearía todavía más VMs."
+    }
+   ],
+   "correcta": 0,
+   "pistas": [
+    "¿La CPU alta viene de visitas o del arranque?",
+    "El autoscaler empieza a medir a los 60 segundos.",
+    "La VM tarda 180."
+   ],
+   "explicacion": "Con un periodo mayor que el arranque, el autoscaler ignora ese uso temporal."
+  },
+  {
+   "id": "m09-e09",
+   "leccion": "m09-l06",
+   "tipo": "opcion",
+   "titulo": "¿Conviene Spot?",
+   "enunciado": "Cuatro trabajos podrían pasar a VMs Spot para gastar menos.",
+   "pregunta": "¿Cuál es el mejor candidato?",
+   "opciones": [
+    {
+     "texto": "Convertir videos por lotes, guardando el avance",
+     "porque": "Si se interrumpe, continúa con el siguiente video."
+    },
+    {
+     "texto": "La base de datos de pagos",
+     "porque": "Una interrupción afecta a los clientes y a los datos."
+    },
+    {
+     "texto": "La única VM de la página web",
+     "porque": "La página caería."
+    },
+    {
+     "texto": "El servidor de licencias de la oficina",
+     "porque": "Todos dejarían de trabajar."
+    }
+   ],
+   "correcta": 0,
+   "pistas": [
+    "Google puede quitar una VM Spot.",
+    "¿Cuál puede continuar donde se quedó?",
+    "Los demás atienden personas o guardan datos."
+   ],
+   "explicacion": "Spot es para trabajo que tolera interrupciones."
+  }
+ ]
+}

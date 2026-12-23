@@ -1,0 +1,297 @@
+{
+ "ejercicios": [
+  {
+   "id": "m06-e01",
+   "leccion": "m06-l01",
+   "tipo": "huecos",
+   "titulo": "La clase correcta",
+   "enunciado": "Escribe la clase de Cloud Storage para cada caso.",
+   "plantilla": "Fotos que la página muestra todo el día: {{1}}\n\nCopias que se leen una vez al mes: {{2}}\n\nContratos que quizá se lean una vez en 5 años: {{3}}",
+   "respuestas": [
+    [
+     "Standard"
+    ],
+    [
+     "Nearline"
+    ],
+    [
+     "Archive"
+    ]
+   ],
+   "pistas": [
+    "Más de una lectura al mes es Standard.",
+    "30 días, 90 días y 365 días son los mínimos.",
+    "Lo que casi nunca se lee va en la clase más fría."
+   ],
+   "explicacion": "La pregunta es siempre la misma: ¿cada cuánto se lee?"
+  },
+  {
+   "id": "m06-e02",
+   "leccion": "m06-l01",
+   "tipo": "opcion",
+   "titulo": "Una carpeta para varios servidores",
+   "enunciado": "Cuatro VMs de Linux ejecutan un programa que lee y escribe en `/datos`. Las cuatro deben ver los mismos archivos y no se puede cambiar el programa.",
+   "pregunta": "¿Qué usas?",
+   "opciones": [
+    {
+     "texto": "Filestore",
+     "porque": "Se monta como carpeta en las cuatro VMs."
+    },
+    {
+     "texto": "Cloud Storage con sus bibliotecas",
+     "porque": "Habría que cambiar el programa."
+    },
+    {
+     "texto": "Un SSD local en cada VM",
+     "porque": "Cada una vería archivos distintos."
+    },
+    {
+     "texto": "Bigtable",
+     "porque": "Es una base de datos."
+    }
+   ],
+   "correcta": 0,
+   "pistas": [
+    "Es una carpeta compartida.",
+    "El programa espera un sistema de archivos.",
+    "NFS es el protocolo típico en Linux."
+   ],
+   "explicacion": "Una carpeta compartida por NFS es Filestore."
+  },
+  {
+   "id": "m06-e03",
+   "leccion": "m06-l02",
+   "tipo": "comando",
+   "titulo": "Un bucket en tu región",
+   "enunciado": "Crea un bucket regional.",
+   "datos": [
+    "Nombre: `gs://fotos-tienda-4821`",
+    "Región: `us-central1`"
+   ],
+   "solucion": "gcloud storage buckets create gs://fotos-tienda-4821 --location=us-central1",
+   "salida": "Creating gs://fotos-tienda-4821/...",
+   "pistas": [
+    "El grupo es `gcloud storage buckets`.",
+    "El nombre lleva `gs://`.",
+    "La región va en `--location`, no en `--region`."
+   ],
+   "explicacion": "En Cloud Storage se dice `--location`, porque también admite birregiones y multirregiones."
+  },
+  {
+   "id": "m06-e04",
+   "leccion": "m06-l02",
+   "tipo": "fichas",
+   "titulo": "Sube la carpeta",
+   "enunciado": "Copia la carpeta `./fotos` completa al bucket `gs://fotos-tienda-4821/`.",
+   "solucion": "gcloud storage cp --recursive ./fotos gs://fotos-tienda-4821/",
+   "distractores": [
+    "mv",
+    "buckets",
+    "gs://fotos"
+   ],
+   "pistas": [
+    "Primero el origen y después el destino.",
+    "Es una carpeta con subcarpetas.",
+    "El verbo es `cp`."
+   ],
+   "explicacion": "`--recursive` incluye todo lo que hay dentro."
+  },
+  {
+   "id": "m06-e05",
+   "leccion": "m06-l02",
+   "tipo": "diagnostico",
+   "titulo": "El nombre no está disponible",
+   "enunciado": "En tu proyecto no hay ningún bucket todavía.",
+   "error": "$ gcloud storage buckets create gs://fotos --location=us-central1\nERROR: (gcloud.storage.buckets.create) HTTPError 409: The requested bucket name is not available. The bucket namespace is shared by all users of the system.",
+   "pregunta": "¿Qué haces?",
+   "opciones": [
+    {
+     "texto": "Usar un nombre más específico, como `fotos-tienda-4821`",
+     "porque": "El nombre `fotos` ya lo tiene otra persona."
+    },
+    {
+     "texto": "Cambiar de región",
+     "porque": "El nombre es único en el mundo, no por región."
+    },
+    {
+     "texto": "Darte el rol Storage Admin",
+     "porque": "Un problema de permisos daría 403."
+    },
+    {
+     "texto": "Crear otro proyecto",
+     "porque": "El nombre seguiría ocupado."
+    }
+   ],
+   "correcta": 0,
+   "pistas": [
+    "Tu proyecto está vacío: ¿quién lo tiene?",
+    "Los nombres son únicos en todo el mundo.",
+    "Prueba con algo menos común."
+   ],
+   "explicacion": "El espacio de nombres de buckets es compartido por todos los clientes."
+  },
+  {
+   "id": "m06-e06",
+   "leccion": "m06-l03",
+   "tipo": "huecos",
+   "titulo": "Cada dato en su lugar",
+   "enunciado": "Escribe el producto para cada caso.",
+   "plantilla": "La tienda usa MySQL y quiere dejar de administrarlo: {{1}}\n\n2 millones de lecturas de sensores por segundo: {{2}}\n\nInformes SQL sobre 40 TB de ventas: {{3}}",
+   "respuestas": [
+    [
+     "Cloud SQL"
+    ],
+    [
+     "Bigtable",
+     "Cloud Bigtable"
+    ],
+    [
+     "BigQuery"
+    ]
+   ],
+   "pistas": [
+    "El primero ya usa MySQL y no es global.",
+    "El segundo recibe datos de sensores sin parar.",
+    "El tercero hace informes con SQL."
+   ],
+   "explicacion": "Migrar MySQL → Cloud SQL. Series de tiempo → Bigtable. Análisis → BigQuery."
+  },
+  {
+   "id": "m06-e07",
+   "leccion": "m06-l03",
+   "tipo": "opcion",
+   "titulo": "Una aplicación móvil con chat",
+   "enunciado": "Los mensajes deben aparecer al instante en todos los teléfonos, y la aplicación debe seguir funcionando sin conexión.",
+   "pregunta": "¿Qué base eliges?",
+   "opciones": [
+    {
+     "texto": "Firestore",
+     "porque": "Sincroniza cambios en vivo y funciona sin conexión."
+    },
+    {
+     "texto": "BigQuery",
+     "porque": "Es para análisis, no para atender una aplicación."
+    },
+    {
+     "texto": "Bigtable",
+     "porque": "No sincroniza teléfonos."
+    },
+    {
+     "texto": "Cloud SQL",
+     "porque": "Habría que construir la sincronización y el modo sin conexión."
+    }
+   ],
+   "correcta": 0,
+   "pistas": [
+    "Es una aplicación móvil.",
+    "Necesita sincronización en vivo.",
+    "Una de las opciones guarda documentos."
+   ],
+   "explicacion": "Firestore sincroniza en vivo y guarda datos en el teléfono sin conexión."
+  },
+  {
+   "id": "m06-e08",
+   "leccion": "m06-l04",
+   "tipo": "comando",
+   "titulo": "Una base que resista",
+   "enunciado": "Crea una instancia PostgreSQL con alta disponibilidad.",
+   "datos": [
+    "Nombre: `tienda-db`",
+    "Versión: `POSTGRES_16`",
+    "Tamaño: `db-custom-2-8192`",
+    "Región: `us-central1`"
+   ],
+   "solucion": "gcloud sql instances create tienda-db --database-version=POSTGRES_16 --tier=db-custom-2-8192 --region=us-central1 --availability-type=REGIONAL",
+   "salida": "NAME       DATABASE_VERSION  LOCATION       STATUS\ntienda-db  POSTGRES_16       us-central1-c  RUNNABLE",
+   "opcionales": {
+    "--edition": [
+     "ENTERPRISE"
+    ]
+   },
+   "pistas": [
+    "El grupo es `gcloud sql instances`.",
+    "Alta disponibilidad es `--availability-type=REGIONAL`.",
+    "Faltan versión, tamaño y región."
+   ],
+   "explicacion": "`REGIONAL` crea una copia de reserva en otra zona de la misma región."
+  },
+  {
+   "id": "m06-e09",
+   "leccion": "m06-l05",
+   "tipo": "ordenar",
+   "titulo": "Un CSV hasta BigQuery",
+   "enunciado": "Ordena los pasos para analizar un archivo CSV.",
+   "pasos": [
+    {
+     "id": "a",
+     "texto": "Crear el bucket"
+    },
+    {
+     "id": "b",
+     "texto": "Subir el archivo con `gcloud storage cp`"
+    },
+    {
+     "id": "c",
+     "texto": "Cargarlo con `bq load`"
+    },
+    {
+     "id": "d",
+     "texto": "Consultar la tabla con `bq query`"
+    }
+   ],
+   "pistas": [
+    "El archivo sube a un bucket que ya existe.",
+    "La carga usa el archivo del bucket.",
+    "La consulta va al final."
+   ],
+   "explicacion": "Bucket, archivo, carga y consulta.",
+   "dependencias": [
+    [
+     "a",
+     "b"
+    ],
+    [
+     "b",
+     "c"
+    ],
+    [
+     "c",
+     "d"
+    ]
+   ]
+  },
+  {
+   "id": "m06-e10",
+   "leccion": "m06-l05",
+   "tipo": "opcion",
+   "titulo": "La carretera es lenta",
+   "enunciado": "Tienes 300 TB en tu oficina y una conexión de 100 Mbps que también usa el personal. Debes terminar en un mes.",
+   "pregunta": "¿Qué usas?",
+   "opciones": [
+    {
+     "texto": "Transfer Appliance",
+     "porque": "Copias los datos al equipo y lo envías. No depende de tu conexión."
+    },
+    {
+     "texto": "`gcloud storage cp` con varios procesos",
+     "porque": "El límite es la conexión, no el comando."
+    },
+    {
+     "texto": "Storage Transfer Service",
+     "porque": "Es más robusto, pero también viaja por la red."
+    },
+    {
+     "texto": "Comprimir y enviar por partes",
+     "porque": "Reduce algo, no diez veces."
+    }
+   ],
+   "correcta": 0,
+   "pistas": [
+    "1 TB tarda cerca de un día.",
+    "300 TB tardarían unos 300 días.",
+    "No alcanza por la red."
+   ],
+   "explicacion": "Si la red no alcanza, los datos viajan en un equipo físico."
+  }
+ ]
+}

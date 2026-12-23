@@ -1,0 +1,638 @@
+{
+ "lecciones": [
+  {
+   "id": "m03-l01",
+   "titulo": "Cuentas de facturación",
+   "objetivo": "Entender quién paga, quién administra y qué rol necesita cada persona.",
+   "bloques": [
+    {
+     "tipo": "texto",
+     "titulo": "Quién paga",
+     "parrafos": [
+      "Una **cuenta de facturación** (Cloud Billing account) define quién paga por los recursos. Los proyectos no pagan solos: cada uno se **vincula** a una cuenta. Una cuenta puede pagar muchos proyectos, pero un proyecto tiene **una sola** cuenta a la vez."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "ruta",
+     "pasos": [
+      [
+       "Perfil de pagos",
+       "Los datos y la tarjeta o el contrato, en Google Payments."
+      ],
+      [
+       "Cuenta de facturación",
+       "Reúne los cargos y genera la factura."
+      ],
+      [
+       "Proyecto",
+       "Está vinculado a una cuenta."
+      ],
+      [
+       "Recursos",
+       "Generan el gasto."
+      ]
+     ]
+    },
+    {
+     "tipo": "analogia",
+     "texto": "La cuenta de facturación es la persona que paga la mesa; los proyectos son los comensales. Una persona puede pagar por varios comensales, pero a cada uno le paga una sola."
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Dos tipos de cuenta",
+     "encabezados": [
+      "Tipo",
+      "Cómo se paga",
+      "Para quién"
+     ],
+     "filas": [
+      [
+       "Autoservicio (en línea)",
+       "Cargo automático a una tarjeta u otro medio",
+       "Personas y empresas que empiezan. Se crea en la consola."
+      ],
+      [
+       "Facturada (offline)",
+       "Factura mensual, con cheque o transferencia",
+       "Empresas que cumplen los requisitos. Se solicita a Google."
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Roles de facturación",
+     "encabezados": [
+      "Rol",
+      "Qué permite",
+      "A quién"
+     ],
+     "filas": [
+      [
+       "Billing Account **Creator**",
+       "Crear cuentas nuevas. Se da en la organización.",
+       "Una o dos personas de Finanzas"
+      ],
+      [
+       "Billing Account **Administrator**",
+       "Todo sobre una cuenta: pagos, roles, presupuestos, exportaciones y vínculos.",
+       "Responsable de costos"
+      ],
+      [
+       "Billing Account **Costs Manager**",
+       "Presupuestos, costos y exportaciones. No vincula proyectos.",
+       "Analista de costos"
+      ],
+      [
+       "Billing Account **User**",
+       "Vincular proyectos a la cuenta. No permite ver los costos de la cuenta.",
+       "Quien crea proyectos"
+      ],
+      [
+       "Billing Account **Viewer**",
+       "Ver costos y transacciones, sin cambiar nada.",
+       "Auditoría o Contabilidad"
+      ],
+      [
+       "**Project Billing Manager**",
+       "Vincular o desvincular **ese proyecto**. No ve costos ni toca recursos.",
+       "Responsable del proyecto"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "ver-cuentas",
+     "nombre": "Ver tus cuentas de facturación",
+     "para": "Lista las cuentas a las que tienes acceso y su identificador.",
+     "partes": [
+      [
+       "gcloud billing accounts list",
+       "Lista cuentas de facturación."
+      ],
+      [
+       "--filter=open=true",
+       "Solo las abiertas, que son las que pueden pagar. Es opcional."
+      ]
+     ],
+     "orden": "Es el primer paso para vincular un proyecto, porque necesitas el `ACCOUNT_ID`.",
+     "salida": "ACCOUNT_ID            NAME               OPEN  MASTER_ACCOUNT_ID\n0X0X0X-1A2B3C-4D5E6F  Tienda principal   True",
+     "errores": [
+      [
+       "La lista sale vacía.",
+       "No tienes ningún rol en una cuenta. Pide al menos Billing Account User."
+      ],
+      [
+       "La cuenta dice `OPEN: False`.",
+       "Está cerrada o suspendida: sus proyectos no pueden usar servicios de pago."
+      ]
+     ],
+     "comprobar": "Compara el identificador con el de la página Facturación de la consola.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Crear la cuenta",
+     "parrafos": [
+      "Una cuenta de autoservicio se crea en la **consola**, en Facturación, porque pide datos de pago. Elige bien el país y la moneda, porque la moneda no se puede cambiar después. ¿Una o varias? Lo normal es **una** cuenta central. Se crean varias cuando hay que pagar en monedas distintas o cuando empresas separadas reciben facturas separadas."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "aviso",
+     "nivel": "info",
+     "texto": "La prueba gratuita da 300 USD de crédito por 90 días. Al terminar no te cobran: los recursos se detienen hasta que actives la cuenta de pago."
+    }
+   ],
+   "fuentes": [
+    [
+     "Conceptos de Cloud Billing",
+     "https://docs.cloud.google.com/billing/docs/concepts"
+    ],
+    [
+     "Control de acceso a la facturación",
+     "https://docs.cloud.google.com/billing/docs/how-to/billing-access"
+    ],
+    [
+     "Crear y administrar cuentas",
+     "https://docs.cloud.google.com/billing/docs/how-to/manage-billing-account"
+    ]
+   ]
+  },
+  {
+   "id": "m03-l02",
+   "titulo": "Vincular proyectos",
+   "objetivo": "Conectar un proyecto con su cuenta de facturación, cambiarla y saber qué pasa si la quitas.",
+   "bloques": [
+    {
+     "tipo": "texto",
+     "titulo": "Por qué es necesario",
+     "parrafos": [
+      "Sin una cuenta vinculada, un proyecto no puede usar servicios de pago. Por ejemplo, no deja habilitar Compute Engine. Por eso vincular va **justo después** de crear el proyecto."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "vincular",
+     "nombre": "Vincular un proyecto",
+     "para": "Hace que una cuenta pague por un proyecto.",
+     "partes": [
+      [
+       "gcloud billing projects link",
+       "Vincula un proyecto."
+      ],
+      [
+       "tienda-dev-4821",
+       "El ID del proyecto."
+      ],
+      [
+       "--billing-account=0X0X0X-1A2B3C-4D5E6F",
+       "El identificador de la cuenta. Sácalo de `gcloud billing accounts list`."
+      ]
+     ],
+     "orden": "Va después de `gcloud projects create` y antes de `gcloud services enable`.",
+     "salida": "billingAccountName: billingAccounts/0X0X0X-1A2B3C-4D5E6F\nbillingEnabled: true\nname: projects/tienda-dev-4821/billingInfo\nprojectId: tienda-dev-4821",
+     "errores": [
+      [
+       "`PERMISSION_DENIED`",
+       "Hacen falta permisos en **dos lugares**. Mira la tabla de abajo."
+      ],
+      [
+       "La cuenta está cerrada.",
+       "Una cuenta con `OPEN: False` no puede pagar. Usa otra."
+      ],
+      [
+       "Llegaste al máximo de proyectos con facturación.",
+       "Es una cuota de la cuenta. Desvincula los que no uses o pide un aumento."
+      ]
+     ],
+     "comprobar": "Ejecuta `gcloud billing projects describe tienda-dev-4821` y busca `billingEnabled: true`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Permisos en dos lugares",
+     "encabezados": [
+      "Dónde",
+      "Rol que sirve"
+     ],
+     "filas": [
+      [
+       "En el **proyecto**",
+       "Owner o Project Billing Manager"
+      ],
+      [
+       "En la **cuenta de facturación**",
+       "Billing Account User o Billing Account Administrator"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "Es como domiciliar un recibo: hace falta el permiso del dueño de la casa y también el del dueño de la cuenta bancaria. Con uno solo no se puede."
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Cambiar de cuenta",
+     "parrafos": [
+      "Usa el **mismo** comando con la cuenta nueva. No hace falta desvincular antes, y los recursos no se detienen. Los gastos anteriores se quedan en la cuenta vieja; los nuevos van a la nueva. Necesitas permisos también en la cuenta actual."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "desvincular",
+     "nombre": "Quitar la facturación",
+     "para": "Deja al proyecto sin cuenta de pago.",
+     "partes": [
+      [
+       "gcloud billing projects unlink",
+       "Quita el vínculo."
+      ],
+      [
+       "tienda-dev-4821",
+       "El ID del proyecto."
+      ]
+     ],
+     "orden": "Solo cuando de verdad quieres detener todo. Si lo que buscas es cambiar de cuenta, usa `link`.",
+     "salida": "billingAccountName: ''\nbillingEnabled: false\nname: projects/tienda-dev-4821/billingInfo\nprojectId: tienda-dev-4821",
+     "errores": [
+      [
+       "Usarlo para “pausar” un proyecto.",
+       "Los servicios de pago se detienen y sus recursos **pueden borrarse sin recuperación**."
+      ],
+      [
+       "Creer que cancela lo que ya debes.",
+       "Los cargos hechos antes se cobran igual."
+      ]
+     ],
+     "comprobar": "Ejecuta `gcloud billing projects describe tienda-dev-4821`: debe decir `billingEnabled: false`.",
+     "enfoque": "detalle"
+    },
+    {
+     "tipo": "aviso",
+     "nivel": "info",
+     "texto": "La cuenta de facturación y la jerarquía son cosas distintas. Mover un proyecto de carpeta **no** cambia quién lo paga, y cambiar la cuenta no lo mueve de carpeta."
+    }
+   ],
+   "fuentes": [
+    [
+     "Vincular y cambiar la facturación de un proyecto",
+     "https://docs.cloud.google.com/billing/docs/how-to/modify-project"
+    ],
+    [
+     "gcloud billing projects link",
+     "https://docs.cloud.google.com/sdk/gcloud/reference/billing/projects/link"
+    ]
+   ]
+  },
+  {
+   "id": "m03-l03",
+   "titulo": "Presupuestos y alertas",
+   "objetivo": "Recibir un aviso antes de gastar de más y saber qué puede y qué no puede hacer un presupuesto.",
+   "bloques": [
+    {
+     "tipo": "texto",
+     "titulo": "Un presupuesto avisa, no frena",
+     "parrafos": [
+      "Un **presupuesto** (budget) compara tu gasto con una cantidad que tú eliges y manda un correo al llegar a ciertos porcentajes. **Un presupuesto de alertas no detiene nada**: si pasas del 100 %, los servicios siguen funcionando y cobrando. Es la pregunta más común de este tema."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "Es la luz de gasolina del tablero. Te avisa que queda poco, pero no apaga el motor."
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Las piezas",
+     "encabezados": [
+      "Pieza",
+      "Qué decide"
+     ],
+     "filas": [
+      [
+       "**Alcance**",
+       "Qué gastos cuenta: toda la cuenta, algunos proyectos, algunos servicios o ciertas labels."
+      ],
+      [
+       "**Monto**",
+       "Una cantidad fija, o lo que gastaste el periodo anterior."
+      ],
+      [
+       "**Umbrales**",
+       "En qué porcentajes avisa. Lo habitual es 50, 90 y 100 %."
+      ],
+      [
+       "**Base**",
+       "Gasto **real** (actual) o **previsto** (forecasted): lo que se calcula que gastarás al final del periodo."
+      ],
+      [
+       "**Destinatarios**",
+       "Por defecto, los administradores y usuarios de la cuenta. También canales de Cloud Monitoring y un tema de Pub/Sub."
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "crear-presupuesto",
+     "nombre": "Crear un presupuesto",
+     "para": "Avisa por correo cuando el gasto de un proyecto llega al 50 % y al 90 %.",
+     "partes": [
+      [
+       "gcloud billing budgets create",
+       "Crea un presupuesto. Vive en la **cuenta** de facturación, no en el proyecto."
+      ],
+      [
+       "--billing-account=0X0X0X-1A2B3C-4D5E6F",
+       "La cuenta donde se crea."
+      ],
+      [
+       "--display-name=presupuesto-dev",
+       "El nombre visible."
+      ],
+      [
+       "--budget-amount=100USD",
+       "El monto. La moneda debe ser la de la cuenta."
+      ],
+      [
+       "--filter-projects=projects/tienda-dev-4821",
+       "Solo cuenta el gasto de ese proyecto. Sin este flag vigila toda la cuenta."
+      ],
+      [
+       "--threshold-rule=percent=0.5",
+       "Avisa al 50 %. Se escribe `0.5`, no `50`."
+      ],
+      [
+       "--threshold-rule=percent=0.9,basis=forecasted-spend",
+       "Avisa cuando se **prevé** llegar al 90 %. Este flag se puede repetir."
+      ]
+     ],
+     "orden": "Créalo el mismo día que vinculas la facturación, antes de crear recursos caros. Antes habilita `billingbudgets.googleapis.com`.",
+     "salida": "Created budget [billingAccounts/0X0X0X-1A2B3C-4D5E6F/budgets/1a2b3c4d-5e6f-7a8b].",
+     "errores": [
+      [
+       "Escribir `percent=50`.",
+       "Significa 5000 %. Nunca te avisaría."
+      ],
+      [
+       "La moneda no coincide.",
+       "Usa la moneda de la cuenta, o escribe el número sin moneda."
+      ],
+      [
+       "`PERMISSION_DENIED`",
+       "Necesitas Costs Manager o Administrator en la cuenta. Con un rol en el proyecto puedes crear presupuestos solo de ese proyecto."
+      ]
+     ],
+     "comprobar": "Ejecuta `gcloud billing budgets list --billing-account=0X0X0X-1A2B3C-4D5E6F`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Cómo actuar automáticamente",
+     "parrafos": [
+      "Si quieres que algo **ocurra** al llegar a un umbral, conecta el presupuesto a un tema de **Pub/Sub**. Cada mensaje puede activar una función de Cloud Run que, por ejemplo, avise en un chat, apague VMs de desarrollo o desvincule la facturación.",
+      "Desvincular la facturación apaga todo y puede borrar recursos. Hazlo solo en proyectos de prueba, nunca en producción."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "ruta",
+     "pasos": [
+      [
+       "Presupuesto",
+       "Detecta que llegaste al umbral."
+      ],
+      [
+       "Pub/Sub",
+       "Recibe el mensaje."
+      ],
+      [
+       "Función",
+       "Decide qué hacer."
+      ],
+      [
+       "Acción",
+       "Avisa, apaga VMs o quita la facturación."
+      ]
+     ]
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Lo nuevo: spend cap budgets",
+     "parrafos": [
+      "Google agregó presupuestos con **tope de gasto** para un proyecto y **algunos servicios** admitidos. Al llegar al tope, pausan el uso nuevo de esos servicios hasta que quites el tope o empiece otro periodo. No cubren todos los servicios ni detienen cargos fijos, como el almacenamiento que ya usas. Revisa la lista de servicios antes de confiar en ellos."
+     ],
+     "enfoque": "detalle"
+    },
+    {
+     "tipo": "aviso",
+     "nivel": "alerta",
+     "texto": "Los datos de gasto llegan con retraso. Por eso, incluso con automatización, puedes pasarte un poco. Pon el monto por debajo de lo máximo que puedes pagar."
+    }
+   ],
+   "fuentes": [
+    [
+     "Crear presupuestos y alertas",
+     "https://docs.cloud.google.com/billing/docs/how-to/budgets"
+    ],
+    [
+     "Spend cap budgets",
+     "https://docs.cloud.google.com/billing/docs/how-to/budgets-spend-caps"
+    ],
+    [
+     "Respuestas automáticas",
+     "https://docs.cloud.google.com/billing/docs/how-to/notify"
+    ],
+    [
+     "gcloud billing budgets create",
+     "https://docs.cloud.google.com/sdk/gcloud/reference/billing/budgets/create"
+    ]
+   ]
+  },
+  {
+   "id": "m03-l04",
+   "titulo": "Exportar y analizar los costos",
+   "objetivo": "Llevar el detalle del gasto a BigQuery y responder quién gastó qué.",
+   "bloques": [
+    {
+     "tipo": "texto",
+     "titulo": "Informes o exportación",
+     "parrafos": [
+      "Para ver tendencias rápidas bastan los **Informes** (Reports) de la consola, sin configurar nada. Para hacer tus propias consultas, guardar historial o crear tableros, activa la **exportación a BigQuery**."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "Los informes son el resumen que te da el banco en su aplicación. La exportación es descargar todos los movimientos para analizarlos a tu manera."
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Qué se puede exportar",
+     "encabezados": [
+      "Exportación",
+      "Qué trae",
+      "Úsala para"
+     ],
+     "filas": [
+      [
+       "**Costo de uso estándar**",
+       "Cuenta, proyecto, servicio, labels y costo",
+       "Saber cuánto gasta cada proyecto o equipo"
+      ],
+      [
+       "**Costo de uso detallado**",
+       "Lo anterior y cada recurso: qué VM, qué disco",
+       "Encontrar el recurso exacto que gasta de más"
+      ],
+      [
+       "**Precios**",
+       "La lista de precios de tu cuenta",
+       "Comparar o estimar"
+      ],
+      [
+       "**FOCUS**",
+       "Los costos en un formato común entre nubes",
+       "Comparar con otros proveedores"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "lista",
+     "items": [
+      "Crea un proyecto dedicado a los datos de facturación y vincúlalo a la cuenta.",
+      "Crea en él un **dataset** de BigQuery.",
+      "En la consola abre **Facturación → Exportación de facturación** (Billing export) y elige proyecto y dataset.",
+      "Espera: los primeros datos pueden tardar horas en aparecer."
+     ],
+     "ordenada": true,
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "aviso",
+     "nivel": "alerta",
+     "texto": "**Actívala desde el primer día.** La exportación no recupera todo el pasado: con un dataset multirregional (US o EU) incluye desde el inicio del mes anterior, y con uno regional solo desde el día en que la activas."
+    },
+    {
+     "tipo": "comando",
+     "id": "crear-dataset",
+     "nombre": "Crear el dataset",
+     "para": "Prepara el lugar donde llegarán los datos.",
+     "partes": [
+      [
+       "bq mk",
+       "`bq` es la herramienta de BigQuery en la terminal. `mk` crea algo."
+      ],
+      [
+       "--dataset",
+       "Lo que creas es un dataset."
+      ],
+      [
+       "--location=US",
+       "La ubicación. `US` y `EU` son multirregionales, las que traen más historial. No se puede cambiar después."
+      ],
+      [
+       "costos-central-88:facturacion",
+       "El proyecto, dos puntos y el nombre del dataset."
+      ]
+     ],
+     "orden": "Va antes de activar la exportación, porque la consola te pide elegir el dataset.",
+     "salida": "Dataset 'costos-central-88:facturacion' successfully created.",
+     "errores": [
+      [
+       "Usar guiones en el nombre del dataset.",
+       "Solo admite letras, números y guion bajo."
+      ],
+      [
+       "Elegir una región no admitida.",
+       "La exportación acepta US, EU y solo algunas regiones."
+      ]
+     ],
+     "comprobar": "Ejecuta `bq ls --project_id=costos-central-88`.",
+     "enfoque": "detalle"
+    },
+    {
+     "tipo": "comando",
+     "id": "consultar-costos",
+     "nombre": "Consultar el gasto por proyecto",
+     "para": "Suma el costo del mes por proyecto.",
+     "partes": [
+      [
+       "bq query",
+       "Ejecuta una consulta."
+      ],
+      [
+       "--use_legacy_sql=false",
+       "Usa el SQL estándar. Sin esto, la consulta de abajo falla."
+      ],
+      [
+       "'SELECT project.id, ROUND(SUM(cost), 2) AS total FROM `costos-central-88.facturacion.gcp_billing_export_v1_0X0X0X_1A2B3C_4D5E6F` WHERE invoice.month = \"202612\" GROUP BY 1 ORDER BY 2 DESC'",
+       "La consulta: agrupa por proyecto, suma el costo y ordena de mayor a menor. La tabla termina con el número de tu cuenta, con `_` en vez de `-`."
+      ]
+     ],
+     "orden": "Va cuando la exportación ya tiene datos.",
+     "salida": "+------------------+--------+\n|        id        | total  |\n+------------------+--------+\n| tienda-prod-9034 | 412.37 |\n| tienda-dev-4821  |  58.20 |\n+------------------+--------+",
+     "errores": [
+      [
+       "La tabla no existe.",
+       "La exportación es reciente o elegiste otro dataset. Espera unas horas."
+      ],
+      [
+       "El total no coincide con la factura.",
+       "Faltan los créditos y descuentos, que vienen en el campo `credits`, o los impuestos."
+      ]
+     ],
+     "comprobar": "Compara el total con los Informes de la consola para el mismo mes.",
+     "enfoque": "detalle"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Labels: saber quién gastó",
+     "parrafos": [
+      "Una **label** es una pareja clave=valor, como `equipo=ventas`. Viaja con el costo hasta los informes y la exportación. Se ponen en proyectos y en recursos: `gcloud compute instances add-labels web-1 --labels=equipo=ventas --zone=us-central1-a`.",
+      "Las labels **no corrigen el pasado**: solo marcan el gasto desde que las pones. No guardes en ellas datos privados."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Pensar en el costo antes de gastar",
+     "parrafos": [
+      "La [calculadora de precios](https://cloud.google.com/products/calculator) estima el gasto de algo que todavía no existe. Los informes y la exportación muestran lo que **ya** gastaste. Si la pregunta habla de un proyecto futuro, la respuesta es la calculadora."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "aviso",
+     "nivel": "antiguo",
+     "texto": "Antes se podían exportar los costos como archivos CSV o JSON a Cloud Storage. La documentación actual solo describe la exportación automática a BigQuery. Todavía puedes descargar a mano un CSV desde los informes de la consola, pero no se actualiza solo."
+    }
+   ],
+   "fuentes": [
+    [
+     "Exportar a BigQuery",
+     "https://docs.cloud.google.com/billing/docs/how-to/export-data-bigquery"
+    ],
+    [
+     "Configurar la exportación",
+     "https://docs.cloud.google.com/billing/docs/how-to/export-data-bigquery-setup"
+    ],
+    [
+     "Consultas de ejemplo",
+     "https://docs.cloud.google.com/billing/docs/how-to/bq-examples"
+    ],
+    [
+     "Labels",
+     "https://docs.cloud.google.com/resource-manager/docs/creating-managing-labels"
+    ]
+   ]
+  }
+ ]
+}

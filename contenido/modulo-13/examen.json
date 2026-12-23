@@ -1,0 +1,400 @@
+{
+ "preguntas": [
+  {
+   "id": "m13-x01",
+   "leccion": "m13-l01",
+   "seccion": "s3",
+   "titulo": "Demasiadas alarmas",
+   "enunciado": "Una alerta avisa cada vez que la CPU pasa de 80 %. Los picos duran 20 segundos y el equipo ya ignora los correos.",
+   "pregunta": "¿Qué ajustas?",
+   "opciones": [
+    {
+     "texto": "Exigir que el límite se supere durante varios minutos",
+     "porque": "Los picos cortos dejan de avisar y quedan los problemas reales."
+    },
+    {
+     "texto": "Quitar el canal de notificación",
+     "porque": "Tampoco avisaría de un problema real."
+    },
+    {
+     "texto": "Bajar el límite a 50 %",
+     "porque": "Avisaría todavía más."
+    },
+    {
+     "texto": "Enviar los avisos a más personas para que alguien los atienda",
+     "porque": "Más gente ignorando los mismos correos."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "La duración separa un pico normal de un problema.",
+   "clave": "“Falsas alarmas por picos” → aumentar la duración de la condición.",
+   "fuente": [
+    "Alertas",
+    "https://docs.cloud.google.com/monitoring/alerts"
+   ]
+  },
+  {
+   "id": "m13-x02",
+   "leccion": "m13-l01",
+   "seccion": "s3",
+   "titulo": "Enterarse antes que los clientes",
+   "enunciado": "Un sitio público cayó el domingo y nadie lo supo hasta el lunes. Quieres un aviso si deja de responder desde internet.",
+   "pregunta": "¿Qué configuras?",
+   "opciones": [
+    {
+     "texto": "Un uptime check con una alerta",
+     "porque": "Visita el sitio desde fuera y avisa si no responde."
+    },
+    {
+     "texto": "Una alerta de CPU alta en las VMs",
+     "porque": "Un sitio caído puede tener la CPU en cero."
+    },
+    {
+     "texto": "Una exportación de registros a BigQuery",
+     "porque": "Sirve para analizar después."
+    },
+    {
+     "texto": "Un tablero en una pantalla de la oficina con el estado de cada VM",
+     "porque": "El domingo no hay nadie mirándolo."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Mide lo que ve el cliente: si la página responde.",
+   "clave": "“¿Responde el sitio?” → uptime check.",
+   "fuente": [
+    "Uptime checks",
+    "https://docs.cloud.google.com/monitoring/uptime-checks"
+   ]
+  },
+  {
+   "id": "m13-x03",
+   "leccion": "m13-l02",
+   "seccion": "s3",
+   "titulo": "No aparece la memoria",
+   "enunciado": "Quieres una alerta cuando una VM use más del 90 % de su memoria, pero esa métrica no existe en Cloud Monitoring. La de CPU sí.",
+   "pregunta": "¿Qué haces?",
+   "opciones": [
+    {
+     "texto": "Instalar el Ops Agent en la VM",
+     "porque": "Mide desde dentro del sistema, incluida la memoria."
+    },
+    {
+     "texto": "Cambiar a un tipo de máquina con más memoria",
+     "porque": "La métrica seguiría sin aparecer."
+    },
+    {
+     "texto": "Crear un uptime check",
+     "porque": "Prueba si la página responde."
+    },
+    {
+     "texto": "Habilitar los registros de auditoría de acceso a datos para Compute Engine",
+     "porque": "Registran quién usa las APIs, no la memoria."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "La memoria se conoce solo desde dentro del sistema operativo.",
+   "clave": "“Memoria” o “registros de una aplicación en una VM” → Ops Agent.",
+   "fuente": [
+    "Ops Agent",
+    "https://docs.cloud.google.com/stackdriver/docs/solutions/agents/ops-agent"
+   ]
+  },
+  {
+   "id": "m13-x04",
+   "leccion": "m13-l02",
+   "seccion": "s3",
+   "titulo": "Ya usan Prometheus",
+   "enunciado": "Un equipo tiene tableros y alertas en PromQL para sus clústeres. Administrar el almacenamiento de Prometheus les quita mucho tiempo, y no quieren reescribir nada.",
+   "pregunta": "¿Qué propones?",
+   "opciones": [
+    {
+     "texto": "Google Cloud Managed Service for Prometheus",
+     "porque": "Conserva PromQL y Google administra el almacenamiento."
+    },
+    {
+     "texto": "Un disco más grande para el servidor de Prometheus, con copias diarias",
+     "porque": "Siguen administrándolo."
+    },
+    {
+     "texto": "Reescribir todo como métricas basadas en registros",
+     "porque": "Es justo el trabajo que se quiere evitar."
+    },
+    {
+     "texto": "Cloud Profiler",
+     "porque": "Analiza código, no reemplaza a Prometheus."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Mismo lenguaje, sin servidores que cuidar.",
+   "clave": "“Prometheus” + “menos administración” → Managed Service for Prometheus.",
+   "fuente": [
+    "Managed Service for Prometheus",
+    "https://docs.cloud.google.com/stackdriver/docs/managed-prometheus"
+   ]
+  },
+  {
+   "id": "m13-x05",
+   "leccion": "m13-l03",
+   "seccion": "s3",
+   "titulo": "Encontrar un error concreto",
+   "enunciado": "Un servicio de Cloud Run falló anoche entre las 2 y las 3. El proyecto genera millones de registros diarios.",
+   "pregunta": "¿Cómo llegas más rápido a la causa?",
+   "opciones": [
+    {
+     "texto": "Filtrar por tipo de recurso, gravedad y rango de tiempo en Logs Explorer",
+     "porque": "Cada condición reduce mucho lo que hay que leer."
+    },
+    {
+     "texto": "Descargar todos los registros del día y buscar con un editor de texto",
+     "porque": "Son millones de líneas."
+    },
+    {
+     "texto": "Mirar la gráfica de CPU de esa hora",
+     "porque": "Dice que algo pasó, no por qué."
+    },
+    {
+     "texto": "Crear ahora una métrica basada en registros",
+     "porque": "Solo cuenta a partir de su creación."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Recurso, gravedad y tiempo son los tres filtros que casi siempre bastan.",
+   "clave": "“¿Por qué falló a tal hora?” → Logs Explorer con filtros.",
+   "fuente": [
+    "Logs Explorer",
+    "https://docs.cloud.google.com/logging/docs/view/logs-explorer-interface"
+   ]
+  },
+  {
+   "id": "m13-x06",
+   "leccion": "m13-l03",
+   "seccion": "s3",
+   "titulo": "Avisar por un mensaje",
+   "enunciado": "La aplicación escribe “memoria agotada” en sus registros cuando está a punto de fallar. Quieres graficar cuántas veces ocurre y recibir un aviso si pasa más de 5 veces en 10 minutos.",
+   "pregunta": "¿Qué creas?",
+   "opciones": [
+    {
+     "texto": "Una métrica basada en registros y una alerta sobre ella",
+     "porque": "Cuenta los mensajes y permite poner un límite."
+    },
+    {
+     "texto": "Un sink hacia Cloud Storage con ese filtro",
+     "porque": "Guarda los mensajes, no los cuenta ni avisa."
+    },
+    {
+     "texto": "Un uptime check que busque ese texto en la página principal del sitio",
+     "porque": "El mensaje está en los registros, no en la página."
+    },
+    {
+     "texto": "Una política de retención de 30 días",
+     "porque": "Decide cuánto se guardan."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Contar textos y poner un límite: primero métrica, luego alerta.",
+   "clave": "“Contar un mensaje de los registros” → métrica basada en registros.",
+   "fuente": [
+    "Métricas basadas en registros",
+    "https://docs.cloud.google.com/logging/docs/logs-based-metrics"
+   ]
+  },
+  {
+   "id": "m13-x07",
+   "leccion": "m13-l04",
+   "seccion": "s3",
+   "titulo": "Siete años de registros",
+   "enunciado": "Una norma exige guardar todos los registros de auditoría 7 años. Casi nunca se leerán y debe costar lo menos posible.",
+   "pregunta": "¿A dónde los envías?",
+   "opciones": [
+    {
+     "texto": "Un sink hacia Cloud Storage con una clase fría y retención de 7 años",
+     "porque": "Es el almacenamiento más barato para algo que casi no se lee."
+    },
+    {
+     "texto": "Un sink hacia BigQuery con una partición por día",
+     "porque": "Es para analizar seguido, y cuesta más."
+    },
+    {
+     "texto": "Dejarlos en `_Required`",
+     "porque": "Se borran a los 400 días."
+    },
+    {
+     "texto": "Un sink hacia Pub/Sub",
+     "porque": "Entrega mensajes, no archiva durante años."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "El destino depende del uso: archivar no es analizar.",
+   "clave": "“Años” + “barato” → Cloud Storage. “SQL” → BigQuery. “Sistema externo” → Pub/Sub.",
+   "fuente": [
+    "Enrutamiento",
+    "https://docs.cloud.google.com/logging/docs/routing/overview"
+   ]
+  },
+  {
+   "id": "m13-x08",
+   "leccion": "m13-l04",
+   "seccion": "s3",
+   "titulo": "Todos los proyectos en uno",
+   "enunciado": "Seguridad quiere recibir en un solo lugar los registros de auditoría de los 80 proyectos, y de los que se creen después.",
+   "pregunta": "¿Qué configuras?",
+   "opciones": [
+    {
+     "texto": "Un sink agregado en la organización, que incluya a los hijos",
+     "porque": "Recoge lo de todos los proyectos, también los futuros."
+    },
+    {
+     "texto": "Un sink en cada uno de los 80 proyectos",
+     "porque": "Hay que repetirlo con cada proyecto nuevo."
+    },
+    {
+     "texto": "Un metrics scope con los 80 proyectos",
+     "porque": "Reúne métricas, no registros."
+    },
+    {
+     "texto": "Una cuenta con rol de lectura en los 80 proyectos y un script que copie cada noche",
+     "porque": "Es más frágil y llega tarde."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "`--include-children` hace que el sink cubra todo lo que está debajo.",
+   "clave": "“Registros de toda la organización” → sink agregado.",
+   "fuente": [
+    "Enrutamiento",
+    "https://docs.cloud.google.com/logging/docs/routing/overview"
+   ]
+  },
+  {
+   "id": "m13-x09",
+   "leccion": "m13-l05",
+   "seccion": "s3",
+   "titulo": "¿Quién leyó el archivo?",
+   "enunciado": "Se filtró un documento de un bucket. Seguridad quiere saber quién lo leyó la semana pasada, pero no encuentra ninguna lectura en los registros. La actividad del administrador sí aparece.",
+   "pregunta": "¿Por qué?",
+   "opciones": [
+    {
+     "texto": "Los registros de acceso a los datos no estaban activados",
+     "porque": "Vienen apagados en Cloud Storage. Actívalos para el futuro."
+    },
+    {
+     "texto": "Los registros de lectura se borran a las 24 horas",
+     "porque": "No es así: dependen de la retención del bucket de registros."
+    },
+    {
+     "texto": "Falta instalar el Ops Agent en el bucket",
+     "porque": "El agente es para VMs."
+    },
+    {
+     "texto": "Hay que esperar 30 días para que aparezcan las lecturas en Logs Explorer",
+     "porque": "Se registran casi al momento, si están activados."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Lo que no se registró no se puede recuperar. Por eso se decide antes, para los datos sensibles.",
+   "clave": "“¿Quién **leyó**?” → Data Access, que hay que activar antes.",
+   "fuente": [
+    "Acceso a los datos",
+    "https://docs.cloud.google.com/logging/docs/audit/configure-data-access"
+   ]
+  },
+  {
+   "id": "m13-x10",
+   "leccion": "m13-l05",
+   "seccion": "s3",
+   "titulo": "¿Quién cambió el firewall?",
+   "enunciado": "Ayer una regla de firewall cambió y dejó sin servicio a los clientes. Quieres saber quién la modificó.",
+   "pregunta": "¿Dónde buscas?",
+   "opciones": [
+    {
+     "texto": "En los registros de actividad del administrador",
+     "porque": "Guardan cada cambio, con la cuenta y la hora, sin configurar nada."
+    },
+    {
+     "texto": "En los VPC Flow Logs de la subred",
+     "porque": "Muestran tráfico, no cambios."
+    },
+    {
+     "texto": "En los registros de la regla de firewall, con el filtro de conexiones negadas",
+     "porque": "Muestran conexiones, no quién editó la regla."
+    },
+    {
+     "texto": "En Cloud Trace",
+     "porque": "Mide solicitudes de una aplicación."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Cambiar la configuración de un recurso siempre deja rastro.",
+   "clave": "“¿Quién **cambió** o **borró**?” → Admin Activity.",
+   "fuente": [
+    "Registros de auditoría",
+    "https://docs.cloud.google.com/logging/docs/audit"
+   ]
+  },
+  {
+   "id": "m13-x11",
+   "leccion": "m13-l06",
+   "seccion": "s3",
+   "titulo": "¿Soy yo o es Google?",
+   "enunciado": "Varias aplicaciones de `us-east1` empezaron a fallar a la vez. No hubo cambios. Quieres saber si hay un incidente de Google que afecte **a tus proyectos**.",
+   "pregunta": "¿Qué revisas?",
+   "opciones": [
+    {
+     "texto": "Personalized Service Health",
+     "porque": "Muestra incidentes de Google relevantes para tus proyectos."
+    },
+    {
+     "texto": "Cloud Profiler",
+     "porque": "Analiza el código de una aplicación."
+    },
+    {
+     "texto": "Las recomendaciones de Active Assist",
+     "porque": "Hablan de costo, seguridad y rendimiento, no de incidentes."
+    },
+    {
+     "texto": "La página pública de estado, y comparar a mano cada servicio con los que usan tus proyectos",
+     "porque": "Es general: no dice si te afecta a ti."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "“Personalized” es la clave: filtra lo que toca a tus proyectos.",
+   "clave": "“¿Hay un incidente de Google que me afecte?” → Personalized Service Health.",
+   "fuente": [
+    "Personalized Service Health",
+    "https://docs.cloud.google.com/service-health/docs/overview"
+   ]
+  },
+  {
+   "id": "m13-x12",
+   "leccion": "m13-l06",
+   "seccion": "s3",
+   "titulo": "Bajar la factura sin adivinar",
+   "enunciado": "Una empresa cree que tiene VMs demasiado grandes y discos olvidados. Quiere una lista basada en su uso real.",
+   "pregunta": "¿Dónde la encuentra?",
+   "opciones": [
+    {
+     "texto": "En las recomendaciones de Active Assist",
+     "porque": "Analiza el uso y propone reducir, apagar o borrar."
+    },
+    {
+     "texto": "En la calculadora de precios",
+     "porque": "Estima costos, no conoce tu uso."
+    },
+    {
+     "texto": "En Cloud Trace",
+     "porque": "Mide la demora de solicitudes."
+    },
+    {
+     "texto": "En un presupuesto con umbrales al 50, 90 y 100 % para cada proyecto",
+     "porque": "Avisa del gasto, sin decir qué sobra."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Los recomendadores comparan lo que pagas con lo que usas.",
+   "clave": "“Recursos inactivos o sobrados” → Active Assist (Recommender).",
+   "fuente": [
+    "Active Assist",
+    "https://docs.cloud.google.com/recommender/docs/whatis-activeassist"
+   ]
+  }
+ ]
+}

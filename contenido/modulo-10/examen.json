@@ -1,0 +1,396 @@
+{
+ "preguntas": [
+  {
+   "id": "m10-x01",
+   "leccion": "m10-l01",
+   "seccion": "s3",
+   "titulo": "Imágenes en otro proyecto",
+   "enunciado": "Un clúster en el proyecto `tienda-prod` usa imágenes guardadas en el proyecto `imagenes`. Los Pods muestran `ImagePullBackOff` con un error 403.",
+   "pregunta": "¿Qué haces?",
+   "opciones": [
+    {
+     "texto": "Dar Artifact Registry Reader en `imagenes` a la cuenta de servicio de los nodos",
+     "porque": "Los nodos son los que descargan, y el permiso va donde están las imágenes."
+    },
+    {
+     "texto": "Dar Artifact Registry Reader en `tienda-prod` a tu usuario",
+     "porque": "Es la persona equivocada y el proyecto equivocado."
+    },
+    {
+     "texto": "Hacer públicas las imágenes para que cualquiera pueda descargarlas",
+     "porque": "Expone el software de la empresa."
+    },
+    {
+     "texto": "Agregar nodos al clúster",
+     "porque": "El error 403 es de permisos."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Dos preguntas lo resuelven: ¿quién descarga?, ¿dónde está lo que descarga?",
+   "clave": "`ImagePullBackOff` + 403 → rol de lectura para la cuenta de los nodos, en el proyecto de las imágenes.",
+   "fuente": [
+    "Descargas de imágenes",
+    "https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/image-pulls"
+   ]
+  },
+  {
+   "id": "m10-x02",
+   "leccion": "m10-l01",
+   "seccion": "s3",
+   "titulo": "¿En qué nodo está?",
+   "enunciado": "Un nodo tiene problemas y quieres saber qué Pods corren en cada nodo.",
+   "pregunta": "¿Qué comando usas?",
+   "opciones": [
+    {
+     "texto": "`kubectl get pods -o wide`",
+     "porque": "Agrega la columna NODE."
+    },
+    {
+     "texto": "`gcloud compute instances list`",
+     "porque": "Muestra los nodos como VMs, no sus Pods."
+    },
+    {
+     "texto": "`kubectl get services`",
+     "porque": "Muestra direcciones, no ubicaciones."
+    },
+    {
+     "texto": "`gcloud container clusters describe`, con la región y el formato YAML",
+     "porque": "Describe el clúster, no los Pods."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "`-o wide` añade el nodo y la IP de cada Pod.",
+   "clave": "“¿En qué nodo corre?” → `-o wide`."
+  },
+  {
+   "id": "m10-x03",
+   "leccion": "m10-l02",
+   "seccion": "s3",
+   "titulo": "Un trabajo que necesita GPU",
+   "enunciado": "Un clúster Standard atiende una web. Un equipo quiere correr de vez en cuando un modelo que necesita GPU, sin pagar GPUs todo el tiempo.",
+   "pregunta": "¿Qué haces?",
+   "opciones": [
+    {
+     "texto": "Agregar un grupo de nodos con GPU y autoscaling desde 0",
+     "porque": "Aparece un nodo con GPU solo cuando un Pod la pide."
+    },
+    {
+     "texto": "Cambiar todos los nodos del clúster a máquinas con GPU para que cualquier Pod pueda usarla",
+     "porque": "Pagarías GPUs para la web, todo el tiempo."
+    },
+    {
+     "texto": "Crear otro proyecto con otro clúster para el modelo",
+     "porque": "Funciona, pero es más administración."
+    },
+    {
+     "texto": "Aumentar las réplicas del Deployment",
+     "porque": "Más Pods no dan una GPU."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Los grupos permiten mezclar tipos de máquina en el mismo clúster.",
+   "clave": "“Hardware distinto para algunos Pods” → otro node pool.",
+   "fuente": [
+    "Grupos de nodos",
+    "https://docs.cloud.google.com/kubernetes-engine/docs/how-to/node-pools"
+   ]
+  },
+  {
+   "id": "m10-x04",
+   "leccion": "m10-l02",
+   "seccion": "s3",
+   "titulo": "Pods en espera",
+   "enunciado": "Al subir el tráfico, el Deployment pasa de 5 a 20 Pods, pero 9 quedan en `Pending` por falta de CPU. Quieres que se resuelva solo, también la próxima vez.",
+   "pregunta": "¿Qué activas?",
+   "opciones": [
+    {
+     "texto": "El cluster autoscaler en el grupo de nodos",
+     "porque": "Agrega nodos cuando hay Pods que no caben."
+    },
+    {
+     "texto": "El autoscaling horizontal de Pods",
+     "porque": "Crea más Pods, y ya hay Pods sin lugar."
+    },
+    {
+     "texto": "Más memoria en el Service",
+     "porque": "Un Service no tiene memoria."
+    },
+    {
+     "texto": "`kubectl delete pod` sobre los que están en espera",
+     "porque": "Volverían a crearse y a esperar."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "HPA decide cuántos Pods. El cluster autoscaler decide cuántos nodos.",
+   "clave": "`Pending` por falta de CPU → faltan **nodos** → cluster autoscaler.",
+   "fuente": [
+    "Cluster autoscaler",
+    "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-autoscaler"
+   ]
+  },
+  {
+   "id": "m10-x05",
+   "leccion": "m10-l03",
+   "seccion": "s3",
+   "titulo": "¿Cuánta memoria pedir?",
+   "enunciado": "Un equipo no sabe cuánta CPU y memoria pedir para una aplicación. Quiere recomendaciones basadas en el uso real, sin que se reinicie ningún Pod.",
+   "pregunta": "¿Qué usa?",
+   "opciones": [
+    {
+     "texto": "VPA en modo solo recomendación (`Off`)",
+     "porque": "Observa y sugiere valores, sin aplicarlos."
+    },
+    {
+     "texto": "HPA con un mínimo de 1",
+     "porque": "Cambia el número de Pods, no su tamaño."
+    },
+    {
+     "texto": "VPA en modo automático",
+     "porque": "Aplica los cambios y puede reiniciar Pods."
+    },
+    {
+     "texto": "Cluster autoscaler con un máximo alto y nodos de varios tamaños",
+     "porque": "Cambia los nodos, no lo que pide cada Pod."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "El tamaño del Pod es trabajo de VPA, y el modo decide si solo aconseja.",
+   "clave": "“Recomendaciones de CPU y memoria” → VPA en `Off`.",
+   "fuente": [
+    "VPA",
+    "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/verticalpodautoscaler"
+   ]
+  },
+  {
+   "id": "m10-x06",
+   "leccion": "m10-l03",
+   "seccion": "s3",
+   "titulo": "Más visitas, más Pods",
+   "enunciado": "Una web sin estado en GKE recibe picos a mediodía. Con más copias responde bien. Quieres que se ajuste sola según la CPU.",
+   "pregunta": "¿Qué configuras?",
+   "opciones": [
+    {
+     "texto": "HPA sobre el Deployment con un objetivo de CPU",
+     "porque": "Agrega copias en el pico y las quita después."
+    },
+    {
+     "texto": "VPA sobre el mismo objetivo de CPU",
+     "porque": "Cambia el tamaño de cada Pod, no cuántos hay."
+    },
+    {
+     "texto": "Un CronJob que ejecute `kubectl scale` a mediodía",
+     "porque": "Solo sirve si el pico siempre es a la misma hora."
+    },
+    {
+     "texto": "Un StatefulSet con 20 réplicas permanentes, para cubrir el pico",
+     "porque": "Pagarías 20 réplicas todo el día."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Sin estado y con carga variable: escalar de forma horizontal.",
+   "clave": "“Más copias según la carga” → HPA.",
+   "fuente": [
+    "HPA",
+    "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/horizontalpodautoscaler"
+   ]
+  },
+  {
+   "id": "m10-x07",
+   "leccion": "m10-l04",
+   "seccion": "s3",
+   "titulo": "Una versión con fallas",
+   "enunciado": "Publicaste una versión con `kubectl set image` y los errores subieron. Necesitas volver a la versión estable lo antes posible.",
+   "pregunta": "¿Qué ejecutas?",
+   "opciones": [
+    {
+     "texto": "`kubectl rollout undo deployment/web`",
+     "porque": "Regresa a la revisión anterior, que el Deployment conserva."
+    },
+    {
+     "texto": "`kubectl delete deployment web` y crearlo de nuevo",
+     "porque": "Deja el servicio sin Pods un rato."
+    },
+    {
+     "texto": "`kubectl scale deployment web --replicas=0`",
+     "porque": "Apaga la aplicación."
+    },
+    {
+     "texto": "`gcloud container clusters upgrade` para volver a la versión anterior",
+     "porque": "Actualiza el clúster, no tu aplicación."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "El historial de revisiones existe para esto.",
+   "clave": "“Volver a la versión anterior” en GKE → `kubectl rollout undo`.",
+   "fuente": [
+    "Actualizar aplicaciones",
+    "https://docs.cloud.google.com/kubernetes-engine/docs/how-to/updating-apps"
+   ]
+  },
+  {
+   "id": "m10-x08",
+   "leccion": "m10-l04",
+   "seccion": "s3",
+   "titulo": "Una base de datos en GKE",
+   "enunciado": "Vas a correr en GKE una base de datos con 3 copias. Cada una necesita su propio disco y conservar su nombre al reiniciarse.",
+   "pregunta": "¿Qué objeto usas?",
+   "opciones": [
+    {
+     "texto": "StatefulSet con una plantilla de volúmenes",
+     "porque": "Da nombre fijo y un disco propio a cada Pod."
+    },
+    {
+     "texto": "Deployment con 3 réplicas y un disco compartido",
+     "porque": "Los nombres cambian y las tres escribirían en el mismo disco."
+    },
+    {
+     "texto": "DaemonSet",
+     "porque": "Pone una copia por nodo, sin importar cuántas necesitas."
+    },
+    {
+     "texto": "Job con 3 tareas paralelas y un volumen para guardar el resultado",
+     "porque": "Está hecho para trabajos que terminan."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Nombre estable y disco propio son la definición de StatefulSet.",
+   "clave": "“Identidad fija” + “disco propio” → StatefulSet.",
+   "fuente": [
+    "StatefulSets",
+    "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/statefulset"
+   ]
+  },
+  {
+   "id": "m10-x09",
+   "leccion": "m10-l05",
+   "seccion": "s3",
+   "titulo": "Probar con pocos clientes",
+   "enunciado": "Quieres que el 5 % de los visitantes use la versión nueva de un servicio de Cloud Run, y poder volver atrás en segundos.",
+   "pregunta": "¿Qué haces?",
+   "opciones": [
+    {
+     "texto": "Desplegar con `--no-traffic` y dar 5 % a la revisión nueva con `update-traffic`",
+     "porque": "El resto sigue en la versión estable, y volver es otro `update-traffic`."
+    },
+    {
+     "texto": "Crear un segundo servicio y repartir con un registro DNS",
+     "porque": "El DNS no reparte con precisión y tarda en cambiar."
+    },
+    {
+     "texto": "Desplegar de forma normal y vigilar los errores",
+     "porque": "El 100 % recibiría la versión nueva."
+    },
+    {
+     "texto": "Poner `--max-instances=5`",
+     "porque": "Limita copias, no el porcentaje de visitas."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Dividir el tráfico entre revisiones es una función propia de Cloud Run.",
+   "clave": "“Un porcentaje de usuarios” + Cloud Run → `--no-traffic` y `update-traffic`.",
+   "fuente": [
+    "Revisiones y tráfico",
+    "https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration"
+   ]
+  },
+  {
+   "id": "m10-x10",
+   "leccion": "m10-l05",
+   "seccion": "s3",
+   "titulo": "Demasiadas conexiones a la base",
+   "enunciado": "Cada copia de un servicio de Cloud Run abre 10 conexiones a una base que admite 200. En un pico se crearon 60 copias y la base rechazó conexiones.",
+   "pregunta": "¿Qué ajuste lo evita de forma directa?",
+   "opciones": [
+    {
+     "texto": "Poner `--max-instances=20`",
+     "porque": "Con 20 copias habrá como mucho 200 conexiones."
+    },
+    {
+     "texto": "Poner `--min-instances=60` para que las copias ya estén listas antes del pico",
+     "porque": "Serían 600 conexiones todo el tiempo."
+    },
+    {
+     "texto": "Bajar `--concurrency` a 1",
+     "porque": "Cada copia atendería menos: harían falta más copias."
+    },
+    {
+     "texto": "Desplegar en otra región",
+     "porque": "La base recibiría las mismas conexiones."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "20 copias × 10 conexiones = 200, justo el límite.",
+   "clave": "“Proteger la base de datos” → limitar `--max-instances`.",
+   "fuente": [
+    "Instancias máximas",
+    "https://docs.cloud.google.com/run/docs/configuring/max-instances"
+   ]
+  },
+  {
+   "id": "m10-x11",
+   "leccion": "m10-l06",
+   "seccion": "s3",
+   "titulo": "Código que no debe salir",
+   "enunciado": "Una empresa contrata programadores externos. El código no debe guardarse en sus computadoras, y todos deben tener las mismas herramientas y versiones.",
+   "pregunta": "¿Qué ofreces?",
+   "opciones": [
+    {
+     "texto": "Cloud Workstations",
+     "porque": "El entorno vive en la nube, dentro de tu red, y nace de una plantilla común."
+    },
+    {
+     "texto": "Workbench",
+     "porque": "Está pensado para notebooks y ciencia de datos."
+    },
+    {
+     "texto": "Cloud Shell",
+     "porque": "Es personal y temporal. No permite definir un entorno común con esa seguridad."
+    },
+    {
+     "texto": "Una VM compartida por todos, con una sola cuenta y las herramientas ya instaladas",
+     "porque": "No separa personas y es difícil de auditar."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Entorno uniforme y código dentro de la nube son sus dos razones de ser.",
+   "clave": "“Entornos de desarrollo” + “consistentes y seguros” → Cloud Workstations.",
+   "fuente": [
+    "Cloud Workstations",
+    "https://docs.cloud.google.com/workstations/docs/overview"
+   ]
+  },
+  {
+   "id": "m10-x12",
+   "leccion": "m10-l06",
+   "seccion": "s3",
+   "titulo": "Un modelo que se usa a ratos",
+   "enunciado": "Un contenedor con un modelo de IA pequeño necesita una GPU. Recibe solicitudes unas pocas veces al día, y quieres no pagar cuando nadie lo usa.",
+   "pregunta": "¿Dónde lo despliegas?",
+   "opciones": [
+    {
+     "texto": "Cloud Run con GPU",
+     "porque": "Arranca con la GPU al llegar una solicitud y baja a cero después."
+    },
+    {
+     "texto": "Una VM con GPU encendida siempre",
+     "porque": "Pagarías la GPU todo el día."
+    },
+    {
+     "texto": "Un clúster GKE Standard con un grupo fijo de nodos con GPU",
+     "porque": "Los nodos cobran aunque no haya solicitudes."
+    },
+    {
+     "texto": "Cloud Run functions de primera generación, con más memoria",
+     "porque": "No ofrece GPU."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Es la única opción de la lista que junta GPU y bajar a cero.",
+   "clave": "“GPU” + “uso esporádico” + “contenedor” → Cloud Run con GPU.",
+   "fuente": [
+    "GPUs en Cloud Run",
+    "https://docs.cloud.google.com/run/docs/configuring/services/gpu"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,29 @@
+{
+  "examen": {
+    "resumen": "Dura 2 horas y tiene de 50 a 60 preguntas de opción múltiple o de selección múltiple. Cuesta 125 USD más impuestos, está disponible en español y la certificación vale por 3 años. Google recomienda al menos 6 meses de práctica, pero no exige requisitos previos.",
+    "fuente": "Organizado según el [PDF oficial de la guía del examen](https://services.google.com/fh/files/misc/associate_cloud_engineer_exam_guide_spanish.pdf?hl=es-419), consultado el 23 de diciembre de 2026. Confirma los datos en la [página de la certificación](https://cloud.google.com/learn/certification/cloud-engineer?hl=es-419) antes de inscribirte."
+  },
+  "secciones": [
+    { "id": "s1", "nombre": "1. Configurar el entorno de nube", "peso": 20 },
+    { "id": "s2", "nombre": "2. Planificar e implementar", "peso": 30 },
+    { "id": "s3", "nombre": "3. Operar la solución", "peso": 30 },
+    { "id": "s4", "nombre": "4. Acceso y seguridad", "peso": 20 }
+  ],
+  "modulos": [
+    { "id": "modulo-01", "seccion": "s2", "disponible": true, "titulo": "Balanceo de carga y Compute Engine", "descripcion": "Crea servidores, reparte el tráfico entre ellos y aprende a encontrar fallas. También cubre partes de la sección 3." },
+    { "id": "modulo-02", "seccion": "s1", "disponible": true, "titulo": "Proyectos y organización", "descripcion": "Jerarquía de recursos, políticas, APIs y cuotas." },
+    { "id": "modulo-03", "seccion": "s1", "disponible": true, "titulo": "Facturación", "descripcion": "Cuentas, presupuestos, alertas y exportaciones." },
+    { "id": "modulo-04", "seccion": "s2", "disponible": true, "titulo": "Cloud Run y funciones", "descripcion": "Aplicaciones sin servidores y eventos." },
+    { "id": "modulo-05", "seccion": "s2", "disponible": true, "titulo": "Google Kubernetes Engine", "descripcion": "Clústeres, kubectl y despliegues." },
+    { "id": "modulo-06", "seccion": "s2", "disponible": true, "titulo": "Almacenamiento y datos", "descripcion": "Cloud Storage, bases de datos y carga de datos." },
+    { "id": "modulo-07", "seccion": "s2", "disponible": true, "titulo": "VPC y conectividad", "descripcion": "Subredes, Cloud NGFW, VPN y peering." },
+    { "id": "modulo-08", "seccion": "s2", "disponible": true, "titulo": "Terraform y herramientas de IA", "descripcion": "Infraestructura como código y asistentes." },
+    { "id": "modulo-09", "seccion": "s3", "disponible": true, "titulo": "Operar Compute Engine", "descripcion": "Instantáneas, imágenes y grupos de instancias." },
+    { "id": "modulo-10", "seccion": "s3", "disponible": true, "titulo": "Operar GKE y Cloud Run", "descripcion": "Versiones, escalado y división del tráfico." },
+    { "id": "modulo-11", "seccion": "s3", "disponible": true, "titulo": "Operar datos", "descripcion": "Copias de seguridad, consultas y ciclo de vida." },
+    { "id": "modulo-12", "seccion": "s3", "disponible": true, "titulo": "Operar redes", "descripcion": "Cloud DNS, Cloud NAT, rutas y direcciones IP." },
+    { "id": "modulo-13", "seccion": "s3", "disponible": true, "titulo": "Monitoreo y registros", "descripcion": "Alertas, métricas, Cloud Logging y auditoría." },
+    { "id": "modulo-14", "seccion": "s4", "disponible": true, "titulo": "IAM", "descripcion": "Políticas, herencia y roles personalizados." },
+    { "id": "modulo-15", "seccion": "s4", "disponible": true, "titulo": "Cuentas de servicio", "descripcion": "Permisos mínimos y credenciales temporales." }
+  ]
+}

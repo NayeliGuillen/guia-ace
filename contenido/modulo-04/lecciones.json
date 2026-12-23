@@ -1,0 +1,781 @@
+{
+ "lecciones": [
+  {
+   "id": "m04-l01",
+   "titulo": "Elegir dónde correr tu aplicación",
+   "objetivo": "Decidir entre Compute Engine, GKE, Cloud Run y otras opciones a partir de lo que pide el caso.",
+   "bloques": [
+    {
+     "tipo": "texto",
+     "titulo": "De más control a menos trabajo",
+     "parrafos": [
+      "Google Cloud ofrece varias formas de ejecutar un programa. Se diferencian en **cuánto administras tú**. Con una VM controlas todo, pero también actualizas el sistema operativo. Con Cloud Run entregas tu aplicación y Google hace el resto."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Las opciones",
+     "encabezados": [
+      "Servicio",
+      "Qué entregas",
+      "Elígelo cuando"
+     ],
+     "filas": [
+      [
+       "**Compute Engine**",
+       "Una VM completa",
+       "Necesitas controlar el sistema operativo, usar un programa antiguo o mover un servidor tal como está."
+      ],
+      [
+       "**GKE**",
+       "Contenedores y su configuración de Kubernetes",
+       "Tienes muchos servicios que se hablan entre sí, o tu equipo ya usa Kubernetes."
+      ],
+      [
+       "**Cloud Run**",
+       "Un contenedor o tu código",
+       "Es una web o API sin estado, o una tarea con fin. Quieres pagar solo por el uso."
+      ],
+      [
+       "**Cloud Run functions**",
+       "Una función",
+       "Es un código pequeño que reacciona a un evento."
+      ],
+      [
+       "**Agent Runtime**",
+       "Un agente de IA",
+       "Quieres publicar un agente sin administrar servidores. Antes se llamaba Vertex AI Agent Engine."
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "Compute Engine es rentar una casa vacía: tú pones los muebles y la mantienes. GKE es administrar un edificio de departamentos. Cloud Run es un hotel: llegas con tu maleta y pagas las noches que usas. Una función es un taxi: un viaje y listo."
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Qué significa “sin estado”",
+     "parrafos": [
+      "Una aplicación **sin estado** (stateless) no guarda nada importante dentro de sí misma. Si se apaga y otra copia la reemplaza, nadie lo nota, porque los datos viven en una base de datos o en Cloud Storage. Cloud Run crea y elimina copias todo el tiempo, así que necesita aplicaciones de este tipo."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "¿GPU o TPU?",
+     "parrafos": [
+      "Una **GPU** hace muchos cálculos en paralelo. Sirve para gráficos, video y casi cualquier modelo de IA. Una **TPU** es un chip de Google hecho para entrenar y usar modelos grandes de aprendizaje automático, con herramientas como JAX o PyTorch. Si el programa no es de IA, la TPU no sirve. Si no hace cálculos en paralelo, basta una CPU."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Pistas en el enunciado",
+     "encabezados": [
+      "Si dice…",
+      "Piensa en…"
+     ],
+     "filas": [
+      [
+       "“Migrar sin cambios”, “licencia ligada al sistema”, “módulo del kernel”",
+       "Compute Engine"
+      ],
+      [
+       "“Kubernetes”, “varios microservicios”, “portable entre nubes”",
+       "GKE"
+      ],
+      [
+       "“Contenedor”, “bajar a cero”, “sin administrar servidores”",
+       "Cloud Run"
+      ],
+      [
+       "“Cuando suban un archivo…”, “código pequeño”",
+       "Cloud Run functions"
+      ],
+      [
+       "“Proceso por lotes que tolera interrupciones”, “lo más barato”",
+       "VMs Spot"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "aviso",
+     "nivel": "antiguo",
+     "texto": "Verás el nombre **Cloud Functions** en guías anteriores. Hoy el producto se llama **Cloud Run functions** y corre sobre Cloud Run. App Engine sigue existiendo, pero para proyectos nuevos Google recomienda Cloud Run."
+    }
+   ],
+   "fuentes": [
+    [
+     "Elegir una opción de cómputo",
+     "https://cloud.google.com/docs/choosing-a-compute-option"
+    ],
+    [
+     "Qué es Cloud Run",
+     "https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run"
+    ],
+    [
+     "Introducción a Cloud TPU",
+     "https://docs.cloud.google.com/tpu/docs/intro-to-tpu"
+    ]
+   ]
+  },
+  {
+   "id": "m04-l02",
+   "titulo": "Contenedores y Artifact Registry",
+   "objetivo": "Empaquetar una aplicación y guardarla en un lugar desde donde Google Cloud pueda usarla.",
+   "bloques": [
+    {
+     "tipo": "texto",
+     "titulo": "Qué es un contenedor",
+     "parrafos": [
+      "Una **imagen** es un paquete con tu programa y todo lo que necesita para correr. Un **contenedor** es esa imagen en ejecución. Como lleva todo adentro, funciona igual en tu computadora, en Cloud Run y en GKE."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "La imagen es la receta con los ingredientes ya medidos y empacados. El contenedor es el platillo servido. Con la misma caja puedes servir uno o mil, y saben igual."
+    },
+    {
+     "tipo": "ruta",
+     "pasos": [
+      [
+       "Código y Dockerfile",
+       "El Dockerfile dice cómo armar la imagen."
+      ],
+      [
+       "Cloud Build",
+       "Construye la imagen en la nube."
+      ],
+      [
+       "Artifact Registry",
+       "La guarda."
+      ],
+      [
+       "Cloud Run o GKE",
+       "La ejecutan."
+      ]
+     ]
+    },
+    {
+     "tipo": "comando",
+     "id": "crear-repo",
+     "nombre": "Crear un repositorio",
+     "para": "Crea el lugar donde se guardarán tus imágenes.",
+     "partes": [
+      [
+       "gcloud artifacts repositories create",
+       "Crea un repositorio en Artifact Registry."
+      ],
+      [
+       "apps",
+       "El nombre del repositorio."
+      ],
+      [
+       "--repository-format=docker",
+       "Qué guardará. Docker es para imágenes de contenedores; también hay formatos para npm, Maven o Python."
+      ],
+      [
+       "--location=us-central1",
+       "Dónde vive. Elige la región donde correrá la aplicación."
+      ]
+     ],
+     "orden": "Va antes de construir la imagen. Habilita `artifactregistry.googleapis.com` y `cloudbuild.googleapis.com`.",
+     "salida": "Create request issued for: [apps]\nWaiting for operation [...] to complete...done.\nCreated repository [apps].",
+     "errores": [
+      [
+       "`SERVICE_DISABLED`",
+       "Habilita la API de Artifact Registry."
+      ],
+      [
+       "Olvidar el formato.",
+       "`--repository-format` es obligatorio."
+      ]
+     ],
+     "comprobar": "Ejecuta `gcloud artifacts repositories list --location=us-central1`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Cómo se lee el nombre de una imagen",
+     "encabezados": [
+      "Parte",
+      "Ejemplo"
+     ],
+     "filas": [
+      [
+       "Región y servicio",
+       "`us-central1-docker.pkg.dev`"
+      ],
+      [
+       "Proyecto",
+       "`tienda-dev-4821`"
+      ],
+      [
+       "Repositorio",
+       "`apps`"
+      ],
+      [
+       "Imagen y versión (tag)",
+       "`web:v1`"
+      ]
+     ],
+     "enfoque": "detalle"
+    },
+    {
+     "tipo": "comando",
+     "id": "construir",
+     "nombre": "Construir y guardar la imagen",
+     "para": "Envía tu código a Cloud Build, que arma la imagen y la guarda. No necesitas Docker en tu computadora.",
+     "partes": [
+      [
+       "gcloud builds submit",
+       "Envía el código de la carpeta actual a Cloud Build."
+      ],
+      [
+       "--tag=us-central1-docker.pkg.dev/tienda-dev-4821/apps/web:v1",
+       "El nombre completo con el que se guardará la imagen."
+      ],
+      [
+       ".",
+       "La carpeta con el código y el Dockerfile. El punto significa “esta carpeta”."
+      ]
+     ],
+     "orden": "Va después de crear el repositorio y antes de desplegar.",
+     "salida": "Creating temporary archive of 5 file(s) totalling 2.1 KiB before compression.\n...\nID           CREATE_TIME                DURATION  STATUS\n1a2b3c4d...  2026-12-23T15:04:05+00:00  32S       SUCCESS",
+     "errores": [
+      [
+       "`Dockerfile required when specifying --tag`",
+       "Estás en otra carpeta, o falta el Dockerfile."
+      ],
+      [
+       "El repositorio no existe.",
+       "Créalo primero y revisa la región en el nombre."
+      ]
+     ],
+     "comprobar": "Ejecuta `gcloud artifacts docker images list us-central1-docker.pkg.dev/tienda-dev-4821/apps`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "aviso",
+     "nivel": "antiguo",
+     "texto": "**Container Registry** (nombres que empiezan con `gcr.io`) ya fue reemplazado por **Artifact Registry** (`pkg.dev`). Si una opción te propone crear un registro nuevo en Container Registry, descártala."
+    }
+   ],
+   "fuentes": [
+    [
+     "Artifact Registry",
+     "https://docs.cloud.google.com/artifact-registry/docs/overview"
+    ],
+    [
+     "Construir y enviar una imagen",
+     "https://docs.cloud.google.com/build/docs/build-push-docker-image"
+    ],
+    [
+     "Transición desde Container Registry",
+     "https://docs.cloud.google.com/artifact-registry/docs/transition/transition-from-gcr"
+    ]
+   ]
+  },
+  {
+   "id": "m04-l03",
+   "titulo": "Desplegar en Cloud Run",
+   "objetivo": "Publicar un servicio, controlar quién lo usa y distinguirlo de un job.",
+   "bloques": [
+    {
+     "tipo": "tabla",
+     "titulo": "Servicios y jobs",
+     "encabezados": [
+      "",
+      "Service",
+      "Job"
+     ],
+     "filas": [
+      [
+       "Para qué",
+       "Responder solicitudes: webs y APIs",
+       "Una tarea que empieza y termina"
+      ],
+      [
+       "¿Tiene URL?",
+       "Sí, con HTTPS incluido",
+       "No"
+      ],
+      [
+       "Cómo arranca",
+       "Al llegar una solicitud",
+       "Lo ejecutas tú o un programador (Cloud Scheduler)"
+      ],
+      [
+       "Tiempo máximo",
+       "60 minutos por solicitud (5 por defecto)",
+       "7 días por tarea (10 minutos por defecto)"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "Un service es una tienda: está lista para atender a quien llegue. Un job es un repartidor: sale, entrega y termina."
+    },
+    {
+     "tipo": "comando",
+     "id": "desplegar-run",
+     "nombre": "Desplegar un servicio",
+     "para": "Publica un contenedor y le da una URL con HTTPS.",
+     "partes": [
+      [
+       "gcloud run deploy",
+       "Crea el servicio o, si ya existe, publica una versión nueva (revisión)."
+      ],
+      [
+       "web",
+       "El nombre del servicio."
+      ],
+      [
+       "--image=us-central1-docker.pkg.dev/tienda-dev-4821/apps/web:v1",
+       "La imagen. Con `--source=.` en su lugar, Cloud Run construye la imagen desde tu código."
+      ],
+      [
+       "--region=us-central1",
+       "Cloud Run es **regional**."
+      ],
+      [
+       "--allow-unauthenticated",
+       "Permite que cualquiera lo visite. Sin esto, solo entra quien tenga permiso."
+      ]
+     ],
+     "orden": "Va después de guardar la imagen. Habilita `run.googleapis.com`.",
+     "salida": "Deploying container to Cloud Run service [web] in project [tienda-dev-4821] region [us-central1]\n✓ Deploying new service... Done.\nService [web] revision [web-00001-abc] has been deployed and is serving 100 percent of traffic.\nService URL: https://web-345678901234.us-central1.run.app",
+     "errores": [
+      [
+       "`The user-provided container failed to start and listen on the port defined provided by the PORT=8080 environment variable`",
+       "Tu programa debe escuchar en el puerto que indica la variable `PORT`, normalmente 8080. También puedes cambiarlo con `--port`."
+      ],
+      [
+       "`403 Forbidden` al abrir la URL",
+       "El servicio es privado. Da el rol Cloud Run Invoker o permite acceso público."
+      ],
+      [
+       "No puede leer la imagen.",
+       "La imagen está en otro proyecto: da el rol Artifact Registry Reader al agente de servicio de Cloud Run."
+      ]
+     ],
+     "comprobar": "Abre la URL, o ejecuta `gcloud run services describe web --region=us-central1`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Ajustes que se preguntan",
+     "encabezados": [
+      "Flag",
+      "Qué hace"
+     ],
+     "filas": [
+      [
+       "`--min-instances=1`",
+       "Mantiene una copia lista. Evita la espera del primer arranque (cold start), pero cobra siempre."
+      ],
+      [
+       "`--max-instances=20`",
+       "Pone un tope. Protege la factura y la base de datos."
+      ],
+      [
+       "`--concurrency=80`",
+       "Cuántas solicitudes atiende a la vez cada copia."
+      ],
+      [
+       "`--memory=1Gi` y `--cpu=1`",
+       "El tamaño de cada copia."
+      ],
+      [
+       "`--set-env-vars=MODO=prod`",
+       "Variables de entorno, para datos que no son secretos."
+      ],
+      [
+       "`--set-secrets=CLAVE=clave-api:latest`",
+       "Lee un valor de Secret Manager. Úsalo para contraseñas."
+      ],
+      [
+       "`--service-account=...`",
+       "La identidad con la que corre el servicio."
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Quién puede llamarlo",
+     "parrafos": [
+      "Hay dos controles distintos. **IAM** decide quién puede invocarlo, con el rol Cloud Run Invoker (`roles/run.invoker`). El **ingress** decide desde qué red se llega: con `--ingress=internal`, solo desde tu red. Para un servicio entre sistemas, usa ambos."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "crear-job",
+     "nombre": "Crear y ejecutar un job",
+     "para": "Prepara una tarea que corre hasta terminar.",
+     "partes": [
+      [
+       "gcloud run jobs create",
+       "Crea el job, sin ejecutarlo todavía."
+      ],
+      [
+       "informe",
+       "El nombre."
+      ],
+      [
+       "--image=us-central1-docker.pkg.dev/tienda-dev-4821/apps/informe:v1",
+       "La imagen con la tarea."
+      ],
+      [
+       "--region=us-central1",
+       "La región."
+      ],
+      [
+       "--tasks=10",
+       "Divide el trabajo en 10 tareas que pueden correr a la vez. Es opcional."
+      ]
+     ],
+     "orden": "Después se ejecuta con `gcloud run jobs execute informe --region=us-central1`. Para repetirlo cada noche, prográmalo con Cloud Scheduler.",
+     "salida": "✓ Creating Cloud Run job [informe]... Done.\nJob [informe] has successfully been created.\n\nTo execute this job, use:\ngcloud run jobs execute informe",
+     "errores": [
+      [
+       "Se crea y no pasa nada.",
+       "Falta ejecutarlo."
+      ],
+      [
+       "La tarea se corta a los 10 minutos.",
+       "Súbela con `--task-timeout`."
+      ]
+     ],
+     "comprobar": "Ejecuta `gcloud run jobs executions list --job=informe --region=us-central1`.",
+     "enfoque": "detalle"
+    }
+   ],
+   "fuentes": [
+    [
+     "Desplegar en Cloud Run",
+     "https://docs.cloud.google.com/run/docs/deploying"
+    ],
+    [
+     "Permitir acceso público",
+     "https://docs.cloud.google.com/run/docs/authenticating/public"
+    ],
+    [
+     "Crear jobs",
+     "https://docs.cloud.google.com/run/docs/create-jobs"
+    ],
+    [
+     "Tiempo máximo de solicitud",
+     "https://docs.cloud.google.com/run/docs/configuring/request-timeout"
+    ],
+    [
+     "GPUs en Cloud Run",
+     "https://docs.cloud.google.com/run/docs/configuring/services/gpu"
+    ]
+   ]
+  },
+  {
+   "id": "m04-l04",
+   "titulo": "Cloud Run functions",
+   "objetivo": "Publicar un código pequeño que responde a una solicitud o a un evento.",
+   "bloques": [
+    {
+     "tipo": "texto",
+     "titulo": "Una función, sin contenedor",
+     "parrafos": [
+      "Con **Cloud Run functions** escribes solo una función en Python, Node.js, Go, Java u otro lenguaje. Google construye el contenedor por ti y lo ejecuta en Cloud Run."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Dos formas de activarla",
+     "encabezados": [
+      "Tipo",
+      "Se activa con",
+      "Ejemplo"
+     ],
+     "filas": [
+      [
+       "**HTTP**",
+       "Una solicitud web",
+       "Un formulario o un webhook"
+      ],
+      [
+       "**Evento**",
+       "Algo que ocurre en Google Cloud",
+       "Subieron un archivo a un bucket o llegó un mensaje de Pub/Sub"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "Una función es un sensor de movimiento con su lámpara: no hace nada hasta que algo pasa, reacciona y se vuelve a apagar."
+    },
+    {
+     "tipo": "comando",
+     "id": "desplegar-funcion",
+     "nombre": "Desplegar una función HTTP",
+     "para": "Publica una función a partir del código de la carpeta actual.",
+     "partes": [
+      [
+       "gcloud run deploy",
+       "Las funciones se despliegan como un servicio de Cloud Run."
+      ],
+      [
+       "saludo",
+       "El nombre."
+      ],
+      [
+       "--source=.",
+       "El código está en esta carpeta."
+      ],
+      [
+       "--function=saludar",
+       "El nombre de la función **dentro del código**. Este flag la distingue de un servicio normal."
+      ],
+      [
+       "--base-image=python313",
+       "El lenguaje y su versión."
+      ],
+      [
+       "--region=us-central1",
+       "La región."
+      ]
+     ],
+     "orden": "Va después de escribir el código y sus dependencias, por ejemplo `main.py` y `requirements.txt`.",
+     "salida": "Building using Buildpacks and deploying container to Cloud Run service [saludo]\n✓ Building and deploying... Done.\nService URL: https://saludo-345678901234.us-central1.run.app",
+     "errores": [
+      [
+       "La función no se encuentra.",
+       "`--function` debe coincidir letra por letra con el nombre en el código."
+      ],
+      [
+       "Falla la construcción.",
+       "Revisa las dependencias en el registro de Cloud Build."
+      ]
+     ],
+     "comprobar": "Abre la URL o revisa los registros con `gcloud run services logs read saludo --region=us-central1`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "La otra forma de desplegar",
+     "parrafos": [
+      "También existe `gcloud functions deploy`, con flags como `--runtime`, `--trigger-http`, `--trigger-topic` y `--trigger-bucket`. Sigue vigente y aparece en muchas preguntas. Ejemplo: `gcloud functions deploy miniaturas --runtime=python313 --trigger-bucket=fotos-tienda --region=us-central1 --entry-point=crear_miniatura --source=.`"
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Primera y segunda generación",
+     "encabezados": [
+      "",
+      "1.ª generación",
+      "Cloud Run functions (2.ª)"
+     ],
+     "filas": [
+      [
+       "Base",
+       "Entorno propio",
+       "Cloud Run y Eventarc"
+      ],
+      [
+       "Solicitudes a la vez por copia",
+       "1",
+       "Hasta 1000"
+      ],
+      [
+       "Tiempo máximo",
+       "9 minutos",
+       "60 minutos con HTTP; 9 minutos con evento"
+      ]
+     ],
+     "enfoque": "detalle"
+    },
+    {
+     "tipo": "aviso",
+     "nivel": "info",
+     "texto": "Un evento puede llegar **más de una vez**. Escribe la función de modo que repetirla no cause daño. A eso se le llama ser **idempotente**: por ejemplo, revisar si la miniatura ya existe antes de crearla."
+    }
+   ],
+   "fuentes": [
+    [
+     "Cloud Run functions",
+     "https://docs.cloud.google.com/functions/docs/concepts/overview"
+    ],
+    [
+     "Desplegar funciones en Cloud Run",
+     "https://docs.cloud.google.com/run/docs/deploy-functions"
+    ],
+    [
+     "Comparación de versiones",
+     "https://docs.cloud.google.com/functions/docs/concepts/version-comparison"
+    ]
+   ]
+  },
+  {
+   "id": "m04-l05",
+   "titulo": "Eventos: Pub/Sub y Eventarc",
+   "objetivo": "Conectar servicios para que uno reaccione a lo que pasa en otro.",
+   "bloques": [
+    {
+     "tipo": "texto",
+     "titulo": "Por qué usar eventos",
+     "parrafos": [
+      "Si el servicio A llama directamente a B y B está caído, la operación falla. Con eventos, A **anuncia** que algo pasó y sigue con su trabajo. B lo atiende cuando puede. Los dos quedan **desacoplados**."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Dos piezas distintas",
+     "encabezados": [
+      "",
+      "Pub/Sub",
+      "Eventarc"
+     ],
+     "filas": [
+      [
+       "Qué es",
+       "Un sistema de mensajes",
+       "Un repartidor de eventos"
+      ],
+      [
+       "Quién genera",
+       "Tus aplicaciones, o servicios de Google",
+       "Más de cien servicios de Google Cloud, y tus aplicaciones"
+      ],
+      [
+       "Úsalo cuando",
+       "Quieres enviar mensajes propios, con volumen grande o varios receptores",
+       "Quieres reaccionar a algo de Google Cloud: un archivo nuevo, un registro de auditoría"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "Pub/Sub es una estación de radio: alguien habla (publica) y escuchan todos los que sintonizan (suscripciones). Eventarc es una regla de tu correo: “cuando llegue algo así, reenvíalo allá”."
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Tema y suscripción",
+     "parrafos": [
+      "Se **publica** en un **tema** (topic). Cada **suscripción** recibe una copia de todos los mensajes. Con **push**, Pub/Sub los envía a una URL, como un servicio de Cloud Run. Con **pull**, tu programa los va a buscar. Un mensaje se repite hasta que se confirma (acknowledge), y se guarda 7 días por defecto."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "crear-tema",
+     "nombre": "Crear un tema y una suscripción",
+     "para": "Prepara el canal por el que viajarán los mensajes.",
+     "partes": [
+      [
+       "gcloud pubsub topics create",
+       "Crea un tema."
+      ],
+      [
+       "pedidos",
+       "El nombre del tema."
+      ]
+     ],
+     "orden": "Primero el tema y después la suscripción: `gcloud pubsub subscriptions create pedidos-facturas --topic=pedidos`. Los mensajes publicados antes de crear la suscripción no le llegan.",
+     "salida": "Created topic [projects/tienda-dev-4821/topics/pedidos].",
+     "errores": [
+      [
+       "La suscripción no recibe mensajes antiguos.",
+       "Solo recibe lo publicado después de crearla."
+      ],
+      [
+       "El mismo mensaje llega varias veces.",
+       "El programa no lo confirma a tiempo."
+      ]
+     ],
+     "comprobar": "Publica con `gcloud pubsub topics publish pedidos --message=hola` y léelo con `gcloud pubsub subscriptions pull pedidos-facturas --auto-ack`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "crear-trigger",
+     "nombre": "Crear un trigger de Eventarc",
+     "para": "Llama a un servicio de Cloud Run cada vez que se termina de subir un archivo.",
+     "partes": [
+      [
+       "gcloud eventarc triggers create",
+       "Crea la regla."
+      ],
+      [
+       "foto-nueva",
+       "El nombre."
+      ],
+      [
+       "--location=us-central1",
+       "Debe coincidir con la ubicación del bucket."
+      ],
+      [
+       "--destination-run-service=miniaturas",
+       "El servicio que recibirá el evento."
+      ],
+      [
+       "--destination-run-region=us-central1",
+       "La región de ese servicio."
+      ],
+      [
+       "--event-filters=\"type=google.cloud.storage.object.v1.finalized\"",
+       "Qué evento: un objeto terminó de crearse."
+      ],
+      [
+       "--event-filters=\"bucket=fotos-tienda\"",
+       "En qué bucket."
+      ],
+      [
+       "--service-account=eventos@tienda-dev-4821.iam.gserviceaccount.com",
+       "La identidad que llama al servicio. Necesita Cloud Run Invoker y Eventarc Event Receiver."
+      ]
+     ],
+     "orden": "Antes deben existir el bucket, el servicio de Cloud Run y la cuenta de servicio con sus roles.",
+     "salida": "Creating trigger [foto-nueva] in project [tienda-dev-4821], location [us-central1]...done.\nWARNING: It may take up to 2 minutes for the new trigger to become active.",
+     "errores": [
+      [
+       "La ubicación no coincide.",
+       "Un bucket multirregional `US` necesita un trigger en `us`."
+      ],
+      [
+       "Falta un permiso para Cloud Storage.",
+       "El agente de servicio de Cloud Storage necesita el rol Pub/Sub Publisher."
+      ],
+      [
+       "El trigger existe y nada ocurre.",
+       "Espera dos minutos y revisa los roles de la cuenta de servicio."
+      ]
+     ],
+     "comprobar": "Sube un archivo y revisa los registros del servicio.",
+     "enfoque": "detalle"
+    }
+   ],
+   "fuentes": [
+    [
+     "Qué es Pub/Sub",
+     "https://docs.cloud.google.com/pubsub/docs/overview"
+    ],
+    [
+     "Eventarc",
+     "https://docs.cloud.google.com/eventarc/docs/overview"
+    ],
+    [
+     "Activar Cloud Run desde Cloud Storage",
+     "https://docs.cloud.google.com/run/docs/triggering/storage-triggers"
+    ]
+   ]
+  }
+ ]
+}

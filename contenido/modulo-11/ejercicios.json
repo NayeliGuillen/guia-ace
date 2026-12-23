@@ -1,0 +1,271 @@
+{
+ "ejercicios": [
+  {
+   "id": "m11-e01",
+   "leccion": "m11-l01",
+   "tipo": "comando",
+   "titulo": "Que no se pierda nada",
+   "enunciado": "Activa las versiones en el bucket `gs://fotos-tienda-4821`.",
+   "solucion": "gcloud storage buckets update gs://fotos-tienda-4821 --versioning",
+   "salida": "Updating gs://fotos-tienda-4821/...\n  Completed 1",
+   "pistas": [
+    "El bucket ya existe: se actualiza.",
+    "Es `gcloud storage buckets update`.",
+    "El flag es `--versioning`."
+   ],
+   "explicacion": "Desde ahora, reemplazar un archivo guarda el anterior."
+  },
+  {
+   "id": "m11-e02",
+   "leccion": "m11-l01",
+   "tipo": "opcion",
+   "titulo": "Solo subir",
+   "enunciado": "Un proveedor debe subir facturas a un bucket. No debe leer las de otros ni borrar nada.",
+   "pregunta": "¿Qué rol le das?",
+   "opciones": [
+    {
+     "texto": "Storage Object Creator",
+     "porque": "Crea objetos, sin leerlos ni borrarlos."
+    },
+    {
+     "texto": "Storage Object User",
+     "porque": "También lee y borra."
+    },
+    {
+     "texto": "Storage Object Viewer",
+     "porque": "Lee, pero no sube."
+    },
+    {
+     "texto": "Storage Admin",
+     "porque": "Controla todo el bucket."
+    }
+   ],
+   "correcta": 0,
+   "pistas": [
+    "Solo una acción: crear.",
+    "Hay un rol que no lee.",
+    "Creator no es lo mismo que Admin."
+   ],
+   "explicacion": "Storage Object Creator permite subir y nada más."
+  },
+  {
+   "id": "m11-e03",
+   "leccion": "m11-l02",
+   "tipo": "huecos",
+   "titulo": "Lee la política",
+   "enunciado": "Completa el JSON: a los 30 días pasa a Nearline y al año se borra.",
+   "plantilla": "{\"action\": {\"type\": \"{{1}}\", \"storageClass\": \"NEARLINE\"}, \"condition\": {\"{{2}}\": 30}}\n\n{\"action\": {\"type\": \"{{3}}\"}, \"condition\": {\"age\": {{4}}}}",
+   "respuestas": [
+    [
+     "SetStorageClass"
+    ],
+    [
+     "age"
+    ],
+    [
+     "Delete"
+    ],
+    [
+     "365"
+    ]
+   ],
+   "pistas": [
+    "La primera acción cambia la clase.",
+    "La condición de edad se llama `age`.",
+    "Un año son 365 días."
+   ],
+   "explicacion": "Cada regla junta una acción con su condición."
+  },
+  {
+   "id": "m11-e04",
+   "leccion": "m11-l02",
+   "tipo": "comando",
+   "titulo": "Pon la política a trabajar",
+   "enunciado": "Aplica `ciclo.json` al bucket `gs://registros-tienda-4821`.",
+   "solucion": "gcloud storage buckets update gs://registros-tienda-4821 --lifecycle-file=ciclo.json",
+   "salida": "Updating gs://registros-tienda-4821/...\n  Completed 1",
+   "pistas": [
+    "El bucket ya existe.",
+    "Es `gcloud storage buckets update`.",
+    "El archivo va en `--lifecycle-file`."
+   ],
+   "explicacion": "Reemplaza cualquier política anterior del bucket."
+  },
+  {
+   "id": "m11-e05",
+   "leccion": "m11-l03",
+   "tipo": "huecos",
+   "titulo": "Antes de gastar",
+   "enunciado": "Completa la estimación de una consulta.",
+   "plantilla": "bq query {{1}}=false {{2}} 'SELECT total FROM ventas.pedidos'",
+   "respuestas": [
+    [
+     "--use_legacy_sql"
+    ],
+    [
+     "--dry_run"
+    ]
+   ],
+   "pistas": [
+    "Quieres SQL estándar, no el antiguo.",
+    "El segundo flag solo calcula.",
+    "`bq` usa guiones bajos dentro de sus flags."
+   ],
+   "explicacion": "`--dry_run` no ejecuta ni cobra."
+  },
+  {
+   "id": "m11-e06",
+   "leccion": "m11-l03",
+   "tipo": "opcion",
+   "titulo": "LIMIT no te salva",
+   "enunciado": "Una tabla de 5 TB no tiene particiones ni clustering. Ejecutas `SELECT * FROM ventas.historial LIMIT 10`.",
+   "pregunta": "¿Cuántos datos pagas?",
+   "opciones": [
+    {
+     "texto": "Cerca de 5 TB",
+     "porque": "`LIMIT` recorta lo que ves, no lo que se lee."
+    },
+    {
+     "texto": "Solo 10 filas",
+     "porque": "BigQuery no cobra por filas devueltas."
+    },
+    {
+     "texto": "Nada, porque es una consulta pequeña",
+     "porque": "Lee la tabla completa."
+    },
+    {
+     "texto": "La mitad",
+     "porque": "No hay ninguna regla así."
+    }
+   ],
+   "correcta": 0,
+   "pistas": [
+    "Se cobra por lo leído.",
+    "`SELECT *` pide todas las columnas.",
+    "LIMIT recorta el resultado, no la lectura."
+   ],
+   "explicacion": "Para mirar unas filas, usa la vista previa, que es gratis."
+  },
+  {
+   "id": "m11-e07",
+   "leccion": "m11-l04",
+   "tipo": "comando",
+   "titulo": "Antes de la migración",
+   "enunciado": "Crea una copia a pedido de la instancia `tienda-db`.",
+   "solucion": "gcloud sql backups create --instance=tienda-db",
+   "salida": "Backing up Cloud SQL instance...done.",
+   "pistas": [
+    "El grupo es `gcloud sql backups`.",
+    "El verbo es `create`.",
+    "La instancia va en `--instance`."
+   ],
+   "explicacion": "Una copia manual es tu seguro antes de un cambio grande."
+  },
+  {
+   "id": "m11-e08",
+   "leccion": "m11-l04",
+   "tipo": "ordenar",
+   "titulo": "Alguien borró una tabla a las 14:30",
+   "enunciado": "Ordena la recuperación. PITR está activo.",
+   "pasos": [
+    {
+     "id": "a",
+     "texto": "Averiguar la hora exacta del borrado"
+    },
+    {
+     "id": "b",
+     "texto": "Clonar la instancia a las 14:29"
+    },
+    {
+     "id": "c",
+     "texto": "Revisar los datos en la instancia nueva"
+    },
+    {
+     "id": "d",
+     "texto": "Exportar la tabla e importarla en la original"
+    },
+    {
+     "id": "e",
+     "texto": "Comprobar que la aplicación funciona"
+    }
+   ],
+   "pistas": [
+    "Primero averigua cuándo pasó.",
+    "El clon es una instancia nueva.",
+    "No pases datos sin revisarlos."
+   ],
+   "explicacion": "La instancia original sigue atendiendo mientras tanto.",
+   "dependencias": [
+    [
+     "a",
+     "b"
+    ],
+    [
+     "b",
+     "c"
+    ],
+    [
+     "c",
+     "d"
+    ],
+    [
+     "d",
+     "e"
+    ]
+   ]
+  },
+  {
+   "id": "m11-e09",
+   "leccion": "m11-l05",
+   "tipo": "diagnostico",
+   "titulo": "La llave no se deja usar",
+   "enunciado": "Creaste la llave, eres Owner y configuraste el bucket.",
+   "error": "ERROR: HTTPError 403: Permission denied on Cloud KMS key. Please ensure that your Cloud Storage service account has been authorized to use this key.",
+   "pregunta": "¿Qué falta?",
+   "opciones": [
+    {
+     "texto": "Dar el rol Encrypter/Decrypter al agente de servicio de Cloud Storage",
+     "porque": "Es la cuenta que cifra y descifra."
+    },
+    {
+     "texto": "Darte a ti Cloud KMS Admin",
+     "porque": "Ya eres Owner, y no eres tú quien cifra."
+    },
+    {
+     "texto": "Crear otra llave en `global`",
+     "porque": "La ubicación debe coincidir con el bucket."
+    },
+    {
+     "texto": "Hacer público el bucket",
+     "porque": "No tiene relación con la llave."
+    }
+   ],
+   "correcta": 0,
+   "pistas": [
+    "¿Quién cifra los archivos?",
+    "No eres tú: es Cloud Storage.",
+    "Lee qué cuenta menciona el error."
+   ],
+   "explicacion": "Con CMEK, el servicio usa la llave por ti. Su agente de servicio necesita el rol."
+  },
+  {
+   "id": "m11-e10",
+   "leccion": "m11-l05",
+   "tipo": "fichas",
+   "titulo": "¿Qué trabajos hay?",
+   "enunciado": "Lista los trabajos de Dataflow de `us-central1`.",
+   "solucion": "gcloud dataflow jobs list --region=us-central1",
+   "distractores": [
+    "operations",
+    "--zone=us-central1-a",
+    "describe"
+   ],
+   "pistas": [
+    "El grupo es `dataflow`.",
+    "Lo que se lista son `jobs`.",
+    "Dataflow es regional."
+   ],
+   "explicacion": "La lista muestra el estado de cada trabajo."
+  }
+ ]
+}

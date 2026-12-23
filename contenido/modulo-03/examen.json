@@ -1,0 +1,453 @@
+{
+ "preguntas": [
+  {
+   "id": "m03-x01",
+   "leccion": "m03-l01",
+   "seccion": "s1",
+   "titulo": "Contabilidad solo quiere mirar",
+   "enunciado": "El equipo de Contabilidad debe consultar los costos y las transacciones de toda la cuenta. No debe vincular proyectos ni cambiar la forma de pago.",
+   "pregunta": "¿Qué rol le das?",
+   "opciones": [
+    {
+     "texto": "Billing Account Viewer en la cuenta de facturación",
+     "porque": "Permite leer costos y transacciones, y nada más."
+    },
+    {
+     "texto": "Billing Account User en la cuenta de facturación",
+     "porque": "Sirve para vincular proyectos y no muestra los costos de la cuenta."
+    },
+    {
+     "texto": "Billing Account Administrator, con el acuerdo de que solo consulten",
+     "porque": "Permite cambiar pagos y roles. Un acuerdo no es un control."
+    },
+    {
+     "texto": "Viewer en cada uno de los proyectos vinculados",
+     "porque": "Da acceso a los recursos, no a la factura completa de la cuenta."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "“Ver y nada más” pide un rol de lectura, dado en la cuenta de facturación.",
+   "clave": "“Consultar gastos sin cambiar nada” → Billing Account Viewer.",
+   "fuente": [
+    "Acceso a la facturación",
+    "https://docs.cloud.google.com/billing/docs/how-to/billing-access"
+   ]
+  },
+  {
+   "id": "m03-x02",
+   "leccion": "m03-l01",
+   "seccion": "s1",
+   "titulo": "Presupuestos sin vincular proyectos",
+   "enunciado": "Una analista debe crear presupuestos, ver los costos y administrar la exportación de una cuenta. No debe poder vincular proyectos ni tocar los pagos.",
+   "pregunta": "¿Qué rol cumple con el mínimo privilegio?",
+   "opciones": [
+    {
+     "texto": "Billing Account Costs Manager",
+     "porque": "Está hecho para presupuestos, costos y exportaciones."
+    },
+    {
+     "texto": "Billing Account Administrator",
+     "porque": "Funciona, pero también permite cambiar pagos, roles y vínculos."
+    },
+    {
+     "texto": "Billing Account Viewer",
+     "porque": "Puede ver, pero no crear presupuestos."
+    },
+    {
+     "texto": "Project Billing Manager en todos los proyectos",
+     "porque": "Vincula y desvincula proyectos, que es lo que no debe hacer."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Administrator también serviría, pero da de más. Costs Manager tiene justo lo necesario.",
+   "clave": "“Presupuestos y costos, sin pagos ni vínculos” → Costs Manager.",
+   "fuente": [
+    "Acceso a la facturación",
+    "https://docs.cloud.google.com/billing/docs/how-to/billing-access"
+   ]
+  },
+  {
+   "id": "m03-x03",
+   "leccion": "m03-l01",
+   "seccion": "s1",
+   "titulo": "¿Una cuenta o muchas?",
+   "enunciado": "Una empresa con 25 proyectos en un solo país quiere una sola factura al mes y saber cuánto gasta cada departamento.",
+   "pregunta": "¿Cómo la organizas?",
+   "opciones": [
+    {
+     "texto": "Una cuenta de facturación y labels por departamento",
+     "porque": "Una factura, y las labels permiten repartir el costo en los informes."
+    },
+    {
+     "texto": "Una cuenta de facturación por departamento",
+     "porque": "Recibiría varias facturas, no una."
+    },
+    {
+     "texto": "Una cuenta de facturación por proyecto y una hoja de cálculo para sumarlas",
+     "porque": "Serían 25 facturas y trabajo manual."
+    },
+    {
+     "texto": "Un solo proyecto para toda la empresa, con una carpeta por departamento",
+     "porque": "Un proyecto no contiene carpetas, y se perdería el aislamiento."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "La cuenta decide cuántas facturas hay. Las labels y los proyectos permiten ver el detalle.",
+   "clave": "“Una sola factura” + “detalle por equipo” → una cuenta y labels."
+  },
+  {
+   "id": "m03-x04",
+   "leccion": "m03-l02",
+   "seccion": "s1",
+   "titulo": "Los equipos crean sus proyectos",
+   "enunciado": "Los líderes de equipo deben crear proyectos nuevos y vincularlos a la cuenta de la empresa. No deben ver los costos generales ni cambiar pagos.",
+   "pregunta": "¿Qué dos roles les das?",
+   "opciones": [
+    {
+     "texto": "Project Creator en la organización",
+     "porque": "Permite crear proyectos. Quien crea uno queda como su Owner."
+    },
+    {
+     "texto": "Billing Account User en la cuenta",
+     "porque": "Permite vincular proyectos sin ver los costos de la cuenta."
+    },
+    {
+     "texto": "Billing Account Administrator en la cuenta",
+     "porque": "Permitiría cambiar pagos, roles y ver todo el gasto."
+    },
+    {
+     "texto": "Billing Account Creator en la organización",
+     "porque": "Sirve para crear cuentas nuevas, no para usar la que ya existe."
+    },
+    {
+     "texto": "Organization Administrator en la organización",
+     "porque": "Da control sobre los permisos de toda la empresa."
+    }
+   ],
+   "correcta": [
+    0,
+    1
+   ],
+   "explicacion": "Uno cubre el lado del proyecto y el otro, el de la cuenta. Es la pareja que Google recomienda.",
+   "clave": "“Crear proyectos y vincularlos” → Project Creator + Billing Account User.",
+   "fuente": [
+    "Acceso a la facturación",
+    "https://docs.cloud.google.com/billing/docs/how-to/billing-access"
+   ]
+  },
+  {
+   "id": "m03-x05",
+   "leccion": "m03-l02",
+   "seccion": "s1",
+   "titulo": "Pasar los cargos a otra cuenta",
+   "enunciado": "Un proyecto en producción debe empezar a cobrarse a la cuenta de una filial. No puede haber interrupciones y tienes los permisos necesarios en ambas cuentas.",
+   "pregunta": "¿Qué haces?",
+   "opciones": [
+    {
+     "texto": "Vincular el proyecto directamente a la cuenta nueva",
+     "porque": "El vínculo se reemplaza en un paso y los servicios siguen funcionando."
+    },
+    {
+     "texto": "Desvincular el proyecto de la cuenta actual y después vincularlo a la cuenta de la filial",
+     "porque": "Entre un paso y otro queda sin facturación, y los servicios pueden detenerse."
+    },
+    {
+     "texto": "Crear un proyecto en la filial y migrar los recursos",
+     "porque": "Es mucho trabajo, con riesgo de interrupción, y no hace falta."
+    },
+    {
+     "texto": "Mover el proyecto a la carpeta de la filial",
+     "porque": "Cambia lo que hereda, no quién paga."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "`gcloud billing projects link` con otra cuenta cambia el vínculo sin pasar por un momento sin facturación.",
+   "clave": "“Cambiar de cuenta sin interrupciones” → `link` a la nueva, sin `unlink`.",
+   "fuente": [
+    "Cambiar la cuenta de un proyecto",
+    "https://docs.cloud.google.com/billing/docs/how-to/modify-project"
+   ]
+  },
+  {
+   "id": "m03-x06",
+   "leccion": "m03-l02",
+   "seccion": "s1",
+   "titulo": "Se apagó todo de repente",
+   "enunciado": "Un viernes, todas las VMs de un proyecto se detienen. Las APIs están habilitadas, nadie cambió permisos y las cuotas están bien. `gcloud billing projects describe` muestra `billingEnabled: false`.",
+   "pregunta": "¿Qué haces primero?",
+   "opciones": [
+    {
+     "texto": "Vincular el proyecto a una cuenta de facturación activa",
+     "porque": "Sin facturación, los servicios de pago se detienen. Cuanto antes se corrija, menor es el riesgo de perder datos."
+    },
+    {
+     "texto": "Reiniciar las VMs una por una desde la consola",
+     "porque": "No arrancarán mientras el proyecto no tenga facturación."
+    },
+    {
+     "texto": "Restaurar las VMs a partir de instantáneas en otra región",
+     "porque": "Con la facturación desactivada tampoco puedes crear recursos."
+    },
+    {
+     "texto": "Pedir un aumento de cuota de CPU",
+     "porque": "Las cuotas están bien. El problema es quién paga."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "`billingEnabled: false` explica el paro. Después revisa los recursos, porque algunos pueden necesitar que los enciendas.",
+   "clave": "`billingEnabled: false` → vincula una cuenta abierta cuanto antes."
+  },
+  {
+   "id": "m03-x07",
+   "leccion": "m03-l03",
+   "seccion": "s1",
+   "titulo": "El presupuesto llegó al 100 %",
+   "enunciado": "Un equipo tiene un presupuesto de alertas de 500 USD, con avisos al 50, 90 y 100 %. A mitad de mes recibe el aviso del 100 %.",
+   "pregunta": "¿Qué pasa con sus recursos?",
+   "opciones": [
+    {
+     "texto": "Siguen funcionando y generando cargos",
+     "porque": "El presupuesto de alertas solo avisa."
+    },
+    {
+     "texto": "Se detienen hasta el siguiente mes",
+     "porque": "Eso no ocurre con un presupuesto de alertas."
+    },
+    {
+     "texto": "Se bloquea la creación de recursos nuevos, y los que ya existen siguen funcionando",
+     "porque": "El presupuesto no cambia lo que puedes crear."
+    },
+    {
+     "texto": "Google desvincula la facturación del proyecto",
+     "porque": "Solo pasa si tú lo programas."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Avisar y detener son cosas distintas. Para detener hay que automatizar, o usar un spend cap en servicios admitidos.",
+   "clave": "“Llegó al 100 % del presupuesto” → solo un aviso, nada se detiene.",
+   "fuente": [
+    "Presupuestos",
+    "https://docs.cloud.google.com/billing/docs/how-to/budgets"
+   ]
+  },
+  {
+   "id": "m03-x08",
+   "leccion": "m03-l03",
+   "seccion": "s1",
+   "titulo": "Apagar desarrollo automáticamente",
+   "enunciado": "Cuando el gasto de un proyecto de desarrollo llegue al 100 % del presupuesto, sus VMs deben apagarse solas, incluso de madrugada.",
+   "pregunta": "¿Cómo lo haces?",
+   "opciones": [
+    {
+     "texto": "Conectar el presupuesto a Pub/Sub y activar una función que apague las VMs",
+     "porque": "El presupuesto envía el mensaje y la función ejecuta la acción."
+    },
+    {
+     "texto": "Agregar al equipo como destinatario de los correos para que alguien las apague cuando llegue el aviso",
+     "porque": "De madrugada nadie lo haría, y piden que sea automático."
+    },
+    {
+     "texto": "Bajar la cuota de CPU a cero al crear el presupuesto",
+     "porque": "Impediría usar el proyecto desde el primer día."
+    },
+    {
+     "texto": "Marcar la opción de apagar VMs en el presupuesto",
+     "porque": "No existe esa opción en un presupuesto de alertas."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Es el patrón oficial de control de costos: presupuesto, Pub/Sub y una función.",
+   "clave": "“Actuar solo al llegar al presupuesto” → Pub/Sub + función.",
+   "fuente": [
+    "Respuestas automáticas",
+    "https://docs.cloud.google.com/billing/docs/how-to/notify"
+   ]
+  },
+  {
+   "id": "m03-x09",
+   "leccion": "m03-l03",
+   "seccion": "s1",
+   "titulo": "Avisar antes, no después",
+   "enunciado": "La directora se queja de que los avisos llegan cuando el dinero ya se gastó. Quiere enterarse a principios de mes si el ritmo actual va a superar el presupuesto.",
+   "pregunta": "¿Qué cambias?",
+   "opciones": [
+    {
+     "texto": "Usar un umbral sobre el gasto previsto (forecasted)",
+     "porque": "Avisa cuando la proyección del mes supera el umbral, aunque todavía no se haya gastado."
+    },
+    {
+     "texto": "Agregar un umbral de 100 % sobre el gasto real",
+     "porque": "Avisa justo cuando ya se gastó."
+    },
+    {
+     "texto": "Revisar cada lunes la exportación a BigQuery y calcular la tendencia a mano",
+     "porque": "Es trabajo manual para algo que el presupuesto ya hace."
+    },
+    {
+     "texto": "Subir el monto del presupuesto",
+     "porque": "El aviso llegaría todavía más tarde."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "El gasto real mira hacia atrás. El previsto calcula cómo terminará el periodo.",
+   "clave": "“Enterarse **antes** de pasarse” → umbral con gasto previsto."
+  },
+  {
+   "id": "m03-x10",
+   "leccion": "m03-l03",
+   "seccion": "s1",
+   "titulo": "Un aviso por equipo",
+   "enunciado": "Tres equipos comparten la misma cuenta. Cada uno tiene varios proyectos y quiere recibir avisos solo de su propio gasto.",
+   "pregunta": "¿Qué haces?",
+   "opciones": [
+    {
+     "texto": "Tres presupuestos, cada uno filtrado por los proyectos de un equipo",
+     "porque": "Una cuenta puede tener varios presupuestos con distinto alcance."
+    },
+    {
+     "texto": "Un solo presupuesto para la cuenta con tres umbrales, uno para cada equipo",
+     "porque": "Los umbrales son porcentajes del total. No separan equipos."
+    },
+    {
+     "texto": "Una cuenta de facturación por equipo",
+     "porque": "Funciona, pero crea tres facturas solo para tener avisos."
+    },
+    {
+     "texto": "Una alerta de CPU en Cloud Monitoring por equipo",
+     "porque": "La CPU no mide el gasto."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "El alcance del presupuesto decide qué gasto cuenta, por proyecto, servicio o label.",
+   "clave": "“Avisos por equipo o proyecto” → un presupuesto con filtro para cada uno."
+  },
+  {
+   "id": "m03-x11",
+   "leccion": "m03-l04",
+   "seccion": "s1",
+   "titulo": "Costos por equipo con SQL",
+   "enunciado": "Finanzas quiere hacer sus propias consultas SQL sobre el gasto diario y conectarlo a un tablero. Los datos deben actualizarse solos.",
+   "pregunta": "¿Qué configuras?",
+   "opciones": [
+    {
+     "texto": "La exportación de Cloud Billing a BigQuery",
+     "porque": "Llega de forma automática y se consulta con SQL."
+    },
+    {
+     "texto": "Un informe guardado en la consola de facturación",
+     "porque": "Sirve para mirar, pero no admite SQL propio."
+    },
+    {
+     "texto": "Una descarga semanal del CSV de los informes, cargada a mano en una base de datos de Cloud SQL",
+     "porque": "Es manual y siempre está atrasada."
+    },
+    {
+     "texto": "Una exportación de Cloud Logging a BigQuery",
+     "porque": "Los registros cuentan lo que pasó, no lo que costó."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "“SQL”, “tablero” y “automático” apuntan a BigQuery.",
+   "clave": "“Analizar costos con SQL o en un tablero” → exportación de facturación a BigQuery.",
+   "fuente": [
+    "Exportar a BigQuery",
+    "https://docs.cloud.google.com/billing/docs/how-to/export-data-bigquery"
+   ]
+  },
+  {
+   "id": "m03-x12",
+   "leccion": "m03-l04",
+   "seccion": "s1",
+   "titulo": "¿Cuánto costará?",
+   "enunciado": "Tu equipo propone una aplicación nueva con 6 VMs, una base de datos y un balanceador. La dirección pide una estimación mensual antes de aprobarla.",
+   "pregunta": "¿Qué usas?",
+   "opciones": [
+    {
+     "texto": "La calculadora de precios de Google Cloud",
+     "porque": "Estima el costo de recursos que todavía no existen."
+    },
+    {
+     "texto": "Los Informes de facturación",
+     "porque": "Muestran lo que ya gastaste, no lo que vas a crear."
+    },
+    {
+     "texto": "Un presupuesto con umbral de gasto previsto (forecasted)",
+     "porque": "Proyecta el gasto actual. Sin recursos no hay nada que proyectar."
+    },
+    {
+     "texto": "Crear todo durante una semana y multiplicar el resultado por cuatro",
+     "porque": "Gasta dinero antes de tener la aprobación."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Estimar algo futuro es trabajo de la calculadora.",
+   "clave": "“Estimar **antes** de crear” → calculadora de precios."
+  },
+  {
+   "id": "m03-x13",
+   "leccion": "m03-l04",
+   "seccion": "s1",
+   "titulo": "Datos anteriores a la exportación",
+   "enunciado": "En agosto activas por primera vez la exportación a BigQuery, en un dataset de `us-central1`. Finanzas pide los datos de junio y julio desde BigQuery, pero la tabla empieza en agosto.",
+   "pregunta": "¿Por qué?",
+   "opciones": [
+    {
+     "texto": "Con un dataset regional, solo hay datos desde que se activa",
+     "porque": "No se agrega el pasado. Uno multirregional habría incluido desde el inicio del mes anterior."
+    },
+    {
+     "texto": "Hay que esperar 30 días para que aparezcan los meses anteriores",
+     "porque": "Esperar no los agregará a un dataset regional."
+    },
+    {
+     "texto": "Falta el rol Billing Account Viewer en el dataset",
+     "porque": "Un permiso faltante impediría leer toda la tabla, no solo unos meses."
+    },
+    {
+     "texto": "La exportación estándar solo guarda los últimos 30 días",
+     "porque": "Los datos se conservan. Lo que falta es lo anterior a la activación."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Junio y julio se pueden consultar en los Informes de la consola. Por eso conviene activar la exportación desde el primer día.",
+   "clave": "“Faltan datos anteriores” → la exportación no es retroactiva, o lo es muy poco.",
+   "fuente": [
+    "Exportar a BigQuery",
+    "https://docs.cloud.google.com/billing/docs/how-to/export-data-bigquery"
+   ]
+  },
+  {
+   "id": "m03-x14",
+   "leccion": "m03-l04",
+   "seccion": "s1",
+   "titulo": "El costo sin dueño",
+   "enunciado": "Tres equipos comparten un proyecto. Quieres repartir el costo de VMs, discos y buckets entre ellos, sin separar los recursos en proyectos distintos.",
+   "pregunta": "¿Qué haces?",
+   "opciones": [
+    {
+     "texto": "Poner una label de equipo a cada recurso y agrupar el gasto por esa label",
+     "porque": "Las labels llegan a los informes y a la exportación."
+    },
+    {
+     "texto": "Poner un network tag de equipo a cada VM y filtrar por él",
+     "porque": "Son para firewall. No aparecen como dimensión para discos ni buckets."
+    },
+    {
+     "texto": "Crear un presupuesto por equipo sin ningún filtro",
+     "porque": "Los tres sumarían el mismo gasto total."
+    },
+    {
+     "texto": "Dividir la factura en tres partes iguales",
+     "porque": "No refleja lo que usó cada uno."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Una label es la forma prevista de repartir costos dentro de un mismo proyecto.",
+   "clave": "“Repartir costos dentro de un proyecto” → labels.",
+   "fuente": [
+    "Labels",
+    "https://docs.cloud.google.com/resource-manager/docs/creating-managing-labels"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,400 @@
+{
+ "preguntas": [
+  {
+   "id": "m09-x01",
+   "leccion": "m09-l01",
+   "seccion": "s3",
+   "titulo": "SSH para 40 personas",
+   "enunciado": "Una empresa quiere que el acceso SSH a sus VMs se maneje con roles de IAM y se pierda en cuanto alguien deja la empresa.",
+   "pregunta": "¿Qué configuras?",
+   "opciones": [
+    {
+     "texto": "OS Login en el proyecto y el rol Compute OS Login para el grupo",
+     "porque": "El acceso depende de IAM: al quitar a la persona del grupo, deja de entrar."
+    },
+    {
+     "texto": "Una llave SSH por persona en los metadatos del proyecto, con una revisión mensual",
+     "porque": "Una baja podría tardar un mes en aplicarse."
+    },
+    {
+     "texto": "Una sola llave compartida, guardada en Secret Manager",
+     "porque": "Nadie sabe quién entró, y quien la copió la conserva."
+    },
+    {
+     "texto": "Acceso por contraseña en cada VM",
+     "porque": "Es inseguro y se administra máquina por máquina."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "OS Login liga la cuenta de Linux con la identidad de Google.",
+   "clave": "“SSH” + “IAM” → OS Login.",
+   "fuente": [
+    "OS Login",
+    "https://docs.cloud.google.com/compute/docs/oslogin/set-up-oslogin"
+   ]
+  },
+  {
+   "id": "m09-x02",
+   "leccion": "m09-l01",
+   "seccion": "s3",
+   "titulo": "Sin puertas a internet",
+   "enunciado": "Una auditoría pide que ninguna VM tenga IP externa. Los administradores todavía necesitan SSH desde su casa, sin instalar una VPN.",
+   "pregunta": "¿Qué usas?",
+   "opciones": [
+    {
+     "texto": "IAP TCP forwarding",
+     "porque": "Verifica la identidad y llega a la IP interna, sin VPN."
+    },
+    {
+     "texto": "Una VM con IP externa que sirva de puente para todos",
+     "porque": "Deja una VM expuesta, contra lo que pide la auditoría."
+    },
+    {
+     "texto": "Cloud NAT",
+     "porque": "Da salida a las VMs. No permite entrar."
+    },
+    {
+     "texto": "Una regla que permita `tcp:22` desde cualquier lugar",
+     "porque": "Sin IP externa no serviría, y es insegura."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "IAP reemplaza a la VM puente clásica (bastion host).",
+   "clave": "“Sin IP externa” + “SSH” + “sin VPN” → IAP.",
+   "fuente": [
+    "IAP para TCP",
+    "https://docs.cloud.google.com/iap/docs/using-tcp-forwarding"
+   ]
+  },
+  {
+   "id": "m09-x03",
+   "leccion": "m09-l02",
+   "seccion": "s3",
+   "titulo": "La base que nadie debe borrar",
+   "enunciado": "Una VM guarda una base crítica. La semana pasada alguien casi la borra desde la consola. Los administradores deben conservar sus roles.",
+   "pregunta": "¿Qué haces?",
+   "opciones": [
+    {
+     "texto": "Activar la protección contra borrado en la VM",
+     "porque": "Rechaza el borrado hasta que alguien quite la protección a propósito."
+    },
+    {
+     "texto": "Quitar a todos el rol Compute Admin",
+     "porque": "Contradice la condición de conservar los roles."
+    },
+    {
+     "texto": "Poner una label `no-borrar=si`",
+     "porque": "Es un aviso, no un bloqueo."
+    },
+    {
+     "texto": "Tomar una instantánea cada semana y confiar en que alguien la restaure a tiempo",
+     "porque": "Ayuda a recuperarse, no evita el borrado."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "La protección obliga a dar un paso consciente antes de borrar.",
+   "clave": "“Evitar borrado accidental” → `--deletion-protection`.",
+   "fuente": [
+    "Evitar borrados",
+    "https://docs.cloud.google.com/compute/docs/instances/preventing-accidental-vm-deletion"
+   ]
+  },
+  {
+   "id": "m09-x04",
+   "leccion": "m09-l02",
+   "seccion": "s3",
+   "titulo": "Seguir durante el mantenimiento",
+   "enunciado": "Una VM debe seguir encendida cuando Google da mantenimiento al equipo físico, y volver a encenderse sola si ese equipo falla.",
+   "pregunta": "¿Qué configuras?",
+   "opciones": [
+    {
+     "texto": "Mantenimiento en `MIGRATE` y reinicio automático activado",
+     "porque": "Migra en vivo durante el mantenimiento y se reinicia tras una falla."
+    },
+    {
+     "texto": "Mantenimiento en `TERMINATE` y reinicio automático desactivado",
+     "porque": "Se apagaría y no volvería sola."
+    },
+    {
+     "texto": "Convertirla en VM Spot",
+     "porque": "Google podría detenerla en cualquier momento."
+    },
+    {
+     "texto": "Una alerta de Cloud Monitoring que avise para encenderla a mano",
+     "porque": "No evita la interrupción."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Son los valores por defecto de una VM normal: conviene reconocerlos.",
+   "clave": "“Mantenimiento sin apagar” → live migration (`MIGRATE`).",
+   "fuente": [
+    "Política de mantenimiento",
+    "https://docs.cloud.google.com/compute/docs/instances/setting-vm-host-options"
+   ]
+  },
+  {
+   "id": "m09-x05",
+   "leccion": "m09-l03",
+   "seccion": "s3",
+   "titulo": "Dos zonas para los datos",
+   "enunciado": "Una base en una VM debe poder levantarse en otra zona de la misma región sin perder datos si la zona principal falla.",
+   "pregunta": "¿Qué disco usas?",
+   "opciones": [
+    {
+     "texto": "Persistent Disk regional",
+     "porque": "Escribe en dos zonas a la vez y se puede conectar a una VM en la otra."
+    },
+    {
+     "texto": "Persistent Disk zonal de tipo `pd-ssd`",
+     "porque": "Es rápido, pero vive en una sola zona."
+    },
+    {
+     "texto": "SSD local con una copia cada hora en Cloud Storage",
+     "porque": "Puedes perder hasta una hora de datos."
+    },
+    {
+     "texto": "Un disco zonal más grande",
+     "porque": "El tamaño no protege de una falla de zona."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "La escritura en dos zonas a la vez evita perder datos.",
+   "clave": "“Falla de zona” + “sin perder datos” + disco → regional.",
+   "fuente": [
+    "Discos regionales",
+    "https://docs.cloud.google.com/compute/docs/disks/about-regional-persistent-disk"
+   ]
+  },
+  {
+   "id": "m09-x06",
+   "leccion": "m09-l03",
+   "seccion": "s3",
+   "titulo": "Más IOPS sin más espacio",
+   "enunciado": "Una base necesita muchísimas operaciones por segundo, pero solo ocupa 100 GB. Con Persistent Disk, el rendimiento crece con el tamaño y tendrían que pagar 2 TB.",
+   "pregunta": "¿Qué propones?",
+   "opciones": [
+    {
+     "texto": "Hyperdisk, con los IOPS configurados aparte del tamaño",
+     "porque": "Permite pagar el rendimiento sin comprar espacio que no se usa."
+    },
+    {
+     "texto": "Un disco `pd-standard` de 2 TB",
+     "porque": "Sigue pagando espacio de sobra, y es más lento."
+    },
+    {
+     "texto": "Cloud Storage montado como carpeta",
+     "porque": "No sirve como disco de una base de datos."
+    },
+    {
+     "texto": "SSD local como único lugar para los datos",
+     "porque": "Se pierden al detener la VM."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Separar capacidad y rendimiento es la razón de ser de Hyperdisk.",
+   "clave": "“IOPS independientes del tamaño” → Hyperdisk.",
+   "fuente": [
+    "Hyperdisk",
+    "https://docs.cloud.google.com/compute/docs/disks/hyperdisks"
+   ]
+  },
+  {
+   "id": "m09-x07",
+   "leccion": "m09-l04",
+   "seccion": "s3",
+   "titulo": "Copias diarias sin trabajo",
+   "enunciado": "Un disco debe respaldarse cada noche y conservar 30 días de copias. Quieres la menor administración posible.",
+   "pregunta": "¿Qué configuras?",
+   "opciones": [
+    {
+     "texto": "Un horario de instantáneas con retención de 30 días, conectado al disco",
+     "porque": "Crea y borra las copias por sí solo."
+    },
+    {
+     "texto": "Un script con cron en la VM",
+     "porque": "Hay que mantenerlo, y se detiene si la VM se apaga."
+    },
+    {
+     "texto": "Una imagen nueva cada noche con Cloud Scheduler y una función que borre las antiguas",
+     "porque": "Es más trabajo, y las imágenes no están pensadas para respaldos."
+    },
+    {
+     "texto": "Un disco regional",
+     "porque": "Copia al momento, también los errores. No guarda versiones pasadas."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "El horario es una función propia de Compute Engine.",
+   "clave": "“Respaldo periódico de disco” → snapshot schedule.",
+   "fuente": [
+    "Programar instantáneas",
+    "https://docs.cloud.google.com/compute/docs/disks/scheduled-snapshots"
+   ]
+  },
+  {
+   "id": "m09-x08",
+   "leccion": "m09-l04",
+   "seccion": "s3",
+   "titulo": "Mover una VM a otra región",
+   "enunciado": "Una VM con sus datos debe funcionar en otra región. Se acepta una interrupción corta.",
+   "pregunta": "¿Cuál es el camino?",
+   "opciones": [
+    {
+     "texto": "Crear una instantánea, un disco en la otra región a partir de ella y una VM con ese disco",
+     "porque": "Las instantáneas se pueden usar en cualquier región."
+    },
+    {
+     "texto": "Cambiar la zona con `gcloud compute instances update`",
+     "porque": "La zona de una VM no se cambia así."
+    },
+    {
+     "texto": "Conectar el disco actual a una VM de la otra región",
+     "porque": "Un disco zonal solo se conecta en su zona."
+    },
+    {
+     "texto": "Crear un peering entre las regiones",
+     "porque": "La VPC ya es global, y eso no mueve datos."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "La instantánea es el puente entre regiones.",
+   "clave": "“Mover a otra región” → instantánea → disco → VM.",
+   "fuente": [
+    "Crear instantáneas",
+    "https://docs.cloud.google.com/compute/docs/disks/create-snapshots"
+   ]
+  },
+  {
+   "id": "m09-x09",
+   "leccion": "m09-l05",
+   "seccion": "s3",
+   "titulo": "Actualizar sin perder capacidad",
+   "enunciado": "Un MIG de 10 VMs atiende una tienda. Debes publicar una plantilla nueva sin tener nunca menos de 10 VMs listas.",
+   "pregunta": "¿Qué valores usas?",
+   "opciones": [
+    {
+     "texto": "`max-unavailable` en 0 y `max-surge` mayor que 0",
+     "porque": "Primero crea las nuevas y después quita las viejas."
+    },
+    {
+     "texto": "`max-unavailable` en 5 y `max-surge` en 0",
+     "porque": "Quitaría 5 VMs antes de crear otras."
+    },
+    {
+     "texto": "Los dos en 0",
+     "porque": "No podría avanzar: ni crea ni quita."
+    },
+    {
+     "texto": "Borrar el grupo y volver a crearlo con la plantilla nueva durante la noche",
+     "porque": "Deja la tienda sin servidores un rato."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Surge es cuántas sobran; unavailable, cuántas faltan.",
+   "clave": "“Sin bajar la capacidad” → `max-unavailable=0`, `max-surge>0`.",
+   "fuente": [
+    "Actualizar un MIG",
+    "https://docs.cloud.google.com/compute/docs/instance-groups/rolling-out-updates-to-managed-instance-groups"
+   ]
+  },
+  {
+   "id": "m09-x10",
+   "leccion": "m09-l05",
+   "seccion": "s3",
+   "titulo": "Las VMs están encendidas, pero la app no",
+   "enunciado": "En un MIG, a veces la aplicación se congela. La VM sigue encendida y el grupo no hace nada.",
+   "pregunta": "¿Qué agregas?",
+   "opciones": [
+    {
+     "texto": "Autohealing con un health check de la aplicación",
+     "porque": "Revisa que la aplicación responda y recrea la VM si no lo hace."
+    },
+    {
+     "texto": "Autoscaling por CPU",
+     "porque": "Decide cuántas VMs hay, no si funcionan."
+    },
+    {
+     "texto": "Más VMs en el grupo para que haya siempre de sobra",
+     "porque": "Las congeladas seguirían ahí."
+    },
+    {
+     "texto": "Una política de mantenimiento `MIGRATE`",
+     "porque": "Sirve para el equipo físico, no para la aplicación."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Sin health check, el grupo solo nota si la VM está encendida.",
+   "clave": "“La app no responde, pero la VM está RUNNING” → autohealing.",
+   "fuente": [
+    "Autohealing",
+    "https://docs.cloud.google.com/compute/docs/instance-groups/autohealing-instances-in-migs"
+   ]
+  },
+  {
+   "id": "m09-x11",
+   "leccion": "m09-l06",
+   "seccion": "s3",
+   "titulo": "Parches para 300 VMs",
+   "enunciado": "Una empresa debe instalar actualizaciones de seguridad cada mes en 300 VMs de Linux y Windows, y tener un informe de cuáles faltan.",
+   "pregunta": "¿Qué usas?",
+   "opciones": [
+    {
+     "texto": "VM Manager, con trabajos de parches programados",
+     "porque": "Actualiza ambos sistemas e informa el cumplimiento."
+    },
+    {
+     "texto": "SSH a cada VM con un script y una hoja de cálculo para anotar cuáles van",
+     "porque": "Es lento y propenso a errores."
+    },
+    {
+     "texto": "Volver a crear las 300 VMs cada mes",
+     "porque": "Podría perder datos y configuración."
+    },
+    {
+     "texto": "Cloud Build",
+     "porque": "Construye software. No administra sistemas operativos."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Patch es la parte de VM Manager hecha para esto.",
+   "clave": "“Parches” o “inventario del sistema” en muchas VMs → VM Manager.",
+   "fuente": [
+    "VM Manager",
+    "https://docs.cloud.google.com/compute/vm-manager/docs/overview"
+   ]
+  },
+  {
+   "id": "m09-x12",
+   "leccion": "m09-l06",
+   "seccion": "s3",
+   "titulo": "CPU exacta, memoria exacta",
+   "enunciado": "Un programa necesita 6 CPUs y 20 GB todo el tiempo. Las opciones predefinidas más cercanas dan 4 CPUs, que no alcanzan, u 8 CPUs y 32 GB, que sobran.",
+   "pregunta": "¿Qué eliges para gastar menos?",
+   "opciones": [
+    {
+     "texto": "Un tipo de máquina personalizado con 6 CPUs y 20 GB",
+     "porque": "Pagas lo que necesitas."
+    },
+    {
+     "texto": "El predefinido de 8 CPUs y 32 GB",
+     "porque": "Funciona, pero pagas CPU y memoria sin usar."
+    },
+    {
+     "texto": "El predefinido de 4 CPUs con un disco más rápido",
+     "porque": "No da la CPU necesaria."
+    },
+    {
+     "texto": "Dos VMs de 4 CPUs",
+     "porque": "Son 8 CPUs, y el programa tendría que repartirse."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Es el caso típico: ninguna medida estándar queda bien.",
+   "clave": "“Ningún tipo predefinido se ajusta” → tipo personalizado.",
+   "fuente": [
+    "Tipos personalizados",
+    "https://docs.cloud.google.com/compute/docs/instances/creating-instance-with-custom-machine-type"
+   ]
+  }
+ ]
+}

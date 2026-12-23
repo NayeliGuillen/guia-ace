@@ -1,0 +1,3039 @@
+{
+  "lecciones": [
+    {
+      "id": "l01",
+      "titulo": "El mapa general",
+      "objetivo": "Reconocer cada pieza de un balanceador y saber cómo se conectan.",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "titulo": "El problema que resuelve",
+          "parrafos": [
+            "Imagina que tu página vive en un solo servidor. Si se descompone, la página desaparece. Si llegan miles de personas a la vez, se satura.",
+            "Un **balanceador de carga** (load balancer) recibe a todos los visitantes en una sola dirección y los reparte entre varios servidores. Además, deja de enviar visitas a los servidores que fallan."
+          ],
+          "enfoque": "examen"
+        },
+        {
+          "tipo": "analogia",
+          "texto": "Un balanceador es como la persona que recibe a los clientes en un restaurante. Todos llegan a la misma puerta (la dirección IP). Esa persona revisa qué meseros están disponibles (health check) y asigna cada cliente a uno (backend). El cliente nunca necesita saber cuántos meseros hay."
+        },
+        {
+          "tipo": "ruta",
+          "titulo": "El camino de una visita",
+          "pasos": [
+            [
+              "Visitante",
+              "Escribe la dirección en su navegador"
+            ],
+            [
+              "Forwarding rule",
+              "La puerta: una IP y un puerto"
+            ],
+            [
+              "Backend service",
+              "Decide a qué servidor enviar"
+            ],
+            [
+              "Grupo de VMs",
+              "Los servidores que responden"
+            ]
+          ],
+          "enfoque": "examen"
+        },
+        {
+          "tipo": "tabla",
+          "titulo": "Las piezas, en palabras sencillas",
+          "encabezados": [
+            "Pieza",
+            "Qué es",
+            "En el restaurante"
+          ],
+          "filas": [
+            [
+              "VM (instance)",
+              "Una computadora virtual que alquilas a Google",
+              "Un mesero"
+            ],
+            [
+              "Instance group",
+              "Un conjunto de VMs que se maneja como unidad",
+              "El equipo de meseros"
+            ],
+            [
+              "Health check",
+              "Una pregunta repetida: ¿sigues funcionando?",
+              "Revisar quién puede atender"
+            ],
+            [
+              "Backend service",
+              "Las reglas para repartir y la lista de grupos",
+              "El plan para asignar mesas"
+            ],
+            [
+              "Forwarding rule",
+              "Une una IP y un puerto con el balanceador",
+              "La puerta de entrada"
+            ],
+            [
+              "Firewall rule",
+              "Decide qué tráfico puede llegar a las VMs",
+              "El guardia de seguridad"
+            ],
+            [
+              "URL map",
+              "Elige el destino según la dirección web. Solo existe en balanceadores HTTP",
+              "El letrero: terraza o salón"
+            ]
+          ],
+          "enfoque": "examen"
+        },
+        {
+          "tipo": "tabla",
+          "titulo": "Los tres balanceadores de este módulo",
+          "encabezados": [
+            "Balanceador",
+            "Quién lo usa",
+            "Qué entiende"
+          ],
+          "filas": [
+            [
+              "External passthrough Network Load Balancer",
+              "Personas en internet",
+              "IP y puertos (capa 4). No lee el contenido"
+            ],
+            [
+              "Internal passthrough Network Load Balancer",
+              "Solo máquinas de tu red",
+              "IP y puertos (capa 4)"
+            ],
+            [
+              "Application Load Balancer",
+              "Personas en internet (también hay una versión interna)",
+              "HTTP y HTTPS: direcciones web, rutas y encabezados (capa 7)"
+            ]
+          ],
+          "enfoque": "examen"
+        },
+        {
+          "tipo": "texto",
+          "titulo": "La regla que explica el orden de los comandos",
+          "parrafos": [
+            "Cada pieza menciona a otra por su nombre. Por eso **primero se crea lo mencionado y después lo que lo menciona**. Si creas la forwarding rule antes que el backend service, Google Cloud responde que el recurso no existe.",
+            "Así que se construye desde los servidores hacia la puerta de entrada, y se borra en sentido contrario."
+          ],
+          "enfoque": "detalle"
+        },
+        {
+          "tipo": "texto",
+          "titulo": "Cómo se lee un comando de gcloud",
+          "parrafos": [
+            "Casi todos siguen el mismo patrón: `gcloud` + producto + recurso + acción + nombre + flags. Por ejemplo, en `gcloud compute instances create web-1 --zone=us-central1-a`, el producto es `compute`, el recurso es `instances`, la acción es `create` y el nombre es `web-1`.",
+            "Un **flag** es una opción que empieza con dos guiones. Los flags pueden ir en cualquier orden, y `--zone=us-central1-a` equivale a `--zone us-central1-a`. La barra `\\` al final de una línea significa “el comando continúa abajo”."
+          ],
+          "enfoque": "detalle"
+        }
+      ],
+      "fuentes": [
+        [
+          "Elegir un balanceador de carga",
+          "https://docs.cloud.google.com/load-balancing/docs/choosing-load-balancer"
+        ],
+        [
+          "Descripción general de Cloud Load Balancing",
+          "https://docs.cloud.google.com/load-balancing/docs/load-balancing-overview"
+        ]
+      ]
+    },
+    {
+      "id": "l02",
+      "titulo": "Región, zona y alcance",
+      "objetivo": "Configurar tu región y zona, y saber cuándo usar `--zone`, `--region` o `--global`.",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "titulo": "Dónde viven tus recursos",
+          "parrafos": [
+            "Una **región** es un lugar geográfico, como `us-central1`. Cada región tiene varias **zonas**, como `us-central1-a`, `us-central1-b` y `us-central1-c`. La zona es la región más una letra."
+          ],
+          "enfoque": "examen"
+        },
+        {
+          "tipo": "analogia",
+          "texto": "La región es una ciudad y la zona es un edificio de esa ciudad. Una VM está en un edificio concreto. Una IP regional sirve para toda la ciudad. Un recurso global sirve para todas las ciudades."
+        },
+        {
+          "tipo": "tabla",
+          "titulo": "¿Qué flag de alcance uso?",
+          "encabezados": [
+            "Flag",
+            "Cuándo se usa",
+            "Recursos"
+          ],
+          "filas": [
+            [
+              "`--zone`",
+              "El recurso vive en una sola zona",
+              "VMs, discos zonales, unmanaged instance groups y managed instance groups zonales"
+            ],
+            [
+              "`--region`",
+              "El recurso sirve a toda una región",
+              "Subredes, IP regional, target pools, Network Load Balancers regionales y managed instance groups regionales"
+            ],
+            [
+              "`--global`",
+              "El recurso sirve en todo el mundo",
+              "IP global, y el backend service, URL map, proxy y forwarding rule del Application Load Balancer global"
+            ],
+            [
+              "Ninguno",
+              "El recurso siempre es global",
+              "Firewall rules, redes VPC y http-health-checks heredados"
+            ]
+          ],
+          "enfoque": "examen"
+        },
+        {
+          "tipo": "aviso",
+          "nivel": "alerta",
+          "texto": "Algunos recursos pueden ser regionales **o** globales: addresses, health-checks, backend-services, url-maps, target-http-proxies y forwarding-rules. En ellos escribe siempre `--region` o `--global`. Todas las piezas de un mismo balanceador deben tener alcances compatibles."
+        },
+        {
+          "tipo": "comando",
+          "id": "config-proyecto",
+          "nombre": "Elegir el proyecto",
+          "para": "Le dice a gcloud en qué proyecto trabajar, para no repetirlo en cada comando.",
+          "partes": [
+            [
+              "gcloud config set",
+              "Guarda una preferencia en tu configuración de gcloud."
+            ],
+            [
+              "project",
+              "La preferencia que cambias: el proyecto."
+            ],
+            [
+              "mi-proyecto",
+              "El ID de tu proyecto. Es el ID, no el nombre visible."
+            ]
+          ],
+          "orden": "Va antes que todo. Si trabajas en el proyecto equivocado, crearás recursos y costos en otro lugar.",
+          "salida": "Updated property [core/project].",
+          "errores": [
+            [
+              "Usar el nombre en lugar del ID.",
+              "El ID no lleva espacios. Míralo con `gcloud projects list`."
+            ],
+            [
+              "Aparece una advertencia de permisos.",
+              "Tu cuenta no tiene acceso a ese proyecto o el ID está mal escrito."
+            ]
+          ],
+          "comprobar": "Ejecuta `gcloud config get project` y confirma que aparece tu ID.",
+          "enfoque": "examen"
+        },
+        {
+          "tipo": "comando",
+          "id": "config-region",
+          "nombre": "Elegir la región por defecto",
+          "para": "Guarda la región que gcloud usará cuando no la escribas.",
+          "partes": [
+            [
+              "gcloud config set",
+              "Guarda una preferencia."
+            ],
+            [
+              "compute/region",
+              "La preferencia: la región de Compute Engine. `compute` es la sección y `region` la propiedad."
+            ],
+            [
+              "us-central1",
+              "La región elegida. No lleva letra al final."
+            ]
+          ],
+          "orden": "Va después del proyecto y antes de crear recursos.",
+          "salida": "Updated property [compute/region].",
+          "errores": [
+            [
+              "Escribir una zona aquí, como `us-central1-a`.",
+              "La región no lleva letra final."
+            ],
+            [
+              "Creer que mueve recursos ya creados.",
+              "Solo cambia el valor por defecto de los próximos comandos."
+            ]
+          ],
+          "comprobar": "Ejecuta `gcloud config get compute/region`.",
+          "enfoque": "examen"
+        },
+        {
+          "tipo": "comando",
+          "id": "config-zona",
+          "nombre": "Elegir la zona por defecto",
+          "para": "Guarda la zona que gcloud usará para VMs y otros recursos zonales.",
+          "partes": [
+            [
+              "gcloud config set",
+              "Guarda una preferencia."
+            ],
+            [
+              "compute/zone",
+              "La preferencia: la zona de Compute Engine."
+            ],
+            [
+              "us-central1-a",
+              "La zona: región más letra."
+            ]
+          ],
+          "orden": "Va junto con la región. La zona debe pertenecer a esa región para que las piezas se encuentren.",
+          "salida": "Updated property [compute/zone].",
+          "errores": [
+            [
+              "Elegir una zona de otra región.",
+              "gcloud lo permite, pero tus VMs quedarán lejos de los recursos regionales y no podrás conectarlos."
+            ],
+            [
+              "`Permission denied on 'locations/...'` al crear recursos.",
+              "La zona está mal escrita o tu proyecto no puede usarla. En un laboratorio, usa la zona que indica la guía."
+            ]
+          ],
+          "comprobar": "Ejecuta `gcloud config list` para ver proyecto, región y zona juntos.",
+          "enfoque": "examen"
+        },
+        {
+          "tipo": "aviso",
+          "nivel": "info",
+          "texto": "Un flag escrito en el comando siempre gana sobre la preferencia guardada. Si configuraste `us-central1-a` y escribes `--zone=us-central1-b`, la VM se crea en `us-central1-b`."
+        }
+      ],
+      "fuentes": [
+        [
+          "Recursos globales, regionales y zonales",
+          "https://docs.cloud.google.com/compute/docs/regions-zones/global-regional-zonal-resources"
+        ],
+        [
+          "gcloud config set",
+          "https://docs.cloud.google.com/sdk/gcloud/reference/config/set"
+        ]
+      ]
+    },
+    {
+      "id": "l03",
+      "titulo": "Crear VMs con startup script y tags",
+      "objetivo": "Crear servidores web que se configuran solos al arrancar.",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "titulo": "Dos ideas antes de empezar",
+          "parrafos": [
+            "Un **startup script** es una lista de instrucciones que la VM ejecuta como administrador (root) cada vez que arranca. Sirve para instalar un servidor web sin entrar a la máquina.",
+            "Un **network tag** es una palabra que le pegas a la VM. Por sí solo no hace nada. Después, una regla de firewall dirá “permite el tráfico a las VMs que tengan esta etiqueta”."
+          ],
+          "enfoque": "examen"
+        },
+        {
+          "tipo": "analogia",
+          "texto": "El startup script es la nota que le dejas a un empleado nuevo: “al llegar, instala esto y abre la tienda”. El tag es su gafete: el guardia (firewall) lo mira para decidir quién puede recibir visitas."
+        },
+        {
+          "tipo": "comando",
+          "id": "crear-vm",
+          "nombre": "Crear una VM con Apache",
+          "para": "Crea un servidor web listo para recibir visitas. Repítelo con `web-2` y `web-3` para tener tres.",
+          "partes": [
+            [
+              "gcloud compute instances create",
+              "Crea una o más VMs en Compute Engine."
+            ],
+            [
+              "web-1",
+              "El nombre de la VM. Usa minúsculas, números y guiones."
+            ],
+            [
+              "--zone=us-central1-a",
+              "La zona donde vivirá la VM."
+            ],
+            [
+              "--machine-type=e2-small",
+              "El tamaño: CPU y memoria. Si no lo escribes, gcloud usa `n1-standard-1`."
+            ],
+            [
+              "--image-family=debian-12",
+              "El sistema operativo. La “familia” entrega la versión más reciente de Debian 12."
+            ],
+            [
+              "--image-project=debian-cloud",
+              "El proyecto de Google que publica esa imagen. Va junto con `--image-family`."
+            ],
+            [
+              "--tags=web-lb",
+              "La etiqueta que después usará el firewall."
+            ],
+            [
+              "--metadata=startup-script='#!/bin/bash\napt-get update\napt-get install -y apache2\necho \"Servidor: $(hostname)\" > /var/www/html/index.html'",
+              "El startup script. Actualiza la lista de programas, instala Apache y crea una página que muestra el nombre de la VM. Las comillas simples hacen que `$(hostname)` se evalúe dentro de la VM y no en tu terminal."
+            ]
+          ],
+          "orden": "Va primero, porque los grupos y target pools mencionan VMs que ya deben existir.",
+          "salida": "Created [https://www.googleapis.com/compute/v1/projects/mi-proyecto/zones/us-central1-a/instances/web-1].\nNAME   ZONE           MACHINE_TYPE  PREEMPTIBLE  INTERNAL_IP  EXTERNAL_IP   STATUS\nweb-1  us-central1-a  e2-small                   10.128.0.2   203.0.113.11  RUNNING",
+          "errores": [
+            [
+              "`already exists`",
+              "Ya hay una VM con ese nombre en esa zona. Quizá el comando funcionó la primera vez."
+            ],
+            [
+              "`Permission denied on 'locations/...'`",
+              "Revisa la zona: está mal escrita o tu proyecto no puede usarla."
+            ],
+            [
+              "La VM está en `RUNNING`, pero la página no abre.",
+              "El script puede tardar uno o dos minutos. Si sigue igual, revisa el firewall."
+            ],
+            [
+              "El script tiene comillas dobles por fuera.",
+              "Tu terminal calcula `$(hostname)` antes de enviarlo y todas las páginas muestran el nombre equivocado."
+            ]
+          ],
+          "comprobar": "Ejecuta `gcloud compute instances list` y busca el estado `RUNNING`. Eso confirma que la VM encendió, pero no que Apache ya esté listo.",
+          "enfoque": "examen"
+        },
+        {
+          "tipo": "aviso",
+          "nivel": "info",
+          "texto": "Para scripts largos, guárdalos en un archivo y usa `--metadata-from-file=startup-script=inicio.sh`. Evitas problemas con las comillas."
+        },
+        {
+          "tipo": "comando",
+          "id": "agregar-tags",
+          "nombre": "Agregar un tag a una VM existente",
+          "para": "Corrige una VM que creaste sin la etiqueta que usa el firewall.",
+          "partes": [
+            [
+              "gcloud compute instances add-tags",
+              "Agrega etiquetas de red sin quitar las que ya tiene."
+            ],
+            [
+              "web-1",
+              "La VM que quieres cambiar."
+            ],
+            [
+              "--tags=web-lb",
+              "Las etiquetas nuevas, separadas por comas y sin espacios."
+            ],
+            [
+              "--zone=us-central1-a",
+              "La zona de la VM."
+            ]
+          ],
+          "orden": "Va después de crear la VM. No hace falta reiniciarla.",
+          "salida": "Updated [https://www.googleapis.com/compute/v1/projects/mi-proyecto/zones/us-central1-a/instances/web-1].",
+          "errores": [
+            [
+              "Escribir un tag distinto al del firewall.",
+              "`web-lb` y `weblb` son diferentes, y gcloud no te avisa."
+            ]
+          ],
+          "comprobar": "Ejecuta `gcloud compute instances describe web-1 --zone=us-central1-a` y busca la sección `tags`.",
+          "enfoque": "examen"
+        },
+        {
+          "tipo": "comando",
+          "id": "serial",
+          "nombre": "Ver si el startup script terminó",
+          "para": "Muestra los mensajes de arranque de la VM, incluidos los del script, sin entrar a ella.",
+          "partes": [
+            [
+              "gcloud compute instances get-serial-port-output",
+              "Lee la consola de arranque de la VM."
+            ],
+            [
+              "web-1",
+              "La VM que quieres revisar."
+            ],
+            [
+              "--zone=us-central1-a",
+              "La zona de la VM."
+            ]
+          ],
+          "orden": "Úsalo cuando la VM ya existe, pero Apache no responde.",
+          "salida": "...\nweb-1 google_metadata_script_runner[612]: startup-script: Setting up apache2 ...\nweb-1 google_metadata_script_runner[612]: startup-script exit status 0\nweb-1 google_metadata_script_runner[612]: Finished running startup scripts.",
+          "errores": [
+            [
+              "Ves `exit status` con un número distinto de 0.",
+              "El script falló. El error aparece en las líneas anteriores."
+            ],
+            [
+              "No aparece nada del script.",
+              "La VM todavía está arrancando o no recibió el script."
+            ]
+          ],
+          "comprobar": "Busca `startup-script exit status 0`: significa que terminó sin errores.",
+          "enfoque": "detalle"
+        }
+      ],
+      "fuentes": [
+        [
+          "gcloud compute instances create",
+          "https://docs.cloud.google.com/sdk/gcloud/reference/compute/instances/create"
+        ],
+        [
+          "Usar startup scripts en Linux",
+          "https://docs.cloud.google.com/compute/docs/instances/startup-scripts/linux"
+        ]
+      ]
+    },
+    {
+      "id": "l04",
+      "titulo": "Firewall, SSH y curl",
+      "objetivo": "Permitir solo el tráfico necesario y comprobar cada servidor.",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "titulo": "Qué hace el firewall",
+          "parrafos": [
+            "En una red VPC, el tráfico que **entra** (ingress) está bloqueado si ninguna regla lo permite. El que **sale** (egress) está permitido.",
+            "La red `default` trae reglas para SSH (puerto 22), RDP, ping y comunicación interna. **No trae una regla para HTTP (puerto 80)**. Por eso tu página no abre hasta que la creas."
+          ],
+          "enfoque": "examen"
+        },
+        {
+          "tipo": "analogia",
+          "texto": "El firewall es un guardia con una lista. Cada regla dice quién puede entrar (`--source-ranges`), por qué puerta (`--allow`) y a quién puede visitar (`--target-tags`). Si nadie está en la lista, el guardia ni siquiera contesta: el visitante espera hasta cansarse. Eso es `ERR_CONNECTION_TIMED_OUT`."
+        },
+        {
+          "tipo": "comando",
+          "id": "firewall-web",
+          "nombre": "Permitir visitas web",
+          "para": "Permite que cualquiera llegue al puerto 80 de las VMs con el tag `web-lb`.",
+          "partes": [
+            [
+              "gcloud compute firewall-rules create",
+              "Crea una regla de firewall. Siempre es global, así que no lleva zona ni región."
+            ],
+            [
+              "permitir-web",
+              "El nombre de la regla."
+            ],
+            [
+              "--network=default",
+              "La red VPC donde aplica. Si no lo escribes, usa `default`."
+            ],
+            [
+              "--allow=tcp:80",
+              "Qué se permite: protocolo TCP en el puerto 80 (HTTP). Equivale a `--action=allow --rules=tcp:80`."
+            ],
+            [
+              "--source-ranges=0.0.0.0/0",
+              "Desde dónde. `0.0.0.0/0` significa cualquier dirección IPv4. Es el valor por defecto."
+            ],
+            [
+              "--target-tags=web-lb",
+              "A quién aplica: solo a VMs con ese tag. Sin este flag, aplica a todas las VMs de la red."
+            ]
+          ],
+          "orden": "Puede ir antes o después de crear las VMs, porque se conectan por el tag. Debe existir antes de probar.",
+          "salida": "Creating firewall...done.\nNAME          NETWORK  DIRECTION  PRIORITY  ALLOW   DENY  DISABLED\npermitir-web  default  INGRESS    1000      tcp:80        False",
+          "errores": [
+            [
+              "El tag no coincide con el de la VM.",
+              "La regla existe, pero no protege ni abre nada. Compara ambos letra por letra."
+            ],
+            [
+              "`already exists`",
+              "Usa otro nombre o cambia la regla con `gcloud compute firewall-rules update`."
+            ],
+            [
+              "Falta `--allow`.",
+              "gcloud exige `--allow` o la pareja `--action` y `--rules`."
+            ]
+          ],
+          "comprobar": "Ejecuta `gcloud compute firewall-rules list` y luego prueba la página con `curl`.",
+          "enfoque": "examen"
+        },
+        {
+          "tipo": "aviso",
+          "nivel": "alerta",
+          "texto": "`0.0.0.0/0` es adecuado para un sitio público en el puerto 80. No lo uses para SSH (puerto 22) en un proyecto real: abrirías la administración de tus servidores a todo internet."
+        },
+        {
+          "tipo": "comando",
+          "id": "curl",
+          "nombre": "Probar el servidor con curl",
+          "para": "Pide la página desde la terminal, como lo haría un navegador, y muestra la respuesta.",
+          "partes": [
+            [
+              "curl",
+              "Programa que hace solicitudes web."
+            ],
+            [
+              "-m 5",
+              "Espera como máximo 5 segundos. Así no te quedas esperando si el firewall bloquea."
+            ],
+            [
+              "http://203.0.113.11",
+              "La dirección: `http://` más la IP externa de tu VM."
+            ]
+          ],
+          "orden": "Va después de crear la VM y la regla. Prueba cada VM **antes** de crear el balanceador: si una falla sola, también fallará detrás de él.",
+          "salida": "Servidor: web-1",
+          "errores": [
+            [
+              "`curl: (28) Connection timed out`",
+              "Nadie contestó. Casi siempre es el firewall o una IP equivocada."
+            ],
+            [
+              "`curl: (7) Failed to connect ... Connection refused`",
+              "Llegaste a la VM, pero ningún programa escucha en ese puerto. Revisa Apache y el startup script."
+            ],
+            [
+              "Usar `https://`.",
+              "El puerto 443 no está configurado. Usa `http://`."
+            ]
+          ],
+          "comprobar": "Debes ver el contenido de la página. Repite con la IP de cada VM.",
+          "enfoque": "detalle"
+        },
+        {
+          "tipo": "comando",
+          "id": "ssh",
+          "nombre": "Entrar a la VM por SSH",
+          "para": "Abre una terminal dentro de la VM para revisar qué ocurre.",
+          "partes": [
+            [
+              "gcloud compute ssh",
+              "Se conecta por SSH. La primera vez crea las llaves por ti."
+            ],
+            [
+              "web-1",
+              "La VM a la que entras."
+            ],
+            [
+              "--zone=us-central1-a",
+              "La zona de la VM."
+            ]
+          ],
+          "orden": "Úsalo cuando la VM está encendida. Dentro, ejecuta `sudo systemctl status apache2` para ver Apache y `curl localhost` para probarlo sin pasar por el firewall. Sal con `exit`.",
+          "salida": "Linux web-1 6.1.0-cloud-amd64 #1 SMP Debian x86_64\ntu_usuario@web-1:~$",
+          "errores": [
+            [
+              "`Connection timed out` en el puerto 22.",
+              "Falta una regla que permita `tcp:22`, o la VM no tiene IP externa."
+            ],
+            [
+              "La VM no tiene IP externa.",
+              "Agrega `--tunnel-through-iap` y permite `tcp:22` desde `35.235.240.0/20`."
+            ],
+            [
+              "Pide elegir una zona o no encuentra la VM.",
+              "Escribe la zona correcta con `--zone`."
+            ]
+          ],
+          "comprobar": "El texto antes del cursor cambia y muestra `@web-1`: ya estás dentro.",
+          "enfoque": "examen"
+        },
+        {
+          "tipo": "aviso",
+          "nivel": "info",
+          "texto": "Truco para diagnosticar: si `curl localhost` funciona **dentro** de la VM, pero la IP externa falla **desde fuera**, el problema está en el camino (firewall o tag), no en Apache."
+        }
+      ],
+      "fuentes": [
+        [
+          "Reglas de firewall de VPC",
+          "https://docs.cloud.google.com/firewall/docs/firewalls"
+        ],
+        [
+          "gcloud compute ssh",
+          "https://docs.cloud.google.com/sdk/gcloud/reference/compute/ssh"
+        ],
+        [
+          "Reenvío de TCP con IAP",
+          "https://docs.cloud.google.com/iap/docs/using-tcp-forwarding"
+        ]
+      ]
+    },
+    {
+      "id": "l05",
+      "titulo": "Network LB con target pool (método antiguo)",
+      "objetivo": "Entender el balanceador de tu laboratorio y por qué hoy se construye de otra forma.",
+      "bloques": [
+        {
+          "tipo": "aviso",
+          "nivel": "antiguo",
+          "texto": "Google recomienda usar un **backend service** para los Network Load Balancers nuevos. Los target pools siguen funcionando y aparecen en laboratorios, pero solo admiten IPv4, TCP y UDP, y necesitan un health check heredado. La siguiente lección muestra la forma actual."
+        },
+        {
+          "tipo": "ruta",
+          "titulo": "Cómo se conecta",
+          "pasos": [
+            [
+              "Forwarding rule",
+              "`regla-red`: IP estática, puerto 80"
+            ],
+            [
+              "Target pool",
+              "`pool-web`: la lista de VMs"
+            ],
+            [
+              "VMs",
+              "`web-1`, `web-2`, `web-3`"
+            ]
+          ],
+          "enfoque": "detalle"
+        },
+        {
+          "tipo": "texto",
+          "parrafos": [
+            "El **http-health-check** está asociado al target pool y revisa las VMs. La **IP estática** se menciona en la forwarding rule. Este balanceador es regional: casi todo lleva `--region`."
+          ]
+        },
+        {
+          "tipo": "comando",
+          "id": "ip-regional",
+          "nombre": "1. Reservar una IP estática regional",
+          "para": "Aparta una dirección que no cambia, aunque borres y recrees la forwarding rule.",
+          "partes": [
+            [
+              "gcloud compute addresses create",
+              "Reserva una dirección IP."
+            ],
+            [
+              "ip-red",
+              "El nombre de la reserva. Después usarás este nombre, no los números."
+            ],
+            [
+              "--region=us-central1",
+              "La región. Un Network Load Balancer regional necesita una IP regional."
+            ]
+          ],
+          "orden": "Va antes de la forwarding rule, que la menciona.",
+          "salida": "Created [https://www.googleapis.com/compute/v1/projects/mi-proyecto/regions/us-central1/addresses/ip-red].",
+          "errores": [
+            [
+              "Usar `--global`.",
+              "Una IP global no sirve para una forwarding rule regional."
+            ],
+            [
+              "Dejarla reservada sin usar.",
+              "Las IP estáticas sin uso generan costo. Bórralas al terminar."
+            ]
+          ],
+          "comprobar": "Ejecuta `gcloud compute addresses list` y mira la IP y su región.",
+          "enfoque": "detalle"
+        },
+        {
+          "tipo": "comando",
+          "id": "hc-heredado",
+          "nombre": "2. Crear el health check heredado",
+          "para": "Define la revisión: pide la página `/` por el puerto 80 y espera una respuesta 200.",
+          "partes": [
+            [
+              "gcloud compute http-health-checks create",
+              "Crea un health check HTTP **heredado** (legacy). Es distinto de `health-checks create http`."
+            ],
+            [
+              "revision-basica",
+              "El nombre del health check."
+            ]
+          ],
+          "orden": "Va antes del target pool, que lo menciona. Es global y no lleva región.",
+          "salida": "Created [https://www.googleapis.com/compute/v1/projects/mi-proyecto/global/httpHealthChecks/revision-basica].\nNAME             HOST  PORT  REQUEST_PATH\nrevision-basica        80    /",
+          "errores": [
+            [
+              "Crear uno con `gcloud compute health-checks create http`.",
+              "El target pool no lo acepta: necesita el heredado."
+            ]
+          ],
+          "comprobar": "Ejecuta `gcloud compute http-health-checks list`.",
+          "enfoque": "detalle"
+        },
+        {
+          "tipo": "comando",
+          "id": "crear-pool",
+          "nombre": "3. Crear el target pool",
+          "para": "Crea la lista, todavía vacía, de VMs que recibirán tráfico.",
+          "partes": [
+            [
+              "gcloud compute target-pools create",
+              "Crea un target pool."
+            ],
+            [
+              "pool-web",
+              "El nombre del pool."
+            ],
+            [
+              "--region=us-central1",
+              "La misma región de las VMs y la IP."
+            ],
+            [
+              "--http-health-check=revision-basica",
+              "Asocia el health check heredado."
+            ]
+          ],
+          "orden": "Va después del health check y antes de agregar VMs.",
+          "salida": "Created [https://www.googleapis.com/compute/v1/projects/mi-proyecto/regions/us-central1/targetPools/pool-web].\nNAME      REGION       SESSION_AFFINITY  BACKUP  HEALTH_CHECKS\npool-web  us-central1  NONE                      revision-basica",
+          "errores": [
+            [
+              "Olvidar `--http-health-check`.",
+              "El comando funciona, pero el pool enviará tráfico a **todas** las VMs, incluso a las caídas, y aparecerá como no saludable. Corrígelo con `gcloud compute target-pools add-health-checks`."
+            ]
+          ],
+          "comprobar": "En la salida, la columna `HEALTH_CHECKS` no debe estar vacía.",
+          "enfoque": "detalle"
+        },
+        {
+          "tipo": "comando",
+          "id": "pool-hc",
+          "nombre": "Si olvidaste el health check",
+          "para": "Agrega el health check a un target pool que ya existe, sin borrarlo.",
+          "partes": [
+            [
+              "gcloud compute target-pools add-health-checks",
+              "Agrega un health check a un target pool."
+            ],
+            [
+              "pool-web",
+              "El pool que corriges."
+            ],
+            [
+              "--http-health-check=revision-basica",
+              "El health check heredado que ya creaste."
+            ],
+            [
+              "--region=us-central1",
+              "La región del pool."
+            ]
+          ],
+          "orden": "Solo hace falta si creaste el pool sin health check.",
+          "salida": "Updated [https://www.googleapis.com/compute/v1/projects/mi-proyecto/regions/us-central1/targetPools/pool-web].",
+          "errores": [
+            [
+              "`was not found`",
+              "Crea primero el health check o revisa su nombre."
+            ]
+          ],
+          "comprobar": "Ejecuta `gcloud compute target-pools describe pool-web --region=us-central1` y busca `healthChecks`.",
+          "enfoque": "examen"
+        },
+        {
+          "tipo": "comando",
+          "id": "pool-vms",
+          "nombre": "4. Agregar las VMs al pool",
+          "para": "Llena la lista con tus tres servidores.",
+          "partes": [
+            [
+              "gcloud compute target-pools add-instances",
+              "Agrega VMs a un target pool."
+            ],
+            [
+              "pool-web",
+              "El pool que las recibe."
+            ],
+            [
+              "--instances=web-1,web-2,web-3",
+              "Las VMs, separadas por comas y sin espacios."
+            ],
+            [
+              "--instances-zone=us-central1-a",
+              "La zona **de las VMs**."
+            ],
+            [
+              "--region=us-central1",
+              "La región **del pool**."
+            ]
+          ],
+          "orden": "Va después de crear el pool y las VMs.",
+          "salida": "Updated [https://www.googleapis.com/compute/v1/projects/mi-proyecto/regions/us-central1/targetPools/pool-web].",
+          "errores": [
+            [
+              "Dejar espacios después de las comas.",
+              "La terminal los toma como palabras separadas."
+            ],
+            [
+              "VMs de otra región.",
+              "Todas deben estar en la región del pool."
+            ]
+          ],
+          "comprobar": "Usa `get-health`, que verás en el último comando de esta lección.",
+          "enfoque": "detalle"
+        },
+        {
+          "tipo": "comando",
+          "id": "regla-pool",
+          "nombre": "5. Crear la forwarding rule",
+          "para": "Abre la puerta: une la IP y el puerto 80 con el target pool.",
+          "partes": [
+            [
+              "gcloud compute forwarding-rules create",
+              "Crea una forwarding rule."
+            ],
+            [
+              "regla-red",
+              "El nombre de la regla."
+            ],
+            [
+              "--region=us-central1",
+              "La región del balanceador."
+            ],
+            [
+              "--ports=80",
+              "El puerto donde escucha."
+            ],
+            [
+              "--address=ip-red",
+              "La IP estática reservada. Si la omites, recibes una IP temporal."
+            ],
+            [
+              "--target-pool=pool-web",
+              "A dónde se envía el tráfico."
+            ]
+          ],
+          "orden": "Va al final, porque menciona la IP y el pool.",
+          "salida": "Created [https://www.googleapis.com/compute/v1/projects/mi-proyecto/regions/us-central1/forwardingRules/regla-red].",
+          "errores": [
+            [
+              "`The resource '.../targetPools/pool-web' was not found`",
+              "El pool no existe en esa región."
+            ],
+            [
+              "El navegador muestra `ERR_CONNECTION_TIMED_OUT`.",
+              "Revisa que la regla de firewall permita `tcp:80` desde `0.0.0.0/0`. Este balanceador conserva la IP del visitante, así que el firewall ve la IP de cada persona."
+            ]
+          ],
+          "comprobar": "Obtén la IP con `gcloud compute forwarding-rules describe regla-red --region=us-central1` y ejecuta `curl` varias veces. El nombre del servidor debe cambiar entre respuestas.",
+          "enfoque": "detalle"
+        },
+        {
+          "tipo": "comando",
+          "id": "pool-salud",
+          "nombre": "6. Ver la salud de las VMs",
+          "para": "Muestra qué VMs están listas según el health check.",
+          "partes": [
+            [
+              "gcloud compute target-pools get-health",
+              "Consulta la salud del pool."
+            ],
+            [
+              "pool-web",
+              "El pool que consultas."
+            ],
+            [
+              "--region=us-central1",
+              "La región del pool."
+            ]
+          ],
+          "orden": "Úsalo después de agregar las VMs y crear la forwarding rule.",
+          "salida": "healthStatus:\n- healthState: HEALTHY\n  instance: .../zones/us-central1-a/instances/web-1\n  ipAddress: 203.0.113.20\n  port: 80",
+          "errores": [
+            [
+              "`UNHEALTHY`",
+              "Apache no responde en el puerto 80, o el pool no tiene health check."
+            ]
+          ],
+          "comprobar": "Las tres VMs deben aparecer como `HEALTHY`.",
+          "enfoque": "examen"
+        }
+      ],
+      "fuentes": [
+        [
+          "Configurar un Network Load Balancer con target pool",
+          "https://docs.cloud.google.com/load-balancing/docs/network/setting-up-network"
+        ],
+        [
+          "Pasar de target pool a backend service",
+          "https://docs.cloud.google.com/load-balancing/docs/network/transition-to-backend-services"
+        ]
+      ]
+    },
+    {
+      "id": "l06",
+      "titulo": "Network LB con backend service (método actual)",
+      "objetivo": "Construir el mismo balanceador externo como Google lo recomienda hoy.",
+      "bloques": [
+        {
+          "tipo": "tabla",
+          "titulo": "Qué cambia respecto al target pool",
+          "encabezados": [
+            "Antes",
+            "Ahora",
+            "Qué ganas"
+          ],
+          "filas": [
+            [
+              "`target-pools`",
+              "`backend-services` con instance groups",
+              "Admite managed instance groups con autoscaling"
+            ],
+            [
+              "`http-health-checks` (heredado)",
+              "`health-checks create tcp` o `http`",
+              "Más protocolos para revisar"
+            ],
+            [
+              "Solo IPv4, TCP y UDP",
+              "También IPv6 y otros protocolos",
+              "Sirve para más aplicaciones"
+            ]
+          ],
+          "enfoque": "examen"
+        },
+        {
+          "tipo": "ruta",
+          "titulo": "Cómo se conecta",
+          "pasos": [
+            [
+              "Forwarding rule",
+              "`regla-red-nueva`: IP y puerto"
+            ],
+            [
+              "Backend service",
+              "`servicio-red`: reparte y revisa la salud"
+            ],
+            [
+              "Instance group",
+              "`grupo-web`"
+            ],
+            [
+              "VMs",
+              "`web-1`, `web-2`, `web-3`"
+            ]
+          ],
+          "enfoque": "examen"
+        },
+        {
+          "tipo": "comando",
+          "id": "grupo-crear",
+          "nombre": "1. Crear el grupo de VMs",
+          "para": "Crea un unmanaged instance group: una carpeta para VMs que ya existen.",
+          "partes": [
+            [
+              "gcloud compute instance-groups unmanaged create",
+              "Crea un grupo no administrado. Tú agregas y quitas las VMs a mano."
+            ],
+            [
+              "grupo-web",
+              "El nombre del grupo."
+            ],
+            [
+              "--zone=us-central1-a",
+              "La zona del grupo. Todas sus VMs deben estar en ella."
+            ]
+          ],
+          "orden": "Va después de crear las VMs y antes de agregarlas.",
+          "salida": "Created [https://www.googleapis.com/compute/v1/projects/mi-proyecto/zones/us-central1-a/instanceGroups/grupo-web].",
+          "errores": [
+            [
+              "Pensar que crea VMs.",
+              "Un grupo unmanaged nace vacío. El que crea VMs es el **managed** instance group."
+            ]
+          ],
+          "comprobar": "Ejecuta `gcloud compute instance-groups list`.",
+          "enfoque": "detalle"
+        },
+        {
+          "tipo": "comando",
+          "id": "grupo-vms",
+          "nombre": "2. Agregar las VMs al grupo",
+          "para": "Mete tus servidores en el grupo.",
+          "partes": [
+            [
+              "gcloud compute instance-groups unmanaged add-instances",
+              "Agrega VMs existentes al grupo."
+            ],
+            [
+              "grupo-web",
+              "El grupo que las recibe."
+            ],
+            [
+              "--instances=web-1,web-2,web-3",
+              "Las VMs, separadas por comas y sin espacios."
+            ],
+            [
+              "--zone=us-central1-a",
+              "La zona del grupo y de las VMs."
+            ]
+          ],
+          "orden": "Va después de crear el grupo.",
+          "salida": "Updated [https://www.googleapis.com/compute/v1/projects/mi-proyecto/zones/us-central1-a/instanceGroups/grupo-web].",
+          "errores": [
+            [
+              "Una VM no se encuentra.",
+              "Comprueba que esté en la misma zona que el grupo."
+            ]
+          ],
+          "comprobar": "Ejecuta `gcloud compute instance-groups unmanaged list-instances grupo-web --zone=us-central1-a`.",
+          "enfoque": "detalle"
+        },
+        {
+          "tipo": "comando",
+          "id": "hc-tcp",
+          "nombre": "3. Crear el health check regional",
+          "para": "Comprueba si cada VM acepta conexiones en el puerto 80.",
+          "partes": [
+            [
+              "gcloud compute health-checks create tcp",
+              "Crea un health check actual de tipo TCP: solo revisa que el puerto conteste."
+            ],
+            [
+              "revision-red",
+              "El nombre."
+            ],
+            [
+              "--region=us-central1",
+              "La región, igual que el balanceador."
+            ],
+            [
+              "--port=80",
+              "El puerto que revisa."
+            ]
+          ],
+          "orden": "Va antes del backend service, que lo menciona.",
+          "salida": "Created [https://www.googleapis.com/compute/v1/projects/mi-proyecto/regions/us-central1/healthChecks/revision-red].",
+          "errores": [
+            [
+              "Olvidar la región.",
+              "Podrías crear uno global. Luego, `--health-checks-region` no lo encontrará."
+            ]
+          ],
+          "comprobar": "Ejecuta `gcloud compute health-checks list`.",
+          "enfoque": "examen"
+        },
+        {
+          "tipo": "comando",
+          "id": "bs-red",
+          "nombre": "4. Crear el backend service",
+          "para": "Crea el centro del balanceador: une el health check con las reglas de reparto.",
+          "partes": [
+            [
+              "gcloud compute backend-services create",
+              "Crea un backend service."
+            ],
+            [
+              "servicio-red",
+              "El nombre."
+            ],
+            [
+              "--load-balancing-scheme=EXTERNAL",
+              "El tipo: externo passthrough. Es el valor por defecto, pero escribirlo evita dudas."
+            ],
+            [
+              "--protocol=TCP",
+              "El protocolo del tráfico."
+            ],
+            [
+              "--region=us-central1",
+              "La región del backend service."
+            ],
+            [
+              "--health-checks=revision-red",
+              "El health check que usará."
+            ],
+            [
+              "--health-checks-region=us-central1",
+              "La región donde está ese health check."
+            ]
+          ],
+          "orden": "Va después del health check y antes de agregar el grupo.",
+          "salida": "Created [https://www.googleapis.com/compute/v1/projects/mi-proyecto/regions/us-central1/backendServices/servicio-red].\nNAME          BACKENDS  PROTOCOL\nservicio-red            TCP",
+          "errores": [
+            [
+              "La columna `BACKENDS` está vacía.",
+              "Es normal: todavía no agregas el grupo."
+            ],
+            [
+              "No encuentra el health check.",
+              "Revisa `--health-checks-region`."
+            ]
+          ],
+          "comprobar": "Ejecuta `gcloud compute backend-services list`.",
+          "enfoque": "examen"
+        },
+        {
+          "tipo": "comando",
+          "id": "bs-red-grupo",
+          "nombre": "5. Conectar el grupo",
+          "para": "Le dice al backend service qué servidores usar.",
+          "partes": [
+            [
+              "gcloud compute backend-services add-backend",
+              "Agrega un grupo a un backend service."
+            ],
+            [
+              "servicio-red",
+              "El backend service."
+            ],
+            [
+              "--instance-group=grupo-web",
+              "El grupo que se agrega."
+            ],
+            [
+              "--instance-group-zone=us-central1-a",
+              "La zona **del grupo**."
+            ],
+            [
+              "--region=us-central1",
+              "La región **del backend service**."
+            ]
+          ],
+          "orden": "Va después de crear el grupo y el backend service.",
+          "salida": "Updated [https://www.googleapis.com/compute/v1/projects/mi-proyecto/regions/us-central1/backendServices/servicio-red].",
+          "errores": [
+            [
+              "Confundir las dos ubicaciones.",
+              "El grupo es zonal y el backend service es regional: por eso lleva los dos flags."
+            ]
+          ],
+          "comprobar": "Ejecuta `gcloud compute backend-services describe servicio-red --region=us-central1` y busca `backends`.",
+          "enfoque": "detalle"
+        },
+        {
+          "tipo": "comando",
+          "id": "regla-red",
+          "nombre": "6. Crear la forwarding rule",
+          "para": "Abre la puerta en la IP estática.",
+          "partes": [
+            [
+              "gcloud compute forwarding-rules create",
+              "Crea una forwarding rule."
+            ],
+            [
+              "regla-red-nueva",
+              "El nombre."
+            ],
+            [
+              "--load-balancing-scheme=EXTERNAL",
+              "El mismo tipo que el backend service."
+            ],
+            [
+              "--region=us-central1",
+              "La región."
+            ],
+            [
+              "--ports=80",
+              "El puerto donde escucha."
+            ],
+            [
+              "--address=ip-red",
+              "La IP regional reservada. Si ya la usa la regla del target pool, reserva otra o borra antes esa regla."
+            ],
+            [
+              "--backend-service=servicio-red",
+              "El destino. Reemplaza a `--target-pool`."
+            ]
+          ],
+          "orden": "Va al final.",
+          "salida": "Created [https://www.googleapis.com/compute/v1/projects/mi-proyecto/regions/us-central1/forwardingRules/regla-red-nueva].",
+          "errores": [
+            [
+              "La IP ya está en uso.",
+              "Otra forwarding rule usa esa IP y ese puerto."
+            ]
+          ],
+          "comprobar": "Ejecuta `curl` varias veces hacia la IP. Las respuestas deben venir de distintas VMs.",
+          "enfoque": "examen"
+        },
+        {
+          "tipo": "comando",
+          "id": "bs-red-salud",
+          "nombre": "7. Ver la salud",
+          "para": "Muestra el estado de cada VM según el health check.",
+          "partes": [
+            [
+              "gcloud compute backend-services get-health",
+              "Consulta la salud de los backends."
+            ],
+            [
+              "servicio-red",
+              "El backend service."
+            ],
+            [
+              "--region=us-central1",
+              "Su región."
+            ]
+          ],
+          "orden": "Es lo primero que debes revisar si algo no responde.",
+          "salida": "backend: .../zones/us-central1-a/instanceGroups/grupo-web\nstatus:\n  healthStatus:\n  - healthState: HEALTHY\n    instance: .../instances/web-1\n    port: 80",
+          "errores": [
+            [
+              "`UNHEALTHY`",
+              "Revisa Apache y que el firewall permita `tcp:80`. Las revisiones vienen de `35.191.0.0/16` y `209.85.204.0/22`. La regla con `0.0.0.0/0` ya las incluye."
+            ]
+          ],
+          "comprobar": "Todas las VMs deben aparecer como `HEALTHY`.",
+          "enfoque": "detalle"
+        }
+      ],
+      "fuentes": [
+        [
+          "Network Load Balancer con backend service",
+          "https://docs.cloud.google.com/load-balancing/docs/network/setting-up-network-backend-service"
+        ],
+        [
+          "Rangos de los health checks",
+          "https://docs.cloud.google.com/load-balancing/docs/health-check-concepts"
+        ]
+      ]
+    },
+    {
+      "id": "l07",
+      "titulo": "Internal load balancer",
+      "objetivo": "Repartir tráfico entre máquinas de tu red sin exponerlo a internet.",
+      "bloques": [
+        {
+          "tipo": "analogia",
+          "texto": "Es la extensión telefónica de una empresa. Dentro de la oficina marcas el 100 y te contesta alguien del equipo disponible. Desde la calle, el 100 no existe."
+        },
+        {
+          "tipo": "texto",
+          "titulo": "Para qué sirve",
+          "parrafos": [
+            "Imagina una tienda en línea. El sitio web es público, pero el servicio que calcula precios solo debe hablar con el sitio. Pones ese servicio detrás de un **internal passthrough Network Load Balancer**, con una IP interna como `10.128.0.99`.",
+            "En los ejemplos, `app-1` y `app-2` son VMs con Apache y el tag `app-interna`, dentro del unmanaged instance group `grupo-app`. Se crean igual que en las lecciones 3 y 6."
+          ],
+          "enfoque": "examen"
+        },
+        {
+          "tipo": "ruta",
+          "titulo": "Cómo se conecta",
+          "pasos": [
+            [
+              "VM cliente",
+              "En la misma red y región"
+            ],
+            [
+              "Forwarding rule",
+              "`regla-interna`: IP interna `10.128.0.99`"
+            ],
+            [
+              "Backend service",
+              "`servicio-interno`: esquema `INTERNAL`"
+            ],
+            [
+              "Instance group",
+              "`grupo-app`: `app-1` y `app-2`"
+            ]
+          ],
+          "enfoque": "examen"
+        },
+        {
+          "tipo": "comando",
+          "id": "fw-hc-interno",
+          "nombre": "1. Permitir los health checks",
+          "para": "Deja que Google revise tus VMs. Sin esta regla aparecen como caídas, aunque funcionen.",
+          "partes": [
+            [
+              "gcloud compute firewall-rules create",
+              "Crea una regla de firewall."
+            ],
+            [
+              "permitir-revision-interna",
+              "El nombre."
+            ],
+            [
+              "--network=default",
+              "La red VPC."
+            ],
+            [
+              "--allow=tcp:80",
+              "El puerto que se revisa."
+            ],
+            [
+              "--source-ranges=35.191.0.0/16",
+              "El rango IPv4 desde el que Google hace los health checks de este balanceador."
+            ],
+            [
+              "--target-tags=app-interna",
+              "Solo las VMs de la aplicación."
+            ]
+          ],
+          "orden": "Debe existir antes de comprobar la salud.",
+          "salida": "Creating firewall...done.\nNAME                       NETWORK  DIRECTION  PRIORITY  ALLOW   DENY  DISABLED\npermitir-revision-interna  default  INGRESS    1000      tcp:80        False",
+          "errores": [
+            [
+              "Permitir solo los health checks en una red personalizada.",
+              "También debes permitir a los clientes, con el rango de su subred. La red `default` ya trae `default-allow-internal`."
+            ]
+          ],
+          "comprobar": "Más adelante, `get-health` debe mostrar `HEALTHY`.",
+          "enfoque": "examen"
+        },
+        {
+          "tipo": "comando",
+          "id": "hc-interno",
+          "nombre": "2. Crear el health check",
+          "para": "Pide la página `/` y espera una respuesta 200.",
+          "partes": [
+            [
+              "gcloud compute health-checks create http",
+              "Crea un health check HTTP actual, no heredado."
+            ],
+            [
+              "revision-interna",
+              "El nombre."
+            ],
+            [
+              "--region=us-central1",
+              "La región del balanceador."
+            ],
+            [
+              "--port=80",
+              "El puerto que revisa."
+            ]
+          ],
+          "orden": "Va antes del backend service.",
+          "salida": "Created [https://www.googleapis.com/compute/v1/projects/mi-proyecto/regions/us-central1/healthChecks/revision-interna].",
+          "errores": [
+            [
+              "Usar `http-health-checks`.",
+              "Ese es el heredado, solo necesario para target pools."
+            ]
+          ],
+          "comprobar": "Ejecuta `gcloud compute health-checks list`.",
+          "enfoque": "detalle"
+        },
+        {
+          "tipo": "comando",
+          "id": "bs-interno",
+          "nombre": "3. Crear el backend service interno",
+          "para": "Crea el centro del balanceador y lo marca como interno.",
+          "partes": [
+            [
+              "gcloud compute backend-services create",
+              "Crea un backend service."
+            ],
+            [
+              "servicio-interno",
+              "El nombre."
+            ],
+            [
+              "--load-balancing-scheme=INTERNAL",
+              "Lo que lo hace interno. Sin este flag sería `EXTERNAL`."
+            ],
+            [
+              "--protocol=TCP",
+              "El protocolo."
+            ],
+            [
+              "--region=us-central1",
+              "La región."
+            ],
+            [
+              "--health-checks=revision-interna",
+              "El health check."
+            ],
+            [
+              "--health-checks-region=us-central1",
+              "La región del health check."
+            ]
+          ],
+          "orden": "Va después del health check.",
+          "salida": "Created [https://www.googleapis.com/compute/v1/projects/mi-proyecto/regions/us-central1/backendServices/servicio-interno].\nNAME              BACKENDS  PROTOCOL\nservicio-interno            TCP",
+          "errores": [
+            [
+              "Olvidar `INTERNAL`.",
+              "La forwarding rule interna no podrá usarlo. El esquema no se corrige con un cambio sencillo: bórralo y créalo de nuevo."
+            ]
+          ],
+          "comprobar": "Ejecuta `gcloud compute backend-services describe servicio-interno --region=us-central1` y busca `loadBalancingScheme: INTERNAL`.",
+          "enfoque": "examen"
+        },
+        {
+          "tipo": "comando",
+          "id": "bs-interno-grupo",
+          "nombre": "4. Conectar el grupo",
+          "para": "Agrega los servidores al backend service.",
+          "partes": [
+            [
+              "gcloud compute backend-services add-backend",
+              "Agrega un grupo."
+            ],
+            [
+              "servicio-interno",
+              "El backend service."
+            ],
+            [
+              "--instance-group=grupo-app",
+              "El grupo de VMs."
+            ],
+            [
+              "--instance-group-zone=us-central1-a",
+              "La zona del grupo."
+            ],
+            [
+              "--region=us-central1",
+              "La región del backend service."
+            ]
+          ],
+          "orden": "Va después de crear ambos.",
+          "salida": "Updated [https://www.googleapis.com/compute/v1/projects/mi-proyecto/regions/us-central1/backendServices/servicio-interno].",
+          "errores": [
+            [
+              "El grupo está en otra región.",
+              "Usa un grupo de la misma región."
+            ]
+          ],
+          "comprobar": "Ejecuta `gcloud compute backend-services get-health servicio-interno --region=us-central1`.",
+          "enfoque": "detalle"
+        },
+        {
+          "tipo": "comando",
+          "id": "regla-interna",
+          "nombre": "5. Crear la forwarding rule interna",
+          "para": "Le da al balanceador una IP dentro de tu subred.",
+          "partes": [
+            [
+              "gcloud compute forwarding-rules create",
+              "Crea una forwarding rule."
+            ],
+            [
+              "regla-interna",
+              "El nombre."
+            ],
+            [
+              "--load-balancing-scheme=INTERNAL",
+              "Igual que el backend service."
+            ],
+            [
+              "--region=us-central1",
+              "La región."
+            ],
+            [
+              "--network=default",
+              "La red VPC."
+            ],
+            [
+              "--subnet=default",
+              "La subred de donde sale la IP."
+            ],
+            [
+              "--address=10.128.0.99",
+              "Una IP libre de esa subred. Si la omites, Google elige una."
+            ],
+            [
+              "--ip-protocol=TCP",
+              "El protocolo, igual que en el backend service."
+            ],
+            [
+              "--ports=80",
+              "El puerto."
+            ],
+            [
+              "--backend-service=servicio-interno",
+              "El destino."
+            ]
+          ],
+          "orden": "Va al final.",
+          "salida": "Created [https://www.googleapis.com/compute/v1/projects/mi-proyecto/regions/us-central1/forwardingRules/regla-interna].",
+          "errores": [
+            [
+              "La IP no pertenece a la subred.",
+              "Mira el rango con `gcloud compute networks subnets list`."
+            ],
+            [
+              "No abre desde tu navegador.",
+              "Es lo esperado: solo responde dentro de la red."
+            ]
+          ],
+          "comprobar": "Entra por SSH a otra VM de la misma red y región, y ejecuta `curl http://10.128.0.99`.",
+          "enfoque": "examen"
+        },
+        {
+          "tipo": "aviso",
+          "nivel": "info",
+          "texto": "Por defecto, los clientes deben estar en la **misma región**. Para aceptar clientes de otras regiones de la red, agrega `--allow-global-access` a la forwarding rule."
+        }
+      ],
+      "fuentes": [
+        [
+          "Configurar un internal passthrough Network Load Balancer",
+          "https://docs.cloud.google.com/load-balancing/docs/internal/setting-up-internal"
+        ]
+      ]
+    },
+    {
+      "id": "l08",
+      "titulo": "Application LB, parte 1: los servidores",
+      "objetivo": "Preparar el grupo de VMs que atenderá las solicitudes HTTP.",
+      "bloques": [
+        {
+          "tipo": "texto",
+          "titulo": "Una plantilla en lugar de VMs a mano",
+          "parrafos": [
+            "Un **managed instance group** (MIG) crea VMs idénticas a partir de una plantilla. Si una se borra, el grupo crea otra. También puede crecer y encogerse con autoscaling."
+          ],
+          "enfoque": "examen"
+        },
+        {
+          "tipo": "analogia",
+          "texto": "La instance template es una receta. El managed instance group es la cocina que siempre mantiene listos los platos que pediste. Si uno se cae, prepara otro con la misma receta."
+        },
+        {
+          "tipo": "tabla",
+          "titulo": "Managed o unmanaged",
+          "encabezados": [
+            "",
+            "Managed",
+            "Unmanaged"
+          ],
+          "filas": [
+            [
+              "¿Crea las VMs?",
+              "Sí, desde una plantilla",
+              "No, agregas las que ya tienes"
+            ],
+            [
+              "¿Son iguales?",
+              "Sí",
+              "Pueden ser distintas"
+            ],
+            [
+              "¿Autoscaling y autohealing?",
+              "Sí",
+              "No"
+            ]
+          ],
+          "enfoque": "examen"
+        },
+        {
+          "tipo": "comando",
+          "id": "plantilla",
+          "nombre": "1. Crear la instance template",
+          "para": "Guarda la receta de las VMs. Todavía no crea ninguna.",
+          "partes": [
+            [
+              "gcloud compute instance-templates create",
+              "Crea una plantilla de VMs."
+            ],
+            [
+              "plantilla-web",
+              "El nombre."
+            ],
+            [
+              "--machine-type=e2-small",
+              "El tamaño de cada VM."
+            ],
+            [
+              "--image-family=debian-12",
+              "El sistema operativo."
+            ],
+            [
+              "--image-project=debian-cloud",
+              "El proyecto que publica la imagen."
+            ],
+            [
+              "--tags=permitir-revision",
+              "El tag que usará el firewall. Cada VM nueva nace con él."
+            ],
+            [
+              "--metadata-from-file=startup-script=inicio.sh",
+              "Lee el startup script del archivo `inicio.sh`, que debe estar en tu carpeta actual."
+            ]
+          ],
+          "orden": "Va primero, porque el grupo la menciona. Es global si no indicas una región.",
+          "salida": "Created [https://www.googleapis.com/compute/v1/projects/mi-proyecto/global/instanceTemplates/plantilla-web].\nNAME           MACHINE_TYPE  PREEMPTIBLE  CREATION_TIMESTAMP\nplantilla-web  e2-small                   2026-12-23T09:15:00.000-06:00",
+          "errores": [
+            [
+              "Querer editarla.",
+              "Una plantilla no se modifica. Crea otra y actualiza el grupo."
+            ],
+            [
+              "No encuentra `inicio.sh`.",
+              "Revisa con `ls` que el archivo esté en tu carpeta."
+            ]
+          ],
+          "comprobar": "Ejecuta `gcloud compute instance-templates list`.",
+          "enfoque": "examen"
+        },
+        {
+          "tipo": "comando",
+          "id": "mig",
+          "nombre": "2. Crear el managed instance group",
+          "para": "Crea dos VMs con la receta y las mantiene en funcionamiento.",
+          "partes": [
+            [
+              "gcloud compute instance-groups managed create",
+              "Crea un grupo administrado."
+            ],
+            [
+              "grupo-http",
+              "El nombre del grupo."
+            ],
+            [
+              "--template=plantilla-web",
+              "La receta."
+            ],
+            [
+              "--size=2",
+              "Cuántas VMs debe haber siempre."
+            ],
+            [
+              "--zone=us-central1-a",
+              "La zona. Con `--region=us-central1` repartirías las VMs entre varias zonas, lo que resiste la caída de una."
+            ]
+          ],
+          "orden": "Va después de la plantilla.",
+          "salida": "Created [https://www.googleapis.com/compute/v1/projects/mi-proyecto/zones/us-central1-a/instanceGroupManagers/grupo-http].\nNAME        LOCATION       SCOPE  BASE_INSTANCE_NAME  SIZE  TARGET_SIZE  INSTANCE_TEMPLATE  AUTOSCALED\ngrupo-http  us-central1-a  zone   grupo-http          0     2            plantilla-web      no",
+          "errores": [
+            [
+              "`SIZE` muestra 0.",
+              "Las VMs se están creando. Espera un momento."
+            ],
+            [
+              "Borras una VM y aparece otra.",
+              "Es su trabajo. Para quitar las VMs, borra el grupo o reduce su tamaño."
+            ]
+          ],
+          "comprobar": "Ejecuta `gcloud compute instance-groups managed list-instances grupo-http --zone=us-central1-a`.",
+          "enfoque": "examen"
+        },
+        {
+          "tipo": "comando",
+          "id": "puerto-nombre",
+          "nombre": "3. Ponerle nombre al puerto",
+          "para": "Define que el nombre `http` significa puerto 80 en este grupo.",
+          "partes": [
+            [
+              "gcloud compute instance-groups set-named-ports",
+              "Asigna nombres a puertos. Sirve para grupos managed y unmanaged, por eso no lleva esa palabra."
+            ],
+            [
+              "grupo-http",
+              "El grupo."
+            ],
+            [
+              "--named-ports=http:80",
+              "La pareja `nombre:puerto`."
+            ],
+            [
+              "--zone=us-central1-a",
+              "La zona del grupo."
+            ]
+          ],
+          "orden": "Va después de crear el grupo y antes de probar el balanceador. El backend service buscará el puerto por su nombre.",
+          "salida": "Updated [https://www.googleapis.com/compute/v1/projects/mi-proyecto/zones/us-central1-a/instanceGroups/grupo-http].",
+          "errores": [
+            [
+              "El nombre no coincide con `--port-name`.",
+              "El balanceador no sabrá a qué puerto enviar el tráfico."
+            ],
+            [
+              "Escribirlo al revés: `80:http`.",
+              "Primero va el nombre y después el número."
+            ]
+          ],
+          "comprobar": "Ejecuta `gcloud compute instance-groups get-named-ports grupo-http --zone=us-central1-a`.",
+          "enfoque": "examen"
+        },
+        {
+          "tipo": "analogia",
+          "texto": "El named port es como guardar un contacto. El backend service llama a “http” y el grupo sabe que ese contacto es el puerto 80."
+        },
+        {
+          "tipo": "comando",
+          "id": "fw-alb",
+          "nombre": "4. Permitir a Google llegar a las VMs",
+          "para": "Abre el puerto 80 al balanceador y a sus health checks, sin exponer las VMs a todo internet.",
+          "partes": [
+            [
+              "gcloud compute firewall-rules create",
+              "Crea una regla de firewall."
+            ],
+            [
+              "permitir-revision-http",
+              "El nombre."
+            ],
+            [
+              "--network=default",
+              "La red VPC."
+            ],
+            [
+              "--allow=tcp:80",
+              "El puerto."
+            ],
+            [
+              "--source-ranges=130.211.0.0/22,35.191.0.0/16",
+              "Los dos rangos de Google. Hoy la documentación usa `35.191.0.0/16` para health checks y tráfico del balanceador, y `130.211.0.0/22` para el tráfico IPv4 del balanceador."
+            ],
+            [
+              "--target-tags=permitir-revision",
+              "El mismo tag de la plantilla."
+            ]
+          ],
+          "orden": "Debe existir antes de comprobar la salud.",
+          "salida": "Creating firewall...done.\nNAME                    NETWORK  DIRECTION  PRIORITY  ALLOW   DENY  DISABLED\npermitir-revision-http  default  INGRESS    1000      tcp:80        False",
+          "errores": [
+            [
+              "El tag es distinto al de la plantilla.",
+              "Los health checks quedan bloqueados y todo aparece `UNHEALTHY`."
+            ],
+            [
+              "Escribir mal la máscara, como `35.191.0.0/22`.",
+              "Dejarías fuera parte de las direcciones."
+            ]
+          ],
+          "comprobar": "Lo confirmarás en la parte 2, cuando `get-health` muestre `HEALTHY`.",
+          "enfoque": "examen"
+        },
+        {
+          "tipo": "aviso",
+          "nivel": "info",
+          "texto": "¿Por qué aquí no hace falta `0.0.0.0/0`? Este balanceador es un **proxy**: recibe al visitante y abre otra conexión hacia tu VM. La VM ve direcciones de Google, no la del visitante. En cambio, un Network Load Balancer **passthrough** conserva la IP del visitante."
+        }
+      ],
+      "fuentes": [
+        [
+          "Configurar un global external Application Load Balancer",
+          "https://docs.cloud.google.com/load-balancing/docs/https/setup-global-ext-https-compute"
+        ],
+        [
+          "Reglas de firewall para balanceadores",
+          "https://docs.cloud.google.com/load-balancing/docs/firewall-rules"
+        ]
+      ]
+    },
+    {
+      "id": "l09",
+      "titulo": "Application LB, parte 2: de la IP a la puerta",
+      "objetivo": "Conectar las piezas globales y publicar el sitio.",
+      "bloques": [
+        {
+          "tipo": "ruta",
+          "titulo": "Cómo se conecta",
+          "pasos": [
+            [
+              "Forwarding rule",
+              "`regla-http`: IP global y puerto 80"
+            ],
+            [
+              "Target HTTP proxy",
+              "`proxy-http`: recibe la solicitud"
+            ],
+            [
+              "URL map",
+              "`mapa-web`: elige el destino"
+            ],
+            [
+              "Backend service",
+              "`servicio-http`: reparte"
+            ],
+            [
+              "MIG",
+              "`grupo-http`"
+            ]
+          ],
+          "enfoque": "examen"
+        },
+        {
+          "tipo": "aviso",
+          "nivel": "info",
+          "texto": "Todo lo que sigue es **global**. En tu laboratorio quizá usaste comandos sin `--load-balancing-scheme`: eso crea el **classic** Application Load Balancer. Para el global actual se escribe `EXTERNAL_MANAGED` en el backend service y en la forwarding rule."
+        },
+        {
+          "tipo": "comando",
+          "id": "ip-global",
+          "nombre": "1. Reservar la IP global",
+          "para": "Aparta la dirección pública de tu sitio.",
+          "partes": [
+            [
+              "gcloud compute addresses create",
+              "Reserva una IP."
+            ],
+            [
+              "ip-web",
+              "El nombre de la reserva."
+            ],
+            [
+              "--ip-version=IPV4",
+              "La versión de IP."
+            ],
+            [
+              "--global",
+              "La hace global, como exige este balanceador. No lleva valor."
+            ]
+          ],
+          "orden": "Puede ir en cualquier momento antes de la forwarding rule, que la menciona.",
+          "salida": "Created [https://www.googleapis.com/compute/v1/projects/mi-proyecto/global/addresses/ip-web].",
+          "errores": [
+            [
+              "Reservarla con `--region`.",
+              "La forwarding rule global no la encontrará."
+            ],
+            [
+              "Saltarte este paso.",
+              "Verás `The resource '.../global/addresses/ip-web' was not found` al crear la forwarding rule."
+            ]
+          ],
+          "comprobar": "Ejecuta `gcloud compute addresses describe ip-web --global` y anota `address`.",
+          "enfoque": "detalle"
+        },
+        {
+          "tipo": "comando",
+          "id": "hc-global",
+          "nombre": "2. Crear el health check global",
+          "para": "Define cómo saber si una VM puede atender.",
+          "partes": [
+            [
+              "gcloud compute health-checks create http",
+              "Crea un health check HTTP actual."
+            ],
+            [
+              "revision-http",
+              "El nombre."
+            ],
+            [
+              "--port=80",
+              "El puerto que revisa."
+            ],
+            [
+              "--global",
+              "Alcance global, igual que el backend service."
+            ]
+          ],
+          "orden": "Va antes del backend service.",
+          "salida": "Created [https://www.googleapis.com/compute/v1/projects/mi-proyecto/global/healthChecks/revision-http].",
+          "errores": [
+            [
+              "La página `/` no responde 200.",
+              "El health check falla aunque Apache esté encendido. Usa `--request-path` con una ruta que sí exista."
+            ]
+          ],
+          "comprobar": "Ejecuta `gcloud compute health-checks list --global`.",
+          "enfoque": "detalle"
+        },
+        {
+          "tipo": "comando",
+          "id": "bs-http",
+          "nombre": "3. Crear el backend service",
+          "para": "Define cómo repartir las solicitudes HTTP.",
+          "partes": [
+            [
+              "gcloud compute backend-services create",
+              "Crea un backend service."
+            ],
+            [
+              "servicio-http",
+              "El nombre."
+            ],
+            [
+              "--load-balancing-scheme=EXTERNAL_MANAGED",
+              "Elige el global external Application Load Balancer actual. Sin el flag sería `EXTERNAL`, el classic."
+            ],
+            [
+              "--protocol=HTTP",
+              "El protocolo entre el balanceador y las VMs."
+            ],
+            [
+              "--port-name=http",
+              "El named port que definiste en el grupo."
+            ],
+            [
+              "--health-checks=revision-http",
+              "El health check."
+            ],
+            [
+              "--global",
+              "Alcance global."
+            ]
+          ],
+          "orden": "Va después del health check.",
+          "salida": "Created [https://www.googleapis.com/compute/v1/projects/mi-proyecto/global/backendServices/servicio-http].\nNAME           BACKENDS  PROTOCOL\nservicio-http            HTTP",
+          "errores": [
+            [
+              "`--port-name` distinto al named port.",
+              "El balanceador no encuentra el puerto."
+            ]
+          ],
+          "comprobar": "Ejecuta `gcloud compute backend-services list`.",
+          "enfoque": "examen"
+        },
+        {
+          "tipo": "comando",
+          "id": "bs-http-grupo",
+          "nombre": "4. Conectar el grupo",
+          "para": "Agrega el managed instance group como destino.",
+          "partes": [
+            [
+              "gcloud compute backend-services add-backend",
+              "Agrega un grupo."
+            ],
+            [
+              "servicio-http",
+              "El backend service."
+            ],
+            [
+              "--instance-group=grupo-http",
+              "El grupo de VMs."
+            ],
+            [
+              "--instance-group-zone=us-central1-a",
+              "La zona del grupo."
+            ],
+            [
+              "--global",
+              "El backend service es global."
+            ]
+          ],
+          "orden": "Va después de crear el grupo y el backend service.",
+          "salida": "Updated [https://www.googleapis.com/compute/v1/projects/mi-proyecto/global/backendServices/servicio-http].",
+          "errores": [
+            [
+              "Olvidar este paso.",
+              "El balanceador se crea sin errores, pero no tiene a quién enviar las visitas."
+            ]
+          ],
+          "comprobar": "Ejecuta `gcloud compute backend-services describe servicio-http --global` y busca `backends`.",
+          "enfoque": "detalle"
+        },
+        {
+          "tipo": "comando",
+          "id": "mapa",
+          "nombre": "5. Crear el URL map",
+          "para": "Decide a qué backend service va cada dirección. Aquí, todo va al mismo.",
+          "partes": [
+            [
+              "gcloud compute url-maps create",
+              "Crea un URL map."
+            ],
+            [
+              "mapa-web",
+              "El nombre. En la consola, es el nombre del balanceador."
+            ],
+            [
+              "--default-service=servicio-http",
+              "El destino cuando ninguna regla especial coincide."
+            ],
+            [
+              "--global",
+              "Alcance global."
+            ]
+          ],
+          "orden": "Va después del backend service y antes del proxy.",
+          "salida": "Created [https://www.googleapis.com/compute/v1/projects/mi-proyecto/global/urlMaps/mapa-web].\nNAME      DEFAULT_SERVICE\nmapa-web  backendServices/servicio-http",
+          "errores": [
+            [
+              "`was not found`",
+              "El backend service no existe o es regional."
+            ]
+          ],
+          "comprobar": "Ejecuta `gcloud compute url-maps list`.",
+          "enfoque": "examen"
+        },
+        {
+          "tipo": "comando",
+          "id": "proxy",
+          "nombre": "6. Crear el target HTTP proxy",
+          "para": "Crea la pieza que recibe la solicitud HTTP y consulta el URL map.",
+          "partes": [
+            [
+              "gcloud compute target-http-proxies create",
+              "Crea un proxy HTTP. Para HTTPS se usa `target-https-proxies` con un certificado."
+            ],
+            [
+              "proxy-http",
+              "El nombre."
+            ],
+            [
+              "--url-map=mapa-web",
+              "El mapa que consultará."
+            ],
+            [
+              "--global",
+              "Alcance global."
+            ]
+          ],
+          "orden": "Va después del URL map y antes de la forwarding rule.",
+          "salida": "Created [https://www.googleapis.com/compute/v1/projects/mi-proyecto/global/targetHttpProxies/proxy-http].\nNAME        URL_MAP\nproxy-http  mapa-web",
+          "errores": [
+            [
+              "`was not found`",
+              "Revisa el nombre del URL map."
+            ]
+          ],
+          "comprobar": "Ejecuta `gcloud compute target-http-proxies list`.",
+          "enfoque": "examen"
+        },
+        {
+          "tipo": "comando",
+          "id": "regla-http",
+          "nombre": "7. Crear la forwarding rule global",
+          "para": "Abre la puerta: une la IP global y el puerto 80 con el proxy.",
+          "partes": [
+            [
+              "gcloud compute forwarding-rules create",
+              "Crea una forwarding rule."
+            ],
+            [
+              "regla-http",
+              "El nombre."
+            ],
+            [
+              "--load-balancing-scheme=EXTERNAL_MANAGED",
+              "Igual que el backend service."
+            ],
+            [
+              "--address=ip-web",
+              "La IP global reservada."
+            ],
+            [
+              "--target-http-proxy=proxy-http",
+              "El proxy que recibe el tráfico."
+            ],
+            [
+              "--ports=80",
+              "El puerto HTTP."
+            ],
+            [
+              "--global",
+              "Alcance global."
+            ]
+          ],
+          "orden": "Va al final, porque menciona la IP y el proxy.",
+          "salida": "Created [https://www.googleapis.com/compute/v1/projects/mi-proyecto/global/forwardingRules/regla-http].",
+          "errores": [
+            [
+              "`The resource '.../global/addresses/ip-web' was not found`",
+              "Falta reservar la IP global o la reservaste en una región."
+            ],
+            [
+              "Error `502` o `503` al abrir el sitio.",
+              "Espera unos minutos: la configuración tarda en llegar a todo el mundo. Si continúa, revisa la salud."
+            ]
+          ],
+          "comprobar": "Espera unos minutos y ejecuta `curl http://TU_IP_GLOBAL`. Repite para ver distintas VMs.",
+          "enfoque": "examen"
+        },
+        {
+          "tipo": "comando",
+          "id": "bs-http-salud",
+          "nombre": "8. Ver la salud",
+          "para": "Muestra si el balanceador considera sanas a tus VMs.",
+          "partes": [
+            [
+              "gcloud compute backend-services get-health",
+              "Consulta la salud."
+            ],
+            [
+              "servicio-http",
+              "El backend service."
+            ],
+            [
+              "--global",
+              "Es global."
+            ]
+          ],
+          "orden": "Es la primera revisión ante un error `502` o `503`.",
+          "salida": "backend: .../zones/us-central1-a/instanceGroups/grupo-http\nstatus:\n  healthStatus:\n  - healthState: HEALTHY\n    instance: .../instances/grupo-http-x7k2\n    port: 80",
+          "errores": [
+            [
+              "`UNHEALTHY`",
+              "Revisa, en este orden: firewall, tag, named port y Apache."
+            ]
+          ],
+          "comprobar": "Todas las VMs deben aparecer como `HEALTHY`.",
+          "enfoque": "examen"
+        }
+      ],
+      "fuentes": [
+        [
+          "Configurar un global external Application Load Balancer",
+          "https://docs.cloud.google.com/load-balancing/docs/https/setup-global-ext-https-compute"
+        ],
+        [
+          "gcloud compute backend-services create",
+          "https://docs.cloud.google.com/sdk/gcloud/reference/compute/backend-services/create"
+        ]
+      ]
+    },
+    {
+      "id": "l12",
+      "titulo": "Autoscaling, autohealing y versiones nuevas",
+      "objetivo": "Hacer que el grupo crezca, se repare y se actualice sin apagar el sitio.",
+      "bloques": [
+        {
+          "tipo": "tabla",
+          "titulo": "Tres trabajos distintos",
+          "encabezados": [
+            "Función",
+            "Pregunta que responde",
+            "Qué mira"
+          ],
+          "filas": [
+            [
+              "Autoscaling",
+              "¿Cuántas VMs necesito?",
+              "Uso de CPU, tráfico u otra métrica"
+            ],
+            [
+              "Autohealing",
+              "¿Esta VM sigue sana?",
+              "Un health check"
+            ],
+            [
+              "Rolling update",
+              "¿Cómo cambio de versión sin apagar todo?",
+              "La plantilla nueva"
+            ]
+          ],
+          "enfoque": "examen"
+        },
+        {
+          "tipo": "analogia",
+          "texto": "En el restaurante, el autoscaling llama a más meseros cuando hay fila. El autohealing reemplaza a quien se enfermó. El rolling update cambia los uniformes de uno en uno, para que siempre haya alguien atendiendo."
+        },
+        {
+          "tipo": "comando",
+          "id": "autoscaling",
+          "nombre": "1. Activar el autoscaling",
+          "para": "Ajusta la cantidad de VMs según el uso de CPU.",
+          "partes": [
+            [
+              "gcloud compute instance-groups managed set-autoscaling",
+              "Configura el autoscaling de un managed instance group."
+            ],
+            [
+              "grupo-http",
+              "El grupo."
+            ],
+            [
+              "--min-num-replicas=2",
+              "Nunca habrá menos de 2 VMs."
+            ],
+            [
+              "--max-num-replicas=5",
+              "Nunca habrá más de 5. También limita el costo."
+            ],
+            [
+              "--target-cpu-utilization=0.6",
+              "Intenta mantener la CPU promedio cerca del 60 %. Se escribe como decimal."
+            ],
+            [
+              "--cool-down-period=60",
+              "Los segundos que tarda una VM en estar lista. Mientras tanto, sus datos no engañan al autoscaling. El valor por defecto es 60."
+            ],
+            [
+              "--zone=us-central1-a",
+              "La zona del grupo."
+            ]
+          ],
+          "orden": "Va después de crear el managed instance group.",
+          "salida": "Created [https://www.googleapis.com/compute/v1/projects/mi-proyecto/zones/us-central1-a/autoscalers/grupo-http-a1b2].",
+          "errores": [
+            [
+              "Usarlo en un grupo unmanaged.",
+              "Solo funciona en grupos managed, porque necesita una plantilla."
+            ],
+            [
+              "Escribir `60` en lugar de `0.6`.",
+              "El valor va entre 0 y 1."
+            ]
+          ],
+          "comprobar": "Ejecuta `gcloud compute instance-groups managed describe grupo-http --zone=us-central1-a` y busca `autoscaler`.",
+          "enfoque": "examen"
+        },
+        {
+          "tipo": "comando",
+          "id": "autohealing",
+          "nombre": "2. Activar el autohealing",
+          "para": "Recrea las VMs que dejan de responder.",
+          "partes": [
+            [
+              "gcloud compute instance-groups managed update",
+              "Cambia la configuración de un grupo existente."
+            ],
+            [
+              "grupo-http",
+              "El grupo."
+            ],
+            [
+              "--health-check=revision-reparar",
+              "El health check que decide si una VM debe recrearse. Ya debe existir."
+            ],
+            [
+              "--initial-delay=300",
+              "Los segundos de paciencia con una VM nueva, mientras arranca y ejecuta su startup script."
+            ],
+            [
+              "--zone=us-central1-a",
+              "La zona del grupo."
+            ]
+          ],
+          "orden": "Va después de crear el grupo y el health check. El firewall debe permitir los health checks antes, o el grupo recreará VMs sanas.",
+          "salida": "Updated [https://www.googleapis.com/compute/v1/projects/mi-proyecto/zones/us-central1-a/instanceGroupManagers/grupo-http].",
+          "errores": [
+            [
+              "Las VMs se recrean una y otra vez.",
+              "El health check falla siempre, por el firewall o la ruta, o `--initial-delay` es muy corto."
+            ],
+            [
+              "Usar el mismo health check del balanceador.",
+              "Google recomienda separarlos. El del balanceador reacciona rápido y el de autohealing debe ser más paciente, porque destruye la VM."
+            ]
+          ],
+          "comprobar": "Ejecuta `gcloud compute instance-groups managed list-instances grupo-http --zone=us-central1-a` y mira la columna `HEALTH_STATE`.",
+          "enfoque": "examen"
+        },
+        {
+          "tipo": "aviso",
+          "nivel": "alerta",
+          "texto": "No confundas `--cool-down-period` (autoscaling: ¿ya puedo confiar en su CPU?) con `--initial-delay` (autohealing: ¿ya puedo juzgar si está sana?)."
+        },
+        {
+          "tipo": "comando",
+          "id": "rolling",
+          "nombre": "3. Publicar una versión nueva",
+          "para": "Reemplaza las VMs poco a poco con otra plantilla.",
+          "partes": [
+            [
+              "gcloud compute instance-groups managed rolling-action start-update",
+              "Inicia una actualización gradual."
+            ],
+            [
+              "grupo-http",
+              "El grupo."
+            ],
+            [
+              "--version=template=plantilla-web-2",
+              "La plantilla nueva, que ya debe existir. Las plantillas no se editan."
+            ],
+            [
+              "--max-surge=1",
+              "Puede crear 1 VM adicional durante el cambio."
+            ],
+            [
+              "--max-unavailable=0",
+              "Ninguna VM actual se retira antes de tener su reemplazo."
+            ],
+            [
+              "--zone=us-central1-a",
+              "La zona del grupo."
+            ]
+          ],
+          "orden": "Va después de crear la plantilla nueva.",
+          "salida": "Updated [https://www.googleapis.com/compute/v1/projects/mi-proyecto/zones/us-central1-a/instanceGroupManagers/grupo-http].",
+          "errores": [
+            [
+              "`--max-surge=0` junto con `--max-unavailable=0`.",
+              "El grupo no tendría forma de avanzar. Al menos uno debe ser mayor que 0."
+            ],
+            [
+              "La versión nueva falla.",
+              "Ejecuta el mismo comando con la plantilla anterior para regresar."
+            ]
+          ],
+          "comprobar": "Ejecuta `gcloud compute instance-groups managed wait-until grupo-http --version-target-reached --zone=us-central1-a`. Termina cuando todas usan la plantilla nueva.",
+          "enfoque": "examen"
+        }
+      ],
+      "fuentes": [
+        [
+          "Autoscaling de grupos de instancias",
+          "https://docs.cloud.google.com/compute/docs/autoscaler"
+        ],
+        [
+          "Configurar autohealing",
+          "https://docs.cloud.google.com/compute/docs/instance-groups/autohealing-instances-in-migs"
+        ],
+        [
+          "rolling-action start-update",
+          "https://docs.cloud.google.com/sdk/gcloud/reference/compute/instance-groups/managed/rolling-action/start-update"
+        ]
+      ]
+    },
+    {
+      "id": "l13",
+      "titulo": "Application LB interno",
+      "objetivo": "Usar rutas web dentro de tu red y entender la subred para proxies.",
+      "bloques": [
+        {
+          "tipo": "tabla",
+          "titulo": "Dos balanceadores internos",
+          "encabezados": [
+            "",
+            "Passthrough (lección 7)",
+            "Application"
+          ],
+          "filas": [
+            [
+              "Qué entiende",
+              "IP y puertos",
+              "HTTP: dominios y rutas"
+            ],
+            [
+              "Esquema",
+              "`INTERNAL`",
+              "`INTERNAL_MANAGED`"
+            ],
+            [
+              "URL map y proxy",
+              "No",
+              "Sí"
+            ],
+            [
+              "Subred para proxies",
+              "No",
+              "Sí, en la región"
+            ]
+          ],
+          "enfoque": "examen"
+        },
+        {
+          "tipo": "analogia",
+          "texto": "Es la recepción interna de una empresa: escucha qué necesitas y te envía al departamento correcto. La subred para proxies es la oficina de los recepcionistas. Nadie más puede sentarse ahí."
+        },
+        {
+          "tipo": "ruta",
+          "titulo": "Cómo se conecta",
+          "pasos": [
+            [
+              "VM cliente",
+              "Dentro de la red"
+            ],
+            [
+              "Forwarding rule",
+              "IP interna"
+            ],
+            [
+              "Proxy y URL map",
+              "Funcionan en la subred para proxies"
+            ],
+            [
+              "Backend service",
+              "`INTERNAL_MANAGED`"
+            ],
+            [
+              "MIG",
+              "`grupo-http`"
+            ]
+          ],
+          "enfoque": "examen"
+        },
+        {
+          "tipo": "comando",
+          "id": "subred-proxy",
+          "nombre": "1. Crear la subred para proxies",
+          "para": "Reserva direcciones para los proxies que Google ejecuta por ti.",
+          "partes": [
+            [
+              "gcloud compute networks subnets create",
+              "Crea una subred."
+            ],
+            [
+              "subred-proxies",
+              "El nombre."
+            ],
+            [
+              "--purpose=REGIONAL_MANAGED_PROXY",
+              "La reserva para los proxies de balanceadores regionales."
+            ],
+            [
+              "--role=ACTIVE",
+              "Es la subred en uso, no una de reserva."
+            ],
+            [
+              "--region=us-central1",
+              "La región del balanceador."
+            ],
+            [
+              "--network=default",
+              "La red VPC."
+            ],
+            [
+              "--range=10.100.0.0/23",
+              "El rango. Google recomienda `/23` y exige al menos 64 direcciones (`/26`). Evita `10.128.0.0/9`, que está reservado para las redes en modo automático."
+            ]
+          ],
+          "orden": "Va antes de la forwarding rule. Una sola subred sirve para todos los balanceadores de este tipo en la misma red y región.",
+          "salida": "Created [https://www.googleapis.com/compute/v1/projects/mi-proyecto/regions/us-central1/subnetworks/subred-proxies].",
+          "errores": [
+            [
+              "Intentar crear una VM en ella.",
+              "Está reservada para los proxies."
+            ],
+            [
+              "El rango se cruza con otra subred.",
+              "Elige uno libre. Revisa los usados con `gcloud compute networks subnets list`."
+            ]
+          ],
+          "comprobar": "Ejecuta `gcloud compute networks subnets describe subred-proxies --region=us-central1` y busca `purpose: REGIONAL_MANAGED_PROXY`.",
+          "enfoque": "examen"
+        },
+        {
+          "tipo": "comando",
+          "id": "fw-proxies",
+          "nombre": "2. Permitir el tráfico de los proxies",
+          "para": "Deja que los proxies lleguen a tus VMs.",
+          "partes": [
+            [
+              "gcloud compute firewall-rules create",
+              "Crea una regla de firewall."
+            ],
+            [
+              "permitir-proxies",
+              "El nombre."
+            ],
+            [
+              "--network=default",
+              "La red VPC."
+            ],
+            [
+              "--allow=tcp:80",
+              "El puerto de tus servidores."
+            ],
+            [
+              "--source-ranges=10.100.0.0/23",
+              "El rango de la subred para proxies. Las VMs ven estas direcciones, no las del cliente."
+            ],
+            [
+              "--target-tags=permitir-revision",
+              "El tag de las VMs de `grupo-http`."
+            ]
+          ],
+          "orden": "Va después de decidir el rango de la subred. Además, necesitas la regla de los health checks de la lección 8.",
+          "salida": "Creating firewall...done.\nNAME              NETWORK  DIRECTION  PRIORITY  ALLOW   DENY  DISABLED\npermitir-proxies  default  INGRESS    1000      tcp:80        False",
+          "errores": [
+            [
+              "Permitir solo `35.191.0.0/16`.",
+              "Los backends aparecen sanos, pero las visitas fallan: los proxies usan tu subred."
+            ]
+          ],
+          "comprobar": "Ejecuta `gcloud compute firewall-rules describe permitir-proxies`.",
+          "enfoque": "examen"
+        },
+        {
+          "tipo": "comando",
+          "id": "bs-ialb",
+          "nombre": "3. Crear el backend service",
+          "para": "Crea el centro del balanceador interno HTTP.",
+          "partes": [
+            [
+              "gcloud compute backend-services create",
+              "Crea un backend service."
+            ],
+            [
+              "servicio-privado",
+              "El nombre."
+            ],
+            [
+              "--load-balancing-scheme=INTERNAL_MANAGED",
+              "Interno y administrado con proxies."
+            ],
+            [
+              "--protocol=HTTP",
+              "El protocolo."
+            ],
+            [
+              "--port-name=http",
+              "El named port del grupo."
+            ],
+            [
+              "--health-checks=revision-interna",
+              "El health check regional de la lección 7."
+            ],
+            [
+              "--health-checks-region=us-central1",
+              "La región del health check."
+            ],
+            [
+              "--region=us-central1",
+              "La región del backend service."
+            ]
+          ],
+          "orden": "Va después del health check. Luego conectas el grupo con `add-backend`, igual que antes, pero con `--region`.",
+          "salida": "Created [https://www.googleapis.com/compute/v1/projects/mi-proyecto/regions/us-central1/backendServices/servicio-privado].\nNAME              BACKENDS  PROTOCOL\nservicio-privado            HTTP",
+          "errores": [
+            [
+              "Usar `INTERNAL`.",
+              "Ese esquema es del balanceador passthrough y no acepta un URL map."
+            ]
+          ],
+          "comprobar": "Ejecuta `gcloud compute backend-services describe servicio-privado --region=us-central1`.",
+          "enfoque": "detalle"
+        },
+        {
+          "tipo": "comando",
+          "id": "mapa-ialb",
+          "nombre": "4. Crear el URL map regional",
+          "para": "Decide el destino de cada ruta. Es igual al global, pero con región.",
+          "partes": [
+            [
+              "gcloud compute url-maps create",
+              "Crea un URL map."
+            ],
+            [
+              "mapa-privado",
+              "El nombre."
+            ],
+            [
+              "--default-service=servicio-privado",
+              "El destino por defecto."
+            ],
+            [
+              "--region=us-central1",
+              "La región."
+            ]
+          ],
+          "orden": "Va después del backend service.",
+          "salida": "Created [https://www.googleapis.com/compute/v1/projects/mi-proyecto/regions/us-central1/urlMaps/mapa-privado].",
+          "errores": [
+            [
+              "Crearlo con `--global`.",
+              "No podrá usar un backend service regional."
+            ]
+          ],
+          "comprobar": "Ejecuta `gcloud compute url-maps list`.",
+          "enfoque": "detalle"
+        },
+        {
+          "tipo": "comando",
+          "id": "proxy-ialb",
+          "nombre": "5. Crear el target HTTP proxy regional",
+          "para": "Recibe las solicitudes y consulta el URL map.",
+          "partes": [
+            [
+              "gcloud compute target-http-proxies create",
+              "Crea un proxy HTTP."
+            ],
+            [
+              "proxy-privado",
+              "El nombre."
+            ],
+            [
+              "--url-map=mapa-privado",
+              "El mapa que consulta."
+            ],
+            [
+              "--url-map-region=us-central1",
+              "La región del mapa."
+            ],
+            [
+              "--region=us-central1",
+              "La región del proxy."
+            ]
+          ],
+          "orden": "Va después del URL map.",
+          "salida": "Created [https://www.googleapis.com/compute/v1/projects/mi-proyecto/regions/us-central1/targetHttpProxies/proxy-privado].",
+          "errores": [
+            [
+              "No encuentra el mapa.",
+              "Revisa que el mapa sea regional y esté en la misma región."
+            ]
+          ],
+          "comprobar": "Ejecuta `gcloud compute target-http-proxies list`.",
+          "enfoque": "detalle"
+        },
+        {
+          "tipo": "comando",
+          "id": "regla-ialb",
+          "nombre": "6. Crear la forwarding rule interna",
+          "para": "Publica el servicio en una IP de tu red.",
+          "partes": [
+            [
+              "gcloud compute forwarding-rules create",
+              "Crea una forwarding rule."
+            ],
+            [
+              "regla-privada",
+              "El nombre."
+            ],
+            [
+              "--load-balancing-scheme=INTERNAL_MANAGED",
+              "Igual que el backend service."
+            ],
+            [
+              "--network=default",
+              "La red VPC."
+            ],
+            [
+              "--subnet=default",
+              "La subred de tus VMs, **no** la de proxies. De ahí sale la IP."
+            ],
+            [
+              "--ports=80",
+              "El puerto."
+            ],
+            [
+              "--region=us-central1",
+              "La región."
+            ],
+            [
+              "--target-http-proxy=proxy-privado",
+              "El proxy."
+            ],
+            [
+              "--target-http-proxy-region=us-central1",
+              "La región del proxy."
+            ]
+          ],
+          "orden": "Va al final. La subred para proxies ya debe existir.",
+          "salida": "Created [https://www.googleapis.com/compute/v1/projects/mi-proyecto/regions/us-central1/forwardingRules/regla-privada].",
+          "errores": [
+            [
+              "Falla porque falta una subred para proxies.",
+              "Créala en la misma red y región con `--purpose=REGIONAL_MANAGED_PROXY`."
+            ]
+          ],
+          "comprobar": "Obtén la IP con `gcloud compute forwarding-rules describe regla-privada --region=us-central1` y usa `curl` desde otra VM de la red.",
+          "enfoque": "detalle"
+        }
+      ],
+      "fuentes": [
+        [
+          "Configurar un regional internal Application Load Balancer",
+          "https://docs.cloud.google.com/load-balancing/docs/l7-internal/setting-up-l7-internal"
+        ],
+        [
+          "Subredes para proxies",
+          "https://docs.cloud.google.com/load-balancing/docs/proxy-only-subnets"
+        ]
+      ]
+    },
+    {
+      "id": "l10",
+      "titulo": "Diagnosticar errores",
+      "objetivo": "Leer un mensaje de error y saber qué revisar primero.",
+      "bloques": [
+        {
+          "tipo": "lista",
+          "titulo": "Un método que siempre sirve",
+          "ordenada": true,
+          "items": [
+            "**Lee el mensaje completo.** Fíjate en el tipo de recurso, el nombre y el alcance (`zones/`, `regions/` o `global/`).",
+            "**Pregunta: ¿falló al crear o al usar?** Si gcloud mostró un error, el recurso no se creó. Si todo se creó, pero no abre, el problema está en el camino del tráfico.",
+            "**Prueba desde adentro hacia afuera:** Apache en la VM, la IP de la VM, la salud del backend y, al final, la IP del balanceador.",
+            "**Cambia una sola cosa y vuelve a probar.** Así sabrás qué lo arregló."
+          ],
+          "enfoque": "examen"
+        },
+        {
+          "tipo": "texto",
+          "titulo": "ERR_CONNECTION_TIMED_OUT",
+          "parrafos": [
+            "**Qué significa:** tu navegador llamó y nadie contestó. No hubo rechazo, solo silencio. Es la forma en que el firewall descarta el tráfico.",
+            "**Qué revisar:** que exista una regla que permita `tcp:80`, que su `--target-tags` coincida con el tag de la VM, que `--source-ranges` incluya a quien llama y que uses `http://`."
+          ],
+          "enfoque": "examen"
+        },
+        {
+          "tipo": "salida",
+          "texto": "$ curl -m 5 http://203.0.113.11\ncurl: (28) Connection timed out after 5001 milliseconds"
+        },
+        {
+          "tipo": "tabla",
+          "titulo": "No confundas estas respuestas",
+          "encabezados": [
+            "Lo que ves",
+            "Qué pasó",
+            "Dónde mirar"
+          ],
+          "filas": [
+            [
+              "Timed out",
+              "Nadie contestó",
+              "Firewall, tag o IP equivocada"
+            ],
+            [
+              "Connection refused",
+              "La VM contestó: “aquí no hay nada en ese puerto”",
+              "Apache o startup script"
+            ],
+            [
+              "Error 502 o 503",
+              "El balanceador contestó, pero no tiene un servidor sano",
+              "`get-health`, firewall de health checks y named port"
+            ],
+            [
+              "Error 404",
+              "El servidor contestó, pero esa página no existe",
+              "La ruta o los archivos"
+            ]
+          ],
+          "enfoque": "examen"
+        },
+        {
+          "tipo": "texto",
+          "titulo": "already exists",
+          "parrafos": [
+            "**Qué significa:** ya hay un recurso de ese tipo, con ese nombre y en ese alcance. Suele pasar al repetir un comando que sí había funcionado.",
+            "**Qué hacer:** míralo con `describe`. Si está bien configurado, continúa con el siguiente paso. Si no, corrígelo, o bórralo y créalo otra vez. No lo borres a ciegas: otro recurso podría usarlo."
+          ],
+          "enfoque": "detalle"
+        },
+        {
+          "tipo": "salida",
+          "texto": "ERROR: (gcloud.compute.addresses.create) Could not fetch resource:\n - The resource 'projects/mi-proyecto/regions/us-central1/addresses/ip-red' already exists"
+        },
+        {
+          "tipo": "texto",
+          "titulo": "Permission denied on 'locations/...'",
+          "parrafos": [
+            "**Qué significa:** parece un problema de permisos, pero lee el final: “(or it may not exist)”. Casi siempre la zona está mal escrita, no existe o tu proyecto no puede usarla.",
+            "**Qué hacer:** compara la zona con `gcloud compute zones list`. En un laboratorio, usa exactamente la que indica la guía. Después corrige `gcloud config set compute/zone`."
+          ],
+          "enfoque": "examen"
+        },
+        {
+          "tipo": "salida",
+          "texto": "ERROR: (gcloud.compute.instances.create) Could not fetch resource:\n - Permission denied on 'locations/us-central1-z' (or it may not exist)."
+        },
+        {
+          "tipo": "texto",
+          "titulo": "Target pool sin health check",
+          "parrafos": [
+            "**Qué significa:** gcloud no muestra ningún error al crearlo. El pool envía tráfico a todas las VMs, incluso a las caídas, y `get-health` lo muestra como no saludable. Un laboratorio puede no darte el punto por esto.",
+            "**Qué hacer:** crea el `http-health-check` y agrégalo con `gcloud compute target-pools add-health-checks`. No hace falta borrar el pool."
+          ],
+          "enfoque": "examen"
+        },
+        {
+          "tipo": "texto",
+          "titulo": "Falta la IP global",
+          "parrafos": [
+            "**Qué significa:** la forwarding rule menciona una IP que no existe en el alcance global. O no la reservaste, o la creaste en una región.",
+            "**Qué hacer:** ejecuta `gcloud compute addresses list` y mira la columna `REGION`. Para una IP global está vacía. Si falta, créala con `--global` y repite la forwarding rule."
+          ],
+          "enfoque": "detalle"
+        },
+        {
+          "tipo": "salida",
+          "texto": "ERROR: (gcloud.compute.forwarding-rules.create) Could not fetch resource:\n - The resource 'projects/mi-proyecto/global/addresses/ip-web' was not found"
+        },
+        {
+          "tipo": "comando",
+          "id": "ver-direcciones",
+          "nombre": "Comprobar tus direcciones IP",
+          "para": "Muestra todas las IP reservadas, con su región y si están en uso.",
+          "partes": [
+            [
+              "gcloud compute addresses list",
+              "Muestra las direcciones reservadas del proyecto, tanto globales como regionales."
+            ]
+          ],
+          "orden": "Úsalo ante un error `was not found` o `already exists` sobre una dirección. No cambia nada.",
+          "salida": "NAME    ADDRESS/RANGE  TYPE      PURPOSE  NETWORK  REGION       SUBNET  STATUS\nip-web  203.0.113.50   EXTERNAL                                         IN_USE\nip-red  203.0.113.20   EXTERNAL                    us-central1          RESERVED",
+          "errores": [
+            [
+              "La IP que buscas no aparece.",
+              "Confirma el proyecto con `gcloud config get project`."
+            ]
+          ],
+          "comprobar": "`IN_USE` significa que una forwarding rule o una VM ya usa la IP. `RESERVED` significa que está libre y puede generar costo.",
+          "enfoque": "detalle"
+        }
+      ],
+      "fuentes": [
+        [
+          "Solucionar problemas de Application Load Balancers externos",
+          "https://docs.cloud.google.com/load-balancing/docs/https/troubleshooting-ext-https-lbs"
+        ],
+        [
+          "gcloud compute target-pools create",
+          "https://docs.cloud.google.com/sdk/gcloud/reference/compute/target-pools/create"
+        ]
+      ]
+    },
+    {
+      "id": "l11",
+      "titulo": "Elegir el balanceador y limpiar",
+      "objetivo": "Decidir cuál usar en un escenario de examen y borrar todo sin dejar costos.",
+      "bloques": [
+        {
+          "tipo": "lista",
+          "titulo": "Tres preguntas para decidir",
+          "ordenada": true,
+          "items": [
+            "**¿Quién se conecta?** Personas en internet: externo. Solo máquinas de tu red: interno.",
+            "**¿Es HTTP o HTTPS?** Sí: Application Load Balancer. No, es otro TCP o UDP: Network Load Balancer.",
+            "**¿Necesitas conservar la IP del visitante o usar UDP?** Sí: passthrough Network Load Balancer. Si es TCP y prefieres un proxy: proxy Network Load Balancer."
+          ],
+          "enfoque": "examen"
+        },
+        {
+          "tipo": "tabla",
+          "titulo": "Pistas en las preguntas de examen",
+          "encabezados": [
+            "Si el escenario dice",
+            "Piensa en"
+          ],
+          "filas": [
+            [
+              "Enviar `/videos` a un servicio y `/fotos` a otro",
+              "Application Load Balancer con URL map"
+            ],
+            [
+              "Usuarios de varios continentes y una sola IP",
+              "Global external Application Load Balancer"
+            ],
+            [
+              "Un juego que usa UDP",
+              "External passthrough Network Load Balancer"
+            ],
+            [
+              "Solo servicios de la misma VPC, con TCP",
+              "Internal passthrough Network Load Balancer"
+            ],
+            [
+              "Terminar HTTPS en el balanceador",
+              "Application Load Balancer con certificado"
+            ]
+          ],
+          "enfoque": "examen"
+        },
+        {
+          "tipo": "texto",
+          "titulo": "Borrar en orden inverso",
+          "parrafos": [
+            "Google Cloud no deja borrar una pieza que otra todavía usa. Por eso se empieza por la puerta (forwarding rule) y se termina con los servidores y la plantilla."
+          ],
+          "enfoque": "detalle"
+        },
+        {
+          "tipo": "ruta",
+          "pasos": [
+            [
+              "Forwarding rule",
+              "Primero la puerta, y después la IP"
+            ],
+            [
+              "Proxy y URL map",
+              "En ese orden"
+            ],
+            [
+              "Backend service",
+              "Después, el health check"
+            ],
+            [
+              "Managed instance group",
+              "Borra también sus VMs"
+            ],
+            [
+              "Template y firewall",
+              "Al final"
+            ]
+          ]
+        },
+        {
+          "tipo": "comando",
+          "id": "borrar-regla",
+          "nombre": "Borrar la forwarding rule",
+          "para": "Cierra la puerta del balanceador. Sin ella deja de recibir tráfico.",
+          "partes": [
+            [
+              "gcloud compute forwarding-rules delete",
+              "Borra una forwarding rule."
+            ],
+            [
+              "regla-http",
+              "La regla que borras."
+            ],
+            [
+              "--global",
+              "Su alcance. Para una regional usa `--region`."
+            ],
+            [
+              "--quiet",
+              "No pide confirmación. Úsalo solo si estás seguro del nombre."
+            ]
+          ],
+          "orden": "Va primero al limpiar, porque nada depende de ella.",
+          "salida": "Deleted [https://www.googleapis.com/compute/v1/projects/mi-proyecto/global/forwardingRules/regla-http].",
+          "errores": [
+            [
+              "`was not found`",
+              "Revisa el alcance: `--global` o `--region`."
+            ]
+          ],
+          "comprobar": "Ejecuta `gcloud compute forwarding-rules list`: ya no debe aparecer.",
+          "enfoque": "detalle"
+        },
+        {
+          "tipo": "comando",
+          "id": "borrar-ip",
+          "nombre": "Liberar la IP estática",
+          "para": "Devuelve la dirección reservada para que no genere costo.",
+          "partes": [
+            [
+              "gcloud compute addresses delete",
+              "Libera una IP reservada."
+            ],
+            [
+              "ip-web",
+              "La IP que liberas."
+            ],
+            [
+              "--global",
+              "Su alcance."
+            ],
+            [
+              "--quiet",
+              "No pide confirmación."
+            ]
+          ],
+          "orden": "Va después de borrar la forwarding rule que la usaba.",
+          "salida": "Deleted [https://www.googleapis.com/compute/v1/projects/mi-proyecto/global/addresses/ip-web].",
+          "errores": [
+            [
+              "`is already being used by`",
+              "La forwarding rule todavía existe. Bórrala primero."
+            ]
+          ],
+          "comprobar": "Ejecuta `gcloud compute addresses list`.",
+          "enfoque": "examen"
+        },
+        {
+          "tipo": "comando",
+          "id": "borrar-mig",
+          "nombre": "Borrar el managed instance group",
+          "para": "Borra el grupo y todas sus VMs.",
+          "partes": [
+            [
+              "gcloud compute instance-groups managed delete",
+              "Borra un grupo administrado y sus VMs."
+            ],
+            [
+              "grupo-http",
+              "El grupo."
+            ],
+            [
+              "--zone=us-central1-a",
+              "Su zona."
+            ],
+            [
+              "--quiet",
+              "No pide confirmación."
+            ]
+          ],
+          "orden": "Va después de borrar el backend service y antes de la plantilla.",
+          "salida": "Deleted [https://www.googleapis.com/compute/v1/projects/mi-proyecto/zones/us-central1-a/instanceGroupManagers/grupo-http].",
+          "errores": [
+            [
+              "`is already being used by`",
+              "El backend service todavía lo usa."
+            ],
+            [
+              "Borrar solo las VMs.",
+              "El grupo las vuelve a crear. Borra el grupo."
+            ]
+          ],
+          "comprobar": "Ejecuta `gcloud compute instances list` y confirma que no quedan VMs encendidas.",
+          "enfoque": "examen"
+        },
+        {
+          "tipo": "aviso",
+          "nivel": "alerta",
+          "texto": "Antes de borrar, confirma el proyecto con `gcloud config get project`. Si creaste un proyecto solo para practicar, borrar el proyecto completo elimina todo de una vez."
+        }
+      ],
+      "fuentes": [
+        [
+          "Elegir un balanceador de carga",
+          "https://docs.cloud.google.com/load-balancing/docs/choosing-load-balancer"
+        ],
+        [
+          "gcloud compute forwarding-rules delete",
+          "https://docs.cloud.google.com/sdk/gcloud/reference/compute/forwarding-rules/delete"
+        ]
+      ]
+    }
+  ]
+}

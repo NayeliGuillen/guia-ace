@@ -1,0 +1,668 @@
+{
+ "ejercicios": [
+  {
+   "id": "m02-e01",
+   "leccion": "m02-l01",
+   "tipo": "ordenar",
+   "titulo": "De lo más grande a lo más pequeño",
+   "enunciado": "Ordena los niveles de la jerarquía, desde la raíz hasta lo que usas.",
+   "pasos": [
+    {
+     "id": "a",
+     "texto": "Organización"
+    },
+    {
+     "id": "b",
+     "texto": "Carpeta"
+    },
+    {
+     "id": "c",
+     "texto": "Proyecto"
+    },
+    {
+     "id": "d",
+     "texto": "VM"
+    }
+   ],
+   "pistas": [
+    "La raíz es la que representa a toda la empresa.",
+    "Las carpetas agrupan proyectos.",
+    "Una VM siempre está dentro de un proyecto."
+   ],
+   "explicacion": "Organización, carpeta, proyecto y recurso. La herencia baja en ese mismo orden.",
+   "dependencias": [
+    [
+     "a",
+     "b"
+    ],
+    [
+     "b",
+     "c"
+    ],
+    [
+     "c",
+     "d"
+    ]
+   ]
+  },
+  {
+   "id": "m02-e02",
+   "leccion": "m02-l01",
+   "tipo": "comando",
+   "titulo": "Crea la carpeta de Ventas",
+   "enunciado": "Crea una carpeta llamada `Ventas` directamente dentro de la organización.",
+   "datos": [
+    "Organización: `123456789012`"
+   ],
+   "solucion": "gcloud resource-manager folders create --display-name=Ventas --organization=123456789012",
+   "salida": "Created [<Folder\n displayName: 'Ventas'\n name: 'folders/456789012345'\n parent: 'organizations/123456789012'>].",
+   "pistas": [
+    "El grupo de comandos es `gcloud resource-manager`.",
+    "Sigue `folders create`. El nombre visible va en un flag.",
+    "Necesitas `--display-name` y `--organization`."
+   ],
+   "explicacion": "`--display-name` pone el nombre y `--organization` elige el padre. Google asigna el número de la carpeta."
+  },
+  {
+   "id": "m02-e03",
+   "leccion": "m02-l01",
+   "tipo": "opcion",
+   "titulo": "¿Hasta dónde llega un permiso?",
+   "enunciado": "Ana tiene el rol Compute Viewer en la carpeta `Finanzas`. Dentro hay 6 proyectos y mañana se creará otro.",
+   "pregunta": "¿Qué puede ver Ana?",
+   "opciones": [
+    {
+     "texto": "Las VMs de los 6 proyectos y también las del proyecto nuevo",
+     "porque": "El rol baja a todo lo que está dentro de la carpeta, también a lo que se cree después."
+    },
+    {
+     "texto": "Solo las VMs de los 6 proyectos que ya existían",
+     "porque": "La herencia no es una copia de un momento. Se evalúa siempre."
+    },
+    {
+     "texto": "Nada, porque los roles solo funcionan en proyectos",
+     "porque": "También se pueden dar en organizaciones, carpetas y en algunos recursos."
+    },
+    {
+     "texto": "Las VMs de toda la organización",
+     "porque": "Los permisos bajan, nunca suben. Fuera de la carpeta no ve nada."
+    }
+   ],
+   "correcta": 0,
+   "pistas": [
+    "Los permisos se heredan hacia abajo.",
+    "Piensa qué pasa con una oficina nueva en el mismo piso.",
+    "El rol está en la carpeta, no en cada proyecto."
+   ],
+   "explicacion": "Un rol dado en una carpeta vale en todos sus proyectos, presentes y futuros. Por eso conviene dar permisos al nivel correcto."
+  },
+  {
+   "id": "m02-e04",
+   "leccion": "m02-l02",
+   "tipo": "comando",
+   "titulo": "Crea el proyecto",
+   "enunciado": "Crea un proyecto con el ID indicado dentro de la carpeta.",
+   "datos": [
+    "ID: `tienda-dev-4821`",
+    "Carpeta: `345678901234`"
+   ],
+   "solucion": "gcloud projects create tienda-dev-4821 --folder=345678901234",
+   "salida": "Waiting for [operations/cp.7654321] to finish...done.",
+   "pistas": [
+    "El grupo de comandos es `gcloud projects`.",
+    "El ID va sin flag, justo después de `create`.",
+    "La carpeta se indica con `--folder`."
+   ],
+   "explicacion": "El ID va suelto porque es obligatorio. `--folder` hace que herede desde el principio."
+  },
+  {
+   "id": "m02-e05",
+   "leccion": "m02-l02",
+   "tipo": "huecos",
+   "titulo": "Uno para cada identificador",
+   "enunciado": "Completa con el flag o el dato correcto.",
+   "plantilla": "gcloud projects create {{1}} {{2}}=\"Tienda en desarrollo\"\n\ngcloud config set {{3}} tienda-dev-4821",
+   "respuestas": [
+    [
+     "tienda-dev-4821"
+    ],
+    [
+     "--name"
+    ],
+    [
+     "project",
+     "core/project"
+    ]
+   ],
+   "pistas": [
+    "El ID es lo que va suelto, sin espacios ni mayúsculas.",
+    "El nombre visible sí puede tener espacios.",
+    "La propiedad activa se llama `project`."
+   ],
+   "explicacion": "El ID identifica al proyecto en los comandos. El nombre es solo para las personas."
+  },
+  {
+   "id": "m02-e06",
+   "leccion": "m02-l02",
+   "tipo": "comando",
+   "titulo": "Alguien borró el proyecto",
+   "enunciado": "Ayer borraron por error `tienda-dev-4821`. Recupéralo.",
+   "solucion": "gcloud projects undelete tienda-dev-4821",
+   "salida": "Restored [https://cloudresourcemanager.googleapis.com/v1/projects/tienda-dev-4821].",
+   "pistas": [
+    "Han pasado menos de 30 días, así que se puede.",
+    "El verbo es lo contrario de `delete`.",
+    "Es `gcloud projects undelete` y el ID."
+   ],
+   "explicacion": "Dentro de los 30 días, `undelete` cancela el borrado. Después revisa que la facturación siga vinculada."
+  },
+  {
+   "id": "m02-e07",
+   "leccion": "m02-l02",
+   "tipo": "diagnostico",
+   "titulo": "El ID no se acepta",
+   "enunciado": "Quieres usar un ID que tu equipo borró hace dos meses.",
+   "error": "$ gcloud projects create tienda-dev\nERROR: (gcloud.projects.create) Project creation failed. The project ID you specified is already in use by another project. Please try an alternative ID.",
+   "pregunta": "¿Qué haces?",
+   "opciones": [
+    {
+     "texto": "Elegir otro ID, por ejemplo `tienda-dev-7310`",
+     "porque": "Un ID usado queda ocupado para siempre, aunque el proyecto ya no exista."
+    },
+    {
+     "texto": "Ejecutar `gcloud projects undelete tienda-dev`",
+     "porque": "Solo funciona en los 30 días siguientes al borrado."
+    },
+    {
+     "texto": "Repetir el comando con `--name=tienda-dev`",
+     "porque": "El nombre no libera el ID, que es lo que está ocupado."
+    },
+    {
+     "texto": "Esperar 30 días más y volver a intentarlo",
+     "porque": "El tiempo no lo libera."
+    }
+   ],
+   "correcta": 0,
+   "pistas": [
+    "Mira si el problema es el formato o la disponibilidad.",
+    "Dos meses son más de 30 días.",
+    "¿Se puede reutilizar un ID?"
+   ],
+   "explicacion": "Un ID es único en el mundo y para siempre. Por eso conviene no gastar los buenos en pruebas."
+  },
+  {
+   "id": "m02-e08",
+   "leccion": "m02-l03",
+   "tipo": "comando",
+   "titulo": "Abre la puerta de Cloud Run",
+   "enunciado": "Habilita la API de Cloud Run en el proyecto indicado.",
+   "datos": [
+    "Proyecto: `tienda-dev-4821`"
+   ],
+   "solucion": "gcloud services enable run.googleapis.com --project=tienda-dev-4821",
+   "salida": "Operation \"operations/acat.p2-345678901234-ab12\" finished successfully.",
+   "pistas": [
+    "El grupo de comandos es `gcloud services`.",
+    "El verbo es `enable`.",
+    "La API de Cloud Run es `run.googleapis.com`."
+   ],
+   "explicacion": "La API se habilita por proyecto. Por eso el comando dice cuál."
+  },
+  {
+   "id": "m02-e09",
+   "leccion": "m02-l03",
+   "tipo": "diagnostico",
+   "titulo": "No deja listar las VMs",
+   "enunciado": "El proyecto es nuevo y tienes el rol Owner.",
+   "error": "$ gcloud compute instances list\nERROR: (gcloud.compute.instances.list) PERMISSION_DENIED: Compute Engine API has not been used in project 345678901234 before or it is disabled.\n  reason: SERVICE_DISABLED",
+   "pregunta": "¿Qué falta?",
+   "opciones": [
+    {
+     "texto": "Habilitar `compute.googleapis.com` en el proyecto",
+     "porque": "El motivo es `SERVICE_DISABLED`: la puerta del servicio está cerrada."
+    },
+    {
+     "texto": "Darte el rol Compute Admin",
+     "porque": "Owner ya incluye esos permisos. El problema no es tu rol, aunque diga `PERMISSION_DENIED`."
+    },
+    {
+     "texto": "Crear primero una VM",
+     "porque": "Sin la API tampoco podrías crearla."
+    },
+    {
+     "texto": "Elegir una zona con `gcloud config set`",
+     "porque": "Listar no necesita zona."
+    }
+   ],
+   "correcta": 0,
+   "pistas": [
+    "El mensaje habla de la API, no de tu rol.",
+    "`SERVICE_DISABLED` lo dice todo.",
+    "Eres Owner: puedes habilitarla tú."
+   ],
+   "explicacion": "`SERVICE_DISABLED` siempre se resuelve habilitando la API en ese proyecto."
+  },
+  {
+   "id": "m02-e10",
+   "leccion": "m02-l03",
+   "tipo": "fichas",
+   "titulo": "Revisa lo que está activo",
+   "enunciado": "Muestra solo las APIs habilitadas en el proyecto `tienda-dev-4821`.",
+   "solucion": "gcloud services list --enabled --project=tienda-dev-4821",
+   "distractores": [
+    "--available",
+    "enable",
+    "apis"
+   ],
+   "pistas": [
+    "Quieres mirar, no cambiar nada.",
+    "El verbo es `list`.",
+    "Hay un flag para las activas y otro para las disponibles."
+   ],
+   "explicacion": "`--enabled` muestra las activas. `--available` muestra todas las que podrías activar."
+  },
+  {
+   "id": "m02-e11",
+   "leccion": "m02-l04",
+   "tipo": "comando",
+   "titulo": "Acceso de lectura para el equipo",
+   "enunciado": "Da al grupo el rol Compute Viewer en el proyecto.",
+   "datos": [
+    "Proyecto: `tienda-dev-4821`",
+    "Grupo: `devs@example.com`",
+    "Rol: `roles/compute.viewer`"
+   ],
+   "solucion": "gcloud projects add-iam-policy-binding tienda-dev-4821 --member=group:devs@example.com --role=roles/compute.viewer",
+   "salida": "Updated IAM policy for project [tienda-dev-4821].",
+   "opcionales": {
+    "--condition": [
+     "None"
+    ]
+   },
+   "pistas": [
+    "El grupo de comandos es `gcloud projects`.",
+    "El verbo es `add-iam-policy-binding`, seguido del ID del proyecto.",
+    "Es un grupo: usa `--member=group:...` y `--role=roles/compute.viewer`."
+   ],
+   "explicacion": "`add-iam-policy-binding` agrega sin borrar lo que ya existe. El prefijo `group:` es obligatorio."
+  },
+  {
+   "id": "m02-e12",
+   "leccion": "m02-l04",
+   "tipo": "huecos",
+   "titulo": "¿Quién es quién?",
+   "enunciado": "Completa el prefijo de cada cuenta, con los dos puntos.",
+   "plantilla": "--member={{1}}ana@example.com\n\n--member={{2}}auditoria@example.com\n\n--member={{3}}app@tienda-dev-4821.iam.gserviceaccount.com",
+   "respuestas": [
+    [
+     "user:"
+    ],
+    [
+     "group:"
+    ],
+    [
+     "serviceAccount:"
+    ]
+   ],
+   "pistas": [
+    "Ana es una persona.",
+    "`auditoria@` reúne a varias personas.",
+    "La tercera termina en `gserviceaccount.com`: la usa un programa."
+   ],
+   "explicacion": "El prefijo le dice a IAM si es una persona, un grupo o una cuenta de servicio."
+  },
+  {
+   "id": "m02-e13",
+   "leccion": "m02-l04",
+   "tipo": "opcion",
+   "titulo": "Quitar acceso que viene de arriba",
+   "enunciado": "Luis es Editor en la carpeta `Tienda`. No quieres que pueda cambiar nada en el proyecto `tienda-prod`, que está dentro. Le das el rol Viewer en ese proyecto.",
+   "pregunta": "¿Qué pasa?",
+   "opciones": [
+    {
+     "texto": "Sigue siendo Editor en `tienda-prod`",
+     "porque": "Los roles se suman. Viewer no le resta nada a lo heredado."
+    },
+    {
+     "texto": "Queda solo con Viewer en `tienda-prod`",
+     "porque": "Eso pasaría si el nivel más cercano mandara, pero en IAM los permisos se acumulan."
+    },
+    {
+     "texto": "Pierde el acceso a toda la carpeta",
+     "porque": "Dar un rol en un proyecto no cambia lo de arriba."
+    },
+    {
+     "texto": "El comando falla porque ya tiene otro rol",
+     "porque": "Una persona puede tener varios roles a la vez."
+    }
+   ],
+   "correcta": 0,
+   "pistas": [
+    "Los roles se suman.",
+    "¿Viewer le quita algo a Editor?",
+    "El acceso llega desde la carpeta."
+   ],
+   "explicacion": "En IAM, un rol menor nunca anula a uno mayor heredado. Hay que quitar el origen."
+  },
+  {
+   "id": "m02-e14",
+   "leccion": "m02-l05",
+   "tipo": "fichas",
+   "titulo": "¿Qué regla vale aquí?",
+   "enunciado": "Muestra la política **efectiva** de ubicaciones en el proyecto `tienda-dev-4821`.",
+   "solucion": "gcloud org-policies describe gcp.resourceLocations --project=tienda-dev-4821 --effective",
+   "distractores": [
+    "set-policy",
+    "--inherited",
+    "compute.requireOsLogin"
+   ],
+   "pistas": [
+    "El grupo es `org-policies`.",
+    "Quieres verla, no cambiarla: `describe`.",
+    "Un flag suma lo que se hereda de arriba."
+   ],
+   "explicacion": "`--effective` es la clave: sin él no verías lo heredado."
+  },
+  {
+   "id": "m02-e15",
+   "leccion": "m02-l05",
+   "tipo": "diagnostico",
+   "titulo": "Owner, pero no puede crear la VM",
+   "enunciado": "Eres Owner del proyecto.",
+   "error": "$ gcloud compute instances create web-1 --zone=asia-east1-a\nERROR: (gcloud.compute.instances.create) Could not fetch resource:\n - Location asia-east1 violates constraint constraints/gcp.resourceLocations on the resource projects/tienda-dev-4821.",
+   "pregunta": "¿Qué está pasando?",
+   "opciones": [
+    {
+     "texto": "Una política de organización no permite esa ubicación",
+     "porque": "`constraints/gcp.resourceLocations` limita dónde se crean recursos, sin importar tu rol."
+    },
+    {
+     "texto": "Te falta el rol Compute Admin",
+     "porque": "Owner lo incluye, y el error no habla de permisos."
+    },
+    {
+     "texto": "La zona no tiene capacidad en este momento",
+     "porque": "Ese error dice `ZONE_RESOURCE_POOL_EXHAUSTED`."
+    },
+    {
+     "texto": "Se agotó la cuota de CPU de la región",
+     "porque": "Ese error menciona `Quota ... exceeded`."
+    }
+   ],
+   "correcta": 0,
+   "pistas": [
+    "Eres Owner: no es un problema de IAM.",
+    "El mensaje menciona un `constraint`.",
+    "La restricción es sobre ubicaciones."
+   ],
+   "explicacion": "Cuando un error menciona `constraints/...`, la causa es una política de organización, no un rol."
+  },
+  {
+   "id": "m02-e16",
+   "leccion": "m02-l05",
+   "tipo": "ordenar",
+   "titulo": "Aplica una política con cuidado",
+   "enunciado": "Ordena los pasos para restringir ubicaciones en toda la empresa sin sorpresas.",
+   "pasos": [
+    {
+     "id": "a",
+     "texto": "Ver la política efectiva actual"
+    },
+    {
+     "id": "b",
+     "texto": "Escribir el archivo YAML"
+    },
+    {
+     "id": "c",
+     "texto": "Aplicarla en un proyecto de ensayo"
+    },
+    {
+     "id": "d",
+     "texto": "Aplicarla en la organización"
+    },
+    {
+     "id": "e",
+     "texto": "Buscar recursos que ya existían y la incumplen"
+    }
+   ],
+   "pistas": [
+    "Antes de cambiar, mira qué hay.",
+    "El archivo se escribe antes de aplicarlo.",
+    "Se ensaya en un proyecto antes que en la organización."
+   ],
+   "explicacion": "Mirar, escribir, ensayar, aplicar y revisar lo que ya existía, porque la política no lo corrige sola.",
+   "dependencias": [
+    [
+     "a",
+     "b"
+    ],
+    [
+     "b",
+     "c"
+    ],
+    [
+     "c",
+     "d"
+    ],
+    [
+     "d",
+     "e"
+    ]
+   ]
+  },
+  {
+   "id": "m02-e17",
+   "leccion": "m02-l06",
+   "tipo": "comando",
+   "titulo": "Suma a Ana al equipo",
+   "enunciado": "Agrega a Ana al grupo de desarrolladores.",
+   "datos": [
+    "Grupo: `devs@example.com`",
+    "Persona: `ana@example.com`"
+   ],
+   "solucion": "gcloud identity groups memberships add --group-email=devs@example.com --member-email=ana@example.com",
+   "salida": "Created membership [ana@example.com] in group [devs@example.com].",
+   "pistas": [
+    "El grupo de comandos es `gcloud identity groups`.",
+    "Sigue `memberships add`.",
+    "Hay un flag para el correo del grupo y otro para el de la persona."
+   ],
+   "explicacion": "Ana recibe todos los roles del grupo sin tocar IAM."
+  },
+  {
+   "id": "m02-e18",
+   "leccion": "m02-l06",
+   "tipo": "opcion",
+   "titulo": "¿Sincronizar o federar?",
+   "enunciado": "Una empresa usa Okta. La directora de seguridad dice: “No quiero copias de nuestras cuentas en ningún otro sistema”.",
+   "pregunta": "¿Qué le conviene?",
+   "opciones": [
+    {
+     "texto": "Workforce Identity Federation",
+     "porque": "Las personas entran con Okta y no se crean cuentas de Google."
+    },
+    {
+     "texto": "Google Cloud Directory Sync",
+     "porque": "Copia usuarios hacia Google: es justo lo que no quiere."
+    },
+    {
+     "texto": "Workload Identity Federation",
+     "porque": "Es para programas, no para personas."
+    },
+    {
+     "texto": "Crear usuarios en Cloud Identity con un CSV",
+     "porque": "También son copias, y además a mano."
+    }
+   ],
+   "correcta": 0,
+   "pistas": [
+    "¿Cuál de las opciones no copia cuentas?",
+    "Son personas, no programas.",
+    "GCDS copia; la federación confía."
+   ],
+   "explicacion": "GCDS crea cuentas de Google. La federación confía en el proveedor que ya tienes."
+  },
+  {
+   "id": "m02-e19",
+   "leccion": "m02-l07",
+   "tipo": "comando",
+   "titulo": "¿Cuánto me queda?",
+   "enunciado": "Muestra las cuotas de Compute Engine en la región `us-central1` del proyecto activo.",
+   "solucion": "gcloud compute regions describe us-central1",
+   "salida": "name: us-central1\nquotas:\n- limit: 24.0\n  metric: CPUS\n  usage: 20.0",
+   "pistas": [
+    "Las cuotas aparecen al describir la región.",
+    "El grupo es `gcloud compute regions`.",
+    "El verbo es `describe`, seguido de la región."
+   ],
+   "explicacion": "`regions describe` incluye la lista `quotas` con `limit` y `usage`."
+  },
+  {
+   "id": "m02-e20",
+   "leccion": "m02-l07",
+   "tipo": "diagnostico",
+   "titulo": "La VM no se crea",
+   "enunciado": "La cuota de CPU de la región es 24 y usas 4.",
+   "error": "$ gcloud compute instances create calculo-1 --zone=us-central1-a --machine-type=n2-standard-8\nERROR: (gcloud.compute.instances.create) Could not fetch resource:\n - code: ZONE_RESOURCE_POOL_EXHAUSTED\n   message: The zone does not have enough resources available to fulfill the request.",
+   "pregunta": "¿Qué haces primero?",
+   "opciones": [
+    {
+     "texto": "Probar en otra zona, como `us-central1-b`",
+     "porque": "La zona no tiene máquinas libres de ese tipo. Otra puede tenerlas."
+    },
+    {
+     "texto": "Pedir un aumento de la cuota de CPU",
+     "porque": "Te sobran 20 CPUs de cuota. El problema es de capacidad."
+    },
+    {
+     "texto": "Habilitar la API de Compute Engine",
+     "porque": "Si faltara, el error diría `SERVICE_DISABLED`."
+    },
+    {
+     "texto": "Darte el rol Compute Admin",
+     "porque": "El error no habla de permisos."
+    }
+   ],
+   "correcta": 0,
+   "pistas": [
+    "Usas 4 de 24: ¿la cuota es el problema?",
+    "El mensaje habla de la zona.",
+    "¿Qué cambia si pruebas la zona de al lado?"
+   ],
+   "explicacion": "`ZONE_RESOURCE_POOL_EXHAUSTED` es falta de máquinas en la zona. Una cuota mayor no crea máquinas nuevas."
+  },
+  {
+   "id": "m02-e21",
+   "leccion": "m02-l07",
+   "tipo": "huecos",
+   "titulo": "¿Qué clase de tope es?",
+   "enunciado": "Escribe `asignación` o `tasa` según el caso.",
+   "plantilla": "8 direcciones IP en uso por región: {{1}}\n\n600 lecturas por minuto a una API: {{2}}\n\n24 CPUs por región: {{3}}",
+   "respuestas": [
+    [
+     "asignación",
+     "asignacion"
+    ],
+    [
+     "tasa"
+    ],
+    [
+     "asignación",
+     "asignacion"
+    ]
+   ],
+   "pistas": [
+    "Una limita cuánto **tienes**; la otra, qué tan **rápido** pides.",
+    "Las direcciones IP se tienen.",
+    "Las solicitudes por minuto son velocidad."
+   ],
+   "explicacion": "Si se cuenta por minuto, es de tasa. Si se cuenta lo que existe, es de asignación."
+  },
+  {
+   "id": "m02-e22",
+   "leccion": "m02-l08",
+   "tipo": "comando",
+   "titulo": "Encuentra todas las VMs",
+   "enunciado": "Busca todas las VMs de la organización con Cloud Asset Inventory.",
+   "datos": [
+    "Organización: `123456789012`",
+    "Tipo: `compute.googleapis.com/Instance`"
+   ],
+   "solucion": "gcloud asset search-all-resources --scope=organizations/123456789012 --asset-types=compute.googleapis.com/Instance",
+   "salida": "---\nassetType: compute.googleapis.com/Instance\ndisplayName: web-1\nlocation: us-central1-a",
+   "pistas": [
+    "El grupo de comandos es `gcloud asset`.",
+    "El verbo es `search-all-resources`.",
+    "`--scope` dice dónde y `--asset-types` dice qué."
+   ],
+   "explicacion": "Un solo comando revisa todos los proyectos. El alcance lleva la palabra `organizations/` antes del número."
+  },
+  {
+   "id": "m02-e23",
+   "leccion": "m02-l08",
+   "tipo": "opcion",
+   "titulo": "¿Label o tag?",
+   "enunciado": "Quieres saber cuánto gasta cada equipo y, además, impedir que las VMs marcadas como `prod` tengan IP externa.",
+   "pregunta": "¿Qué usas para cada cosa?",
+   "opciones": [
+    {
+     "texto": "Labels para los costos y tags para la restricción",
+     "porque": "Las labels llegan al detalle de facturación. Los tags sirven en las condiciones de las políticas."
+    },
+    {
+     "texto": "Tags para los costos y labels para la restricción",
+     "porque": "Es al revés: una política no puede tener una label como condición."
+    },
+    {
+     "texto": "Labels para ambas",
+     "porque": "No sirven como condición en políticas."
+    },
+    {
+     "texto": "Network tags para ambas",
+     "porque": "Solo funcionan con reglas de firewall de VPC."
+    }
+   ],
+   "correcta": 0,
+   "pistas": [
+    "Son dos necesidades distintas.",
+    "Los costos se separan con una de ellas.",
+    "Solo la otra funciona en condiciones de políticas."
+   ],
+   "explicacion": "Labels para ver y sumar. Tags para controlar."
+  },
+  {
+   "id": "m02-e24",
+   "leccion": "m02-l08",
+   "tipo": "diagnostico",
+   "titulo": "No encuentra nada en la organización",
+   "enunciado": "Eres Owner de un proyecto y la API está habilitada en él.",
+   "error": "$ gcloud asset search-all-resources --scope=organizations/123456789012\nERROR: (gcloud.asset.search-all-resources) PERMISSION_DENIED: Failed to authorize the given scope [organizations/123456789012]",
+   "pregunta": "¿Qué falta?",
+   "opciones": [
+    {
+     "texto": "El rol Cloud Asset Viewer en la organización",
+     "porque": "Buscas en toda la organización y tu rol solo vale en tu proyecto."
+    },
+    {
+     "texto": "Habilitar la API en todos los proyectos",
+     "porque": "Basta con el proyecto desde el que consultas."
+    },
+    {
+     "texto": "Usar `--project` en vez de `--scope`",
+     "porque": "`--scope` es el flag correcto para elegir dónde buscar."
+    },
+    {
+     "texto": "Esperar a que se actualice el inventario",
+     "porque": "El error es de autorización, no de datos."
+    }
+   ],
+   "correcta": 0,
+   "pistas": [
+    "El alcance de la búsqueda es la organización.",
+    "Ser Owner de un proyecto no sube.",
+    "El rol debe estar en el nivel donde buscas."
+   ],
+   "explicacion": "Los permisos bajan, no suben. Para buscar en la organización necesitas el rol en la organización."
+  }
+ ]
+}

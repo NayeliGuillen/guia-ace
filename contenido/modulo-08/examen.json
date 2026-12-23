@@ -1,0 +1,260 @@
+{
+ "preguntas": [
+  {
+   "id": "m08-x01",
+   "leccion": "m08-l01",
+   "seccion": "s2",
+   "titulo": "Cinco ambientes iguales",
+   "enunciado": "Un equipo crea a mano la misma red, VMs y base de datos en cinco proyectos. Siempre queda alguna diferencia. Quieren ambientes idénticos, con cambios revisados por otra persona.",
+   "pregunta": "¿Qué recomiendas?",
+   "opciones": [
+    {
+     "texto": "Describir todo en Terraform, guardarlo en Git y aplicarlo en cada proyecto",
+     "porque": "Los archivos son iguales para todos, y cada cambio pasa por revisión."
+    },
+    {
+     "texto": "Una guía detallada con capturas de pantalla",
+     "porque": "Sigue siendo manual y propensa a errores."
+    },
+    {
+     "texto": "Copiar las VMs con imágenes de disco",
+     "porque": "Copia servidores, no redes ni bases de datos."
+    },
+    {
+     "texto": "Que una sola persona con experiencia cree los cinco ambientes y anote cada paso que siguió",
+     "porque": "Depende de su memoria y no hay revisión."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Repetir igual y revisar cambios son las dos ventajas principales de IaC.",
+   "clave": "“Repetible”, “consistente”, “revisado” → infraestructura como código.",
+   "fuente": [
+    "Terraform en Google Cloud",
+    "https://docs.cloud.google.com/docs/terraform"
+   ]
+  },
+  {
+   "id": "m08-x02",
+   "leccion": "m08-l01",
+   "seccion": "s2",
+   "titulo": "Todo desde Kubernetes",
+   "enunciado": "Un equipo administra sus aplicaciones con YAML y `kubectl`. También quiere crear así sus buckets y bases de Cloud SQL, sin aprender otra herramienta.",
+   "pregunta": "¿Qué usa?",
+   "opciones": [
+    {
+     "texto": "Config Connector",
+     "porque": "Representa recursos de Google Cloud como objetos de Kubernetes."
+    },
+    {
+     "texto": "Helm",
+     "porque": "Empaqueta aplicaciones de Kubernetes, pero por sí solo no crea recursos de Google Cloud."
+    },
+    {
+     "texto": "Terraform",
+     "porque": "Funciona, pero usa otro lenguaje y otro flujo."
+    },
+    {
+     "texto": "Un CronJob que ejecute `gcloud`",
+     "porque": "Es un script que habría que mantener."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Es la única opción que lleva los recursos de Google Cloud al modelo de Kubernetes.",
+   "clave": "“Recursos de Google Cloud” + “kubectl y YAML” → Config Connector.",
+   "fuente": [
+    "Config Connector",
+    "https://docs.cloud.google.com/config-connector/docs/overview"
+   ]
+  },
+  {
+   "id": "m08-x03",
+   "leccion": "m08-l02",
+   "seccion": "s2",
+   "titulo": "Revisar antes de producción",
+   "enunciado": "Un equipo quiere saber exactamente qué cambiará en producción y que se aplique **eso mismo**, aunque alguien edite los archivos después de la revisión.",
+   "pregunta": "¿Qué flujo usas?",
+   "opciones": [
+    {
+     "texto": "`terraform plan -out=ARCHIVO`, revisión y `terraform apply ARCHIVO`",
+     "porque": "Aplica el plan guardado, no lo que digan los archivos en ese momento."
+    },
+    {
+     "texto": "`terraform apply -auto-approve` directamente",
+     "porque": "Aplica sin que nadie revise."
+    },
+    {
+     "texto": "`terraform validate` y luego `terraform apply`",
+     "porque": "Solo revisa la escritura. No muestra los cambios."
+    },
+    {
+     "texto": "`terraform destroy`, revisión de los archivos y luego `terraform apply` para empezar limpio",
+     "porque": "Borraría producción."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "El plan guardado congela lo que se revisó.",
+   "clave": "“Aplicar exactamente lo revisado” → `plan -out` y `apply` de ese archivo.",
+   "fuente": [
+    "Comandos de Terraform",
+    "https://docs.cloud.google.com/docs/terraform/basic-commands"
+   ]
+  },
+  {
+   "id": "m08-x04",
+   "leccion": "m08-l02",
+   "seccion": "s2",
+   "titulo": "El primer comando",
+   "enunciado": "Clonas un repositorio con archivos `.tf`. `terraform plan` responde que faltan proveedores.",
+   "pregunta": "¿Qué ejecutas?",
+   "opciones": [
+    {
+     "texto": "`terraform init`",
+     "porque": "Descarga los proveedores y módulos que piden los archivos."
+    },
+    {
+     "texto": "`terraform apply`",
+     "porque": "Fallará por la misma razón."
+    },
+    {
+     "texto": "`gcloud components install terraform-tools`",
+     "porque": "Los proveedores los descarga Terraform, no gcloud."
+    },
+    {
+     "texto": "`terraform fmt`",
+     "porque": "Solo ordena el formato."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Cada carpeta nueva necesita su `init`.",
+   "clave": "“Repositorio recién clonado” o “faltan proveedores” → `terraform init`."
+  },
+  {
+   "id": "m08-x05",
+   "leccion": "m08-l03",
+   "seccion": "s2",
+   "titulo": "¿Dónde guardar el estado?",
+   "enunciado": "Cuatro personas aplican cambios con Terraform en el mismo proyecto. A veces dos lo hacen a la vez y se dañan los recursos.",
+   "pregunta": "¿Qué configuras?",
+   "opciones": [
+    {
+     "texto": "Un backend de Cloud Storage con versiones activadas",
+     "porque": "Comparte el estado, bloquea aplicaciones simultáneas y permite recuperar versiones."
+    },
+    {
+     "texto": "Un repositorio de Git con el archivo de estado",
+     "porque": "Git no bloquea, y el estado puede tener secretos."
+    },
+    {
+     "texto": "Una carpeta compartida de Filestore",
+     "porque": "No es un backend pensado para Terraform."
+    },
+    {
+     "texto": "Un estado local por persona y un turno para aplicar cambios acordado por chat",
+     "porque": "Cada estado sería distinto."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "El backend `gcs` bloquea el estado mientras alguien aplica.",
+   "clave": "“Equipo” + “Terraform” → estado remoto en Cloud Storage.",
+   "fuente": [
+    "Estado en Cloud Storage",
+    "https://docs.cloud.google.com/docs/terraform/resource-management/store-state"
+   ]
+  },
+  {
+   "id": "m08-x06",
+   "leccion": "m08-l03",
+   "seccion": "s2",
+   "titulo": "Adoptar lo que se creó a mano",
+   "enunciado": "Una VPC de producción se creó desde la consola. Quieres administrarla con Terraform sin interrumpirla.",
+   "pregunta": "¿Qué haces?",
+   "opciones": [
+    {
+     "texto": "Escribir su bloque `resource` e importarla con `terraform import`",
+     "porque": "Terraform la reconoce sin tocarla."
+    },
+    {
+     "texto": "Borrarla y crearla de nuevo con Terraform durante la madrugada",
+     "porque": "Interrumpe todo lo que la usa."
+    },
+    {
+     "texto": "Escribir el bloque y ejecutar `terraform apply`",
+     "porque": "Intentaría crear otra con el mismo nombre y fallaría."
+    },
+    {
+     "texto": "Copiar el estado de otro proyecto",
+     "porque": "Ese estado describe otros recursos."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Un plan sin cambios confirma que el archivo describe lo que ya existe.",
+   "clave": "“Ya existe” + “sin interrumpir” → `terraform import`.",
+   "fuente": [
+    "Importar recursos",
+    "https://docs.cloud.google.com/docs/terraform/resource-management/import"
+   ]
+  },
+  {
+   "id": "m08-x07",
+   "leccion": "m08-l04",
+   "seccion": "s2",
+   "titulo": "Diseñar y obtener código",
+   "enunciado": "Un equipo quiere diseñar una aplicación de forma visual, a partir de plantillas aprobadas, y obtener el Terraform correspondiente.",
+   "pregunta": "¿Qué herramienta de Google Cloud usa?",
+   "opciones": [
+    {
+     "texto": "App Design Center",
+     "porque": "Ofrece un lienzo, plantillas y salida en Terraform."
+    },
+    {
+     "texto": "Cloud Monitoring",
+     "porque": "Muestra métricas de lo que ya existe."
+    },
+    {
+     "texto": "Cloud Asset Inventory",
+     "porque": "Lista recursos, no los diseña."
+    },
+    {
+     "texto": "Un documento compartido con un dibujo de la arquitectura hecho a mano",
+     "porque": "No produce código."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Lienzo, plantillas y Terraform son sus tres señas.",
+   "clave": "“Diseño visual” + “plantillas” → App Design Center.",
+   "fuente": [
+    "App Design Center",
+    "https://docs.cloud.google.com/application-design-center/docs/overview"
+   ]
+  },
+  {
+   "id": "m08-x08",
+   "leccion": "m08-l04",
+   "seccion": "s2",
+   "titulo": "Automatizar con IA de forma segura",
+   "enunciado": "Usarás Gemini CLI para generar la infraestructura de una aplicación nueva en producción.",
+   "pregunta": "¿Cuál es la práctica más segura?",
+   "opciones": [
+    {
+     "texto": "Pedir archivos de Terraform, revisarlos con otra persona y probarlos en desarrollo antes de aplicarlos",
+     "porque": "Hay revisión, historial y una prueba sin riesgo."
+    },
+    {
+     "texto": "Darle el rol Owner y dejar que ejecute los comandos sin confirmación",
+     "porque": "Un error tendría efecto inmediato en producción."
+    },
+    {
+     "texto": "Pegar la llave de una cuenta de servicio en la conversación",
+     "porque": "Expone una credencial."
+    },
+    {
+     "texto": "Copiar los comandos en la terminal sin leerlos",
+     "porque": "Nadie detectaría un permiso excesivo."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "La IA propone, las personas revisan y las herramientas dejan rastro.",
+   "clave": "“Segura” + “IA” → código revisable, mínimo privilegio y ambiente de prueba."
+  }
+ ]
+}

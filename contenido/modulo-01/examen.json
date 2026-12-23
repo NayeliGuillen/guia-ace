@@ -1,0 +1,939 @@
+{
+ "preguntas": [
+  {
+   "id": "m01-x01",
+   "leccion": "l01",
+   "seccion": "s2",
+   "titulo": "Tienda con clientes en dos continentes",
+   "enunciado": "Una empresa abre una tienda web con HTTPS. Tiene servidores en `us-central1` y `europe-west1`, y clientes en América y Europa. Quiere publicar una sola dirección IP y que cada visita llegue a los servidores sanos más cercanos.",
+   "pregunta": "¿Qué balanceador eliges?",
+   "opciones": [
+    {
+     "texto": "Global external Application Load Balancer",
+     "porque": "Entiende HTTPS, usa una sola IP en todo el mundo y elige el backend sano más cercano."
+    },
+    {
+     "texto": "Un regional external Application Load Balancer en cada una de las dos regiones",
+     "porque": "Tendrías una IP por región, no una sola, y deberías repartir a los clientes por tu cuenta."
+    },
+    {
+     "texto": "External passthrough Network Load Balancer",
+     "porque": "Es regional: sus backends deben estar en una sola región."
+    },
+    {
+     "texto": "Internal Application Load Balancer con global access",
+     "porque": "Solo atiende a clientes dentro de tu red, no a compradores en internet."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Tres datos deciden: HTTPS pide un Application Load Balancer, clientes en internet piden uno externo, y varias regiones con una sola IP piden uno global.",
+   "clave": "“Varias regiones” + “una sola IP” + HTTP(S) → global external Application Load Balancer."
+  },
+  {
+   "id": "m01-x02",
+   "leccion": "l01",
+   "seccion": "s2",
+   "titulo": "Lo que solo hace la capa 7",
+   "enunciado": "Hoy tu sitio usa un external passthrough Network Load Balancer. Un arquitecto propone cambiarlo por un external Application Load Balancer.",
+   "pregunta": "¿Qué dos capacidades ganarías con el cambio?",
+   "opciones": [
+    {
+     "texto": "Enviar `/api` y `/fotos` a backends distintos",
+     "porque": "El Application Load Balancer lee la URL y la compara con el URL map."
+    },
+    {
+     "texto": "Terminar HTTPS en el balanceador",
+     "porque": "El proxy guarda el certificado y descifra el tráfico antes de enviarlo a las VMs."
+    },
+    {
+     "texto": "Repartir tráfico UDP entre las VMs de la región",
+     "porque": "Eso lo hace el passthrough. El Application Load Balancer solo atiende HTTP y HTTPS."
+    },
+    {
+     "texto": "Dejar de enviar visitas a las VMs que no están sanas",
+     "porque": "Ya puedes hacerlo hoy: ambos balanceadores admiten health checks."
+    },
+    {
+     "texto": "Entregar los paquetes a la VM sin modificarlos",
+     "porque": "Eso es lo propio del passthrough. Un proxy abre una conexión nueva hacia la VM."
+    }
+   ],
+   "correcta": [
+    0,
+    1
+   ],
+   "explicacion": "El Application Load Balancer trabaja con el contenido de la solicitud HTTP. El passthrough solo ve direcciones, protocolos y puertos.",
+   "clave": "URL, rutas o certificados → capa 7 (Application). UDP o paquetes sin tocar → capa 4 (passthrough)."
+  },
+  {
+   "id": "m01-x03",
+   "leccion": "l02",
+   "seccion": "s2",
+   "titulo": "Que no se caiga con la zona",
+   "enunciado": "Una aplicación sin estado corre en tres VMs de `us-central1-a`. Debe seguir funcionando si falla una zona completa. Todos los usuarios están cerca de esa región y quieres gastar lo menos posible.",
+   "pregunta": "¿Qué haces?",
+   "opciones": [
+    {
+     "texto": "Un regional managed instance group con VMs en varias zonas de `us-central1`",
+     "porque": "Si cae una zona, las VMs de las otras siguen atendiendo, sin pagar por otra región."
+    },
+    {
+     "texto": "Más VMs en el grupo de `us-central1-a`, con autoscaling activado",
+     "porque": "Todas seguirían en el mismo lugar y caerían juntas."
+    },
+    {
+     "texto": "Dos managed instance groups en regiones distintas detrás de un balanceador global",
+     "porque": "Funciona, pero protege contra la caída de una región, que nadie pidió, y cuesta más."
+    },
+    {
+     "texto": "Instantáneas diarias de los discos para recrear las VMs en otra zona cuando haga falta",
+     "porque": "Sirven para recuperar datos, pero la aplicación estaría caída mientras la recreas."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "El enunciado pide sobrevivir a una **zona**. Un grupo regional reparte las VMs entre zonas de la misma región.",
+   "clave": "Falla de zona → recurso regional. Falla de región → varias regiones. No pagues por más de lo que piden.",
+   "fuente": [
+    "Managed instance groups regionales",
+    "https://docs.cloud.google.com/compute/docs/instance-groups/regional-migs"
+   ]
+  },
+  {
+   "id": "m01-x04",
+   "leccion": "l02",
+   "seccion": "s1",
+   "titulo": "Dos proyectos, dos cuentas",
+   "enunciado": "Trabajas con los proyectos de desarrollo y producción. Cada uno usa otra cuenta y otra zona por defecto. Cambias de uno a otro varias veces al día y quieres evitar equivocaciones.",
+   "pregunta": "¿Qué usas?",
+   "opciones": [
+    {
+     "texto": "Una configuración de gcloud para cada proyecto",
+     "porque": "Cada configuración guarda su cuenta, proyecto y zona. Cambias todo con un solo comando."
+    },
+    {
+     "texto": "Un `gcloud config set project` antes de cada tarea",
+     "porque": "Solo cambia el proyecto. La cuenta y la zona seguirían siendo las anteriores."
+    },
+    {
+     "texto": "Un `gcloud init` nuevo cada vez que cambies de proyecto",
+     "porque": "Repite todas las preguntas cada vez: es lento y permite equivocarse."
+    },
+    {
+     "texto": "El flag `--project` escrito a mano en todos los comandos",
+     "porque": "No cambia la cuenta ni la zona, y basta olvidarlo una vez para actuar en el proyecto equivocado."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Se crean con `gcloud config configurations create NOMBRE` y se cambia con `gcloud config configurations activate NOMBRE`.",
+   "clave": "Varias cuentas o proyectos en la misma terminal → `gcloud config configurations`.",
+   "fuente": [
+    "Administrar configuraciones de gcloud",
+    "https://docs.cloud.google.com/sdk/docs/configurations"
+   ]
+  },
+  {
+   "id": "m01-x05",
+   "leccion": "l03",
+   "seccion": "s2",
+   "titulo": "VMs que tardan en estar listas",
+   "enunciado": "Cada VM nueva de tu grupo ejecuta un startup script que instala paquetes durante 10 minutos. En las horas de más tráfico, las VMs llegan tarde.",
+   "pregunta": "¿Qué haces para que atiendan antes?",
+   "opciones": [
+    {
+     "texto": "Crear una custom image con todo instalado y usarla en la plantilla",
+     "porque": "La VM nace con los programas puestos y solo tiene que arrancar."
+    },
+    {
+     "texto": "Guardar el startup script en un bucket de Cloud Storage de la misma región",
+     "porque": "Cambia de dónde se lee el script, pero la instalación tarda lo mismo."
+    },
+    {
+     "texto": "Aumentar el `--initial-delay` del autohealing",
+     "porque": "Da más paciencia antes de reparar una VM, pero no acelera el arranque."
+    },
+    {
+     "texto": "Agregar discos más grandes a la plantilla",
+     "porque": "Puede mejorar algo la lectura, pero sigues instalando todo en cada arranque."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "El trabajo pesado se hace una vez, al crear la imagen. El startup script queda para ajustes pequeños.",
+   "clave": "Arranque lento por instalar software → custom image.",
+   "fuente": [
+    "Crear imágenes personalizadas",
+    "https://docs.cloud.google.com/compute/docs/images/create-custom"
+   ]
+  },
+  {
+   "id": "m01-x06",
+   "leccion": "l03",
+   "seccion": "s2",
+   "titulo": "Trabajo nocturno al menor costo",
+   "enunciado": "Un proceso convierte videos cada noche en varias VMs. Si una VM se detiene, su tarea se reintenta en otra sin problema. La prioridad es gastar lo menos posible.",
+   "pregunta": "¿Qué tipo de VMs usas?",
+   "opciones": [
+    {
+     "texto": "Spot VMs",
+     "porque": "Cuestan mucho menos, a cambio de que Compute Engine pueda quitártelas cuando necesite la capacidad."
+    },
+    {
+     "texto": "VMs estándar con un compromiso de uso de un año",
+     "porque": "El compromiso conviene para uso constante. Aquí pagarías también las horas del día sin trabajo."
+    },
+    {
+     "texto": "Sole-tenant nodes",
+     "porque": "Reservan un servidor físico para ti. Son para licencias o aislamiento, y cuestan más."
+    },
+    {
+     "texto": "VMs estándar que se apagan por la mañana",
+     "porque": "Ahorra las horas sin uso, pero la hora encendida sigue al precio normal."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "La pista es que el trabajo tolera interrupciones. Sin eso, Spot sería una mala elección.",
+   "clave": "“Tolera interrupciones” + “menor costo” → Spot VMs.",
+   "fuente": [
+    "Spot VMs",
+    "https://docs.cloud.google.com/compute/docs/instances/spot"
+   ]
+  },
+  {
+   "id": "m01-x07",
+   "leccion": "l04",
+   "seccion": "s3",
+   "titulo": "SSH sin abrir internet",
+   "enunciado": "Tus VMs no tienen IP externa. El equipo de administración necesita entrar por SSH desde sus casas. Seguridad no permite abrir el puerto 22 a internet ni mantener servidores intermedios.",
+   "pregunta": "¿Qué dos cosas configuras?",
+   "opciones": [
+    {
+     "texto": "Una regla de firewall que permita `tcp:22` desde `35.235.240.0/20`",
+     "porque": "Es el rango desde el que IAP se conecta a tus VMs."
+    },
+    {
+     "texto": "El rol IAP-secured Tunnel User para el equipo",
+     "porque": "Decide qué personas pueden abrir el túnel."
+    },
+    {
+     "texto": "Un Cloud NAT en la región de las VMs",
+     "porque": "Cloud NAT da salida a internet. No permite conexiones de entrada."
+    },
+    {
+     "texto": "Una regla de firewall que permita `tcp:22` desde `35.191.0.0/16`",
+     "porque": "Ese rango es de los health checks y del tráfico de los balanceadores, no de IAP."
+    },
+    {
+     "texto": "Una VM con IP externa como punto de entrada para el equipo",
+     "porque": "Es un bastion host: justo el servidor intermedio que Seguridad no quiere."
+    }
+   ],
+   "correcta": [
+    0,
+    1
+   ],
+   "explicacion": "IAP comprueba la identidad de la persona y abre un túnel hacia la IP interna. Te conectas con `gcloud compute ssh VM --tunnel-through-iap`.",
+   "clave": "SSH sin IP externa → IAP: rango `35.235.240.0/20` + rol de túnel.",
+   "fuente": [
+    "TCP forwarding de IAP",
+    "https://docs.cloud.google.com/iap/docs/using-tcp-forwarding"
+   ]
+  },
+  {
+   "id": "m01-x08",
+   "leccion": "l04",
+   "seccion": "s3",
+   "titulo": "Dos reglas que se contradicen",
+   "enunciado": "Una regla con prioridad 500 bloquea `tcp:80` desde internet para todas las VMs. Seguridad exige conservarla. Otra regla con prioridad 1000 permite `tcp:80` a las VMs con el tag `web`, pero el sitio no abre.",
+   "pregunta": "¿Qué cambias para que solo abran las VMs `web`?",
+   "opciones": [
+    {
+     "texto": "Poner la regla que permite en prioridad 400",
+     "porque": "El número más bajo gana, así que la excepción se evalúa antes que el bloqueo."
+    },
+    {
+     "texto": "Poner la regla que permite en prioridad 2000",
+     "porque": "Un número más alto tiene menos prioridad: el bloqueo seguiría ganando."
+    },
+    {
+     "texto": "Quitar el tag `web` de la regla que permite, para que aplique a toda la red",
+     "porque": "Seguiría perdiendo contra la prioridad 500 y, además, apuntaría a VMs que no deben abrirse."
+    },
+    {
+     "texto": "Asignar IPs externas estáticas a las VMs `web`",
+     "porque": "La IP no cambia lo que decide el firewall."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Google evalúa las reglas por prioridad, de 0 a 65535. Gana la que coincide con el número más bajo.",
+   "clave": "Firewall: número más bajo = más prioridad. En un empate gana el bloqueo.",
+   "fuente": [
+    "Reglas de firewall de VPC",
+    "https://docs.cloud.google.com/firewall/docs/firewalls"
+   ]
+  },
+  {
+   "id": "m01-x09",
+   "leccion": "l05",
+   "seccion": "s2",
+   "titulo": "El balanceador antiguo se queda corto",
+   "enunciado": "Un external passthrough Network Load Balancer usa un target pool. Ahora necesitas health checks TCP regionales, porque el servicio no habla HTTP.",
+   "pregunta": "¿Qué haces?",
+   "opciones": [
+    {
+     "texto": "Migrar a un backend service regional",
+     "porque": "Acepta health checks actuales de varios protocolos, incluido TCP, y es lo que Google recomienda."
+    },
+    {
+     "texto": "Asociar un health check TCP al target pool",
+     "porque": "Un target pool solo acepta los health checks HTTP heredados."
+    },
+    {
+     "texto": "Crear un segundo target pool como respaldo del primero",
+     "porque": "Sirve para tener VMs de reserva, pero mantiene la misma limitación."
+    },
+    {
+     "texto": "Cambiar a un Application Load Balancer",
+     "porque": "Solo entiende HTTP y HTTPS, y tu servicio usa otro protocolo."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "El target pool sigue funcionando, pero es el método antiguo. El backend service hace lo mismo con más opciones.",
+   "clave": "Target pool en una opción → suele ser el método antiguo. Backend service → el actual.",
+   "fuente": [
+    "Migrar de target pools a backend services",
+    "https://docs.cloud.google.com/load-balancing/docs/network/transition-to-backend-services"
+   ]
+  },
+  {
+   "id": "m01-x10",
+   "leccion": "l05",
+   "seccion": "s3",
+   "titulo": "Visitas hacia un servidor apagado",
+   "enunciado": "Un Network Load Balancer reparte tráfico con un target pool de tres VMs. En una de ellas se detuvo Apache, pero la VM sigue encendida. Un tercio de las visitas falla.",
+   "pregunta": "¿Qué faltaba en la configuración?",
+   "opciones": [
+    {
+     "texto": "Un health check asociado al target pool",
+     "porque": "Sin él, el balanceador no tiene cómo saber que Apache dejó de responder."
+    },
+    {
+     "texto": "Una IP estática para cada una de las tres VMs",
+     "porque": "El balanceador encuentra las VMs por el pool. Sus IPs no influyen en la salud."
+    },
+    {
+     "texto": "Un tag de red en la forwarding rule",
+     "porque": "Los tags se usan en VMs y en el firewall, no en la forwarding rule."
+    },
+    {
+     "texto": "Session affinity en el target pool",
+     "porque": "Mantiene a cada cliente en la misma VM. Los de la VM dañada fallarían siempre."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Una VM encendida no siempre es una VM que responde. El health check pregunta a la aplicación.",
+   "clave": "El tráfico llega a una VM dañada → revisa si hay health check."
+  },
+  {
+   "id": "m01-x11",
+   "leccion": "l06",
+   "seccion": "s2",
+   "titulo": "Servidor de juego con UDP",
+   "enunciado": "Un estudio publica un juego en línea que usa UDP. Todos los servidores están en `southamerica-east1`. El programa necesita ver la IP real de cada jugador para bloquear abusos.",
+   "pregunta": "¿Qué balanceador eliges?",
+   "opciones": [
+    {
+     "texto": "External passthrough Network Load Balancer",
+     "porque": "Acepta UDP y entrega los paquetes con la IP original del jugador."
+    },
+    {
+     "texto": "Global external proxy Network Load Balancer",
+     "porque": "Solo acepta TCP, y al ser proxy abre una conexión nueva hacia la VM."
+    },
+    {
+     "texto": "Regional external Application Load Balancer",
+     "porque": "Trabaja con HTTP y HTTPS, no con UDP."
+    },
+    {
+     "texto": "Internal passthrough Network Load Balancer con global access activado",
+     "porque": "Acepta UDP, pero solo desde clientes de tu red."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "UDP descarta los balanceadores de tipo proxy. Los jugadores están en internet, así que debe ser externo.",
+   "clave": "UDP o conservar la IP del cliente → passthrough."
+  },
+  {
+   "id": "m01-x12",
+   "leccion": "l06",
+   "seccion": "s3",
+   "titulo": "Todos los backends en UNHEALTHY",
+   "enunciado": "Creaste un external passthrough Network Load Balancer con backend service. Las VMs responden a `curl localhost`, pero todas aparecen como `UNHEALTHY`. La única regla de firewall de entrada permite `tcp:80` desde la oficina.",
+   "pregunta": "¿Qué corriges primero?",
+   "opciones": [
+    {
+     "texto": "Permitir `tcp:80` desde los rangos de los health checks",
+     "porque": "Las preguntas de Google llegan desde esos rangos y hoy el firewall las descarta."
+    },
+    {
+     "texto": "Permitir `tcp:80` desde `35.235.240.0/20`",
+     "porque": "Ese es el rango de IAP, que se usa para entrar por SSH."
+    },
+    {
+     "texto": "Cambiar la forwarding rule para que use una IP global",
+     "porque": "Este balanceador es regional, y la IP no influye en los health checks."
+    },
+    {
+     "texto": "Reiniciar las VMs para que ejecuten otra vez el startup script",
+     "porque": "El servidor ya responde dentro de la VM. El problema está en el camino."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Para este balanceador, los rangos IPv4 son `35.191.0.0/16` y `209.85.204.0/22`. Como es passthrough, también debes permitir a los clientes que usarán el servicio.",
+   "clave": "`curl localhost` funciona + `UNHEALTHY` → firewall de los health checks.",
+   "fuente": [
+    "Rangos de los health checks",
+    "https://docs.cloud.google.com/load-balancing/docs/health-check-concepts"
+   ]
+  },
+  {
+   "id": "m01-x13",
+   "leccion": "l07",
+   "seccion": "s2",
+   "titulo": "Servicio privado de inventario",
+   "enunciado": "Las VMs de tu sitio web consultan un servicio de inventario por TCP en el puerto 9000. Todo está en la misma VPC y región. El servicio no debe ser accesible desde internet y necesita repartir la carga entre cuatro VMs.",
+   "pregunta": "¿Qué usas?",
+   "opciones": [
+    {
+     "texto": "Internal passthrough Network Load Balancer",
+     "porque": "Ofrece una IP interna y reparte TCP entre las cuatro VMs."
+    },
+    {
+     "texto": "External passthrough Network Load Balancer con un firewall que solo acepte a la VPC",
+     "porque": "Tendría una IP pública innecesaria. Lo privado debe nacer privado."
+    },
+    {
+     "texto": "Una zona privada de Cloud DNS con cuatro registros A",
+     "porque": "Reparte nombres, pero no comprueba si una VM dejó de responder."
+    },
+    {
+     "texto": "VPC Network Peering entre las VMs web y las de inventario",
+     "porque": "Conecta redes distintas. Aquí todo está en la misma VPC, y no reparte carga."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Clientes internos y TCP sin reglas HTTP: es el caso clásico del balanceador interno passthrough.",
+   "clave": "“Solo dentro de la VPC” + TCP o UDP → internal passthrough."
+  },
+  {
+   "id": "m01-x14",
+   "leccion": "l07",
+   "seccion": "s3",
+   "titulo": "Funciona cerca, falla lejos",
+   "enunciado": "Un internal passthrough Network Load Balancer está en `us-central1`. Las VMs de esa región lo usan sin problema, pero las de `europe-west1`, en la misma VPC, no logran conectarse.",
+   "pregunta": "¿Qué cambias?",
+   "opciones": [
+    {
+     "texto": "Activar global access en la forwarding rule",
+     "porque": "Permite que clientes de cualquier región de la red usen esa IP interna."
+    },
+    {
+     "texto": "Crear un Cloud NAT en `europe-west1`",
+     "porque": "Da salida a internet. El balanceador está dentro de la red."
+    },
+    {
+     "texto": "Conectar ambas regiones con VPC Network Peering",
+     "porque": "Una VPC ya es global: sus subredes se comunican sin peering."
+    },
+    {
+     "texto": "Cambiar el esquema a `EXTERNAL` para que acepte otras regiones",
+     "porque": "Expondrías a internet un servicio que debe ser privado."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "La VPC es global, pero este balanceador atiende solo a su región por defecto. Se cambia con `--allow-global-access`.",
+   "clave": "Balanceador interno + clientes de otra región → global access.",
+   "fuente": [
+    "Internal passthrough Network Load Balancer",
+    "https://docs.cloud.google.com/load-balancing/docs/internal"
+   ]
+  },
+  {
+   "id": "m01-x15",
+   "leccion": "l08",
+   "seccion": "s3",
+   "titulo": "Sanos, pero con error 502",
+   "enunciado": "Tu aplicación escucha en el puerto 8080. El health check pregunta en el 8080 y los backends aparecen sanos. El Application Load Balancer responde 502. El backend service usa el puerto con nombre `http` y el grupo define `http:80`.",
+   "pregunta": "¿Qué corriges?",
+   "opciones": [
+    {
+     "texto": "El named port del grupo: `http:8080`",
+     "porque": "El backend service pregunta al grupo qué puerto es `http`. Hoy recibe 80, donde nadie escucha."
+    },
+    {
+     "texto": "La forwarding rule: puerto 8080",
+     "porque": "Ese es el puerto por el que entran los visitantes, no el de las VMs."
+    },
+    {
+     "texto": "El URL map: una regla para `/8080`",
+     "porque": "El URL map elige backends según el host y la ruta, no el puerto de la VM."
+    },
+    {
+     "texto": "El health check: puerto 80, para que coincida con el grupo",
+     "porque": "Los backends pasarían a no estar sanos, porque la aplicación no escucha en el 80."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "El health check y el tráfico pueden usar puertos distintos. Por eso un backend puede verse sano y aun así fallar.",
+   "clave": "Backends sanos + 502 → compara el named port con el puerto real de la aplicación.",
+   "fuente": [
+    "Solucionar problemas del Application Load Balancer",
+    "https://docs.cloud.google.com/load-balancing/docs/https/troubleshooting-ext-https-lbs"
+   ]
+  },
+  {
+   "id": "m01-x16",
+   "leccion": "l08",
+   "seccion": "s2",
+   "titulo": "Firewall con lo mínimo",
+   "enunciado": "Un global external Application Load Balancer envía tráfico a VMs con el tag `app`. Las VMs no tienen IP externa. Seguridad pide permitir solo las conexiones necesarias en `tcp:80`.",
+   "pregunta": "¿Desde qué origen permites el tráfico hacia `app`?",
+   "opciones": [
+    {
+     "texto": "Desde `130.211.0.0/22` y `35.191.0.0/16`",
+     "porque": "De ahí llegan los proxies de Google y los health checks."
+    },
+    {
+     "texto": "Desde `0.0.0.0/0`, porque los visitantes están en todo el mundo",
+     "porque": "Los visitantes hablan con el balanceador, no con tus VMs. Abrirías más de lo necesario."
+    },
+    {
+     "texto": "Desde la IP global de la forwarding rule",
+     "porque": "Esa IP recibe a los visitantes. El balanceador no la usa como origen hacia las VMs."
+    },
+    {
+     "texto": "Desde `35.235.240.0/20` y la IP de tu oficina",
+     "porque": "El primero es de IAP. Ninguno pertenece al balanceador."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "El balanceador es un proxy: termina la conexión del visitante y abre otra hacia la VM desde los rangos de Google.",
+   "clave": "VMs detrás de un Application Load Balancer global → `130.211.0.0/22` + `35.191.0.0/16`."
+  },
+  {
+   "id": "m01-x17",
+   "leccion": "l08",
+   "seccion": "s2",
+   "titulo": "Crecer y resistir",
+   "enunciado": "Una aplicación sin estado corre en una sola VM. Debe seguir disponible si falla una zona y aumentar su capacidad cuando sube el tráfico, sin intervención manual.",
+   "pregunta": "¿Qué dos cosas configuras?",
+   "opciones": [
+    {
+     "texto": "Un regional managed instance group",
+     "porque": "Mantiene copias iguales en varias zonas de la región."
+    },
+    {
+     "texto": "Una política de autoscaling",
+     "porque": "Agrega o quita VMs según la carga."
+    },
+    {
+     "texto": "Un unmanaged instance group con VMs en la misma zona",
+     "porque": "No crea ni escala VMs, y todas dependen de una zona."
+    },
+    {
+     "texto": "Un tipo de máquina más grande, para que la VM aguante los picos",
+     "porque": "Sigue siendo una sola VM en una sola zona."
+    },
+    {
+     "texto": "Una programación de instantáneas del disco de la VM",
+     "porque": "Protege los datos, pero no mantiene el servicio en marcha."
+    }
+   ],
+   "correcta": [
+    0,
+    1
+   ],
+   "explicacion": "Cada requisito tiene su pieza: disponibilidad entre zonas con el grupo regional y capacidad con el autoscaling.",
+   "clave": "En selección múltiple, busca qué opción cumple cada requisito.",
+   "fuente": [
+    "Grupos de instancias",
+    "https://docs.cloud.google.com/compute/docs/instance-groups"
+   ]
+  },
+  {
+   "id": "m01-x18",
+   "leccion": "l09",
+   "seccion": "s2",
+   "titulo": "Una dirección, dos servicios",
+   "enunciado": "El sitio `example.com` debe enviar `/video` a un grupo de VMs y todo lo demás a otro. Hay un solo certificado y una sola IP.",
+   "pregunta": "¿Qué configuras?",
+   "opciones": [
+    {
+     "texto": "Dos backend services y un URL map con una regla de ruta",
+     "porque": "El URL map lee la ruta y elige el backend service."
+    },
+    {
+     "texto": "Dos forwarding rules en la misma IP y el mismo puerto 443, una por servicio",
+     "porque": "Dos reglas no pueden usar la misma IP, protocolo y puerto, y ninguna lee rutas."
+    },
+    {
+     "texto": "Dos registros A en Cloud DNS, uno para cada ruta",
+     "porque": "El DNS traduce nombres. No conoce lo que va después de la barra."
+    },
+    {
+     "texto": "Un solo backend service con ambos grupos de VMs",
+     "porque": "Repartiría cualquier visita entre los dos grupos, sin mirar la ruta."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "La forwarding rule recibe, el proxy interpreta HTTPS y el URL map decide a qué backend service enviar la visita.",
+   "clave": "Decidir según la ruta o el host → URL map.",
+   "fuente": [
+    "URL maps",
+    "https://docs.cloud.google.com/load-balancing/docs/url-map-concepts"
+   ]
+  },
+  {
+   "id": "m01-x19",
+   "leccion": "l09",
+   "seccion": "s2",
+   "titulo": "HTTPS sin renovar a mano",
+   "enunciado": "Publicas un sitio con un global external Application Load Balancer. Quieres HTTPS y que nadie tenga que acordarse de renovar el certificado.",
+   "pregunta": "¿Qué haces?",
+   "opciones": [
+    {
+     "texto": "Usar un certificado administrado por Google en el proxy HTTPS",
+     "porque": "Google lo obtiene y lo renueva automáticamente."
+    },
+    {
+     "texto": "Instalar un certificado en cada VM con una tarea programada que lo renueve",
+     "porque": "Tendrías que mantener la tarea en todas las VMs, y el proxy HTTPS seguiría sin certificado."
+    },
+    {
+     "texto": "Subir al proxy un certificado comprado por un año",
+     "porque": "Funciona, pero alguien debe reemplazarlo antes de que venza."
+    },
+    {
+     "texto": "Redirigir HTTP a HTTPS en el URL map",
+     "porque": "Es buena práctica, pero la redirección no crea ningún certificado."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "El certificado se asocia al target HTTPS proxy. El dominio debe apuntar a la IP del balanceador para que Google pueda validarlo.",
+   "clave": "“Mínimo mantenimiento” + HTTPS → certificado administrado por Google.",
+   "fuente": [
+    "Certificados administrados por Google",
+    "https://docs.cloud.google.com/load-balancing/docs/ssl-certificates/google-managed-certs"
+   ]
+  },
+  {
+   "id": "m01-x20",
+   "leccion": "l09",
+   "seccion": "s2",
+   "titulo": "Más rápido y más protegido",
+   "enunciado": "Tu sitio usa un global external Application Load Balancer. Quieres entregar las imágenes más rápido en todo el mundo y bloquear las direcciones IP que abusan del servicio.",
+   "pregunta": "¿Qué dos cosas agregas?",
+   "opciones": [
+    {
+     "texto": "Cloud CDN en el backend service",
+     "porque": "Guarda copias del contenido cerca de los usuarios."
+    },
+    {
+     "texto": "Una política de Cloud Armor",
+     "porque": "Permite o bloquea solicitudes según la IP, el país y otras condiciones, antes de llegar a tus VMs."
+    },
+    {
+     "texto": "Reglas de firewall en las VMs que bloqueen las IPs de los abusadores",
+     "porque": "Las VMs ven como origen los rangos de Google, no la IP del visitante."
+    },
+    {
+     "texto": "Un Cloud NAT en cada región con usuarios",
+     "porque": "Da salida a internet a tus VMs. No acelera ni protege a los visitantes."
+    },
+    {
+     "texto": "Un segundo balanceador en otro continente",
+     "porque": "El balanceador ya es global."
+    }
+   ],
+   "correcta": [
+    0,
+    1
+   ],
+   "explicacion": "Ambos se conectan al balanceador, que es el primer lugar donde Google recibe la visita.",
+   "clave": "Contenido cerca del usuario → Cloud CDN. Bloquear IPs o ataques web → Cloud Armor.",
+   "fuente": [
+    "Descripción general de Cloud Armor",
+    "https://docs.cloud.google.com/armor/docs/cloud-armor-overview"
+   ]
+  },
+  {
+   "id": "m01-x21",
+   "leccion": "l12",
+   "seccion": "s3",
+   "titulo": "Versión nueva sin perder capacidad",
+   "enunciado": "Un zonal managed instance group tiene 6 VMs y las necesita todas para atender el tráfico. Debes publicar una plantilla nueva sin bajar de 6 VMs disponibles.",
+   "pregunta": "¿Cómo haces el rolling update?",
+   "opciones": [
+    {
+     "texto": "`--max-surge=1` y `--max-unavailable=0`",
+     "porque": "Crea primero una VM extra con la versión nueva y después retira una antigua."
+    },
+    {
+     "texto": "`--max-surge=0` y `--max-unavailable=1`",
+     "porque": "Primero retira una VM: tendrías 5 durante la actualización."
+    },
+    {
+     "texto": "`--max-surge=0` y `--max-unavailable=6`, para terminar cuanto antes",
+     "porque": "Podría reemplazar las 6 a la vez y dejar el sitio caído."
+    },
+    {
+     "texto": "`--max-surge=6` y `--max-unavailable=3`",
+     "porque": "Es rápido, pero permite que falten hasta 3 VMs."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "`max-surge` dice cuántas VMs extra puede crear. `max-unavailable` dice cuántas pueden faltar.",
+   "clave": "“Sin perder capacidad” → `max-unavailable` en 0.",
+   "fuente": [
+    "Actualizar managed instance groups",
+    "https://docs.cloud.google.com/compute/docs/instance-groups/rolling-out-updates-to-managed-instance-groups"
+   ]
+  },
+  {
+   "id": "m01-x22",
+   "leccion": "l12",
+   "seccion": "s3",
+   "titulo": "Probar con pocas VMs",
+   "enunciado": "Quieres probar una plantilla nueva en el 10 % de las VMs de un managed instance group. Si todo va bien, la llevarás al resto más adelante.",
+   "pregunta": "¿Qué haces?",
+   "opciones": [
+    {
+     "texto": "Un rolling update con `--canary-version` y un `target-size` de 10%",
+     "porque": "Mantiene dos versiones en el grupo hasta que decidas continuar."
+    },
+    {
+     "texto": "Un rolling update con `--max-surge` de 10%",
+     "porque": "Limita la velocidad, pero al terminar todas las VMs tendrían la versión nueva."
+    },
+    {
+     "texto": "Una política de autoscaling con un mínimo de 10 %",
+     "porque": "El autoscaling decide cuántas VMs hay, no qué versión usan."
+    },
+    {
+     "texto": "Cambiar la plantilla y borrar a mano una de cada diez VMs",
+     "porque": "Las demás también tomarían la versión nueva cuando el grupo las recree."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Una actualización canary deja una parte del grupo con la versión nueva. Para completarla, repites el comando solo con la plantilla nueva.",
+   "clave": "Una parte con la versión nueva → canary. `max-surge` solo controla el ritmo.",
+   "fuente": [
+    "Actualizaciones canary",
+    "https://docs.cloud.google.com/compute/docs/instance-groups/rolling-out-updates-to-managed-instance-groups"
+   ]
+  },
+  {
+   "id": "m01-x23",
+   "leccion": "l13",
+   "seccion": "s2",
+   "titulo": "API interna con rutas",
+   "enunciado": "Las aplicaciones de tu empresa llaman por HTTP a `/pagos` y `/clientes`, que viven en grupos de VMs distintos. Los clientes están en la misma VPC y región, y nada debe publicarse en internet.",
+   "pregunta": "¿Qué balanceador eliges?",
+   "opciones": [
+    {
+     "texto": "Regional internal Application Load Balancer",
+     "porque": "Tiene IP interna y elige el backend según la ruta."
+    },
+    {
+     "texto": "Internal passthrough Network Load Balancer",
+     "porque": "Es privado, pero no lee rutas HTTP."
+    },
+    {
+     "texto": "Global external Application Load Balancer con una política que solo admita a la empresa",
+     "porque": "Lee rutas, pero publica el servicio en internet."
+    },
+    {
+     "texto": "Regional external Application Load Balancer",
+     "porque": "También lee rutas, pero su IP es externa."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Interno, porque los clientes están en la red. Application, porque decide según la ruta.",
+   "clave": "Privado + rutas HTTP → internal Application Load Balancer.",
+   "fuente": [
+    "Internal Application Load Balancer",
+    "https://docs.cloud.google.com/load-balancing/docs/l7-internal"
+   ]
+  },
+  {
+   "id": "m01-x24",
+   "leccion": "l13",
+   "seccion": "s2",
+   "titulo": "La subred que falta",
+   "enunciado": "Creas tu primer regional internal Application Load Balancer. Los backends y la subred de las VMs están listos, pero la forwarding rule falla porque la región no tiene una subred para los proxies.",
+   "pregunta": "¿Qué creas?",
+   "opciones": [
+    {
+     "texto": "Una proxy-only subnet en la misma región",
+     "porque": "Los proxies de Google toman de ahí las direcciones con las que hablan con tus VMs."
+    },
+    {
+     "texto": "Un rango secundario en la subred de las VMs",
+     "porque": "Los rangos secundarios se usan para alias IP, por ejemplo en GKE."
+    },
+    {
+     "texto": "Una subred normal en otra región, con Private Google Access activado",
+     "porque": "Debe estar en la misma región y tener el propósito de proxies."
+    },
+    {
+     "texto": "Una IP externa estática para la forwarding rule",
+     "porque": "El balanceador es interno y no usa una IP externa."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Se crea con `--purpose=REGIONAL_MANAGED_PROXY` y `--role=ACTIVE`. No coloques VMs en ella.",
+   "clave": "Balanceador regional basado en Envoy → proxy-only subnet en esa región y VPC.",
+   "fuente": [
+    "Subredes solo para proxy",
+    "https://docs.cloud.google.com/load-balancing/docs/proxy-only-subnets"
+   ]
+  },
+  {
+   "id": "m01-x25",
+   "leccion": "l10",
+   "seccion": "s3",
+   "titulo": "El grupo dejó de crecer",
+   "enunciado": "Un managed instance group puede llegar a 20 VMs, pero se detiene en 12. Los errores del grupo mencionan `QUOTA_EXCEEDED` y `CPUS` en `us-central1`.",
+   "pregunta": "¿Qué haces?",
+   "opciones": [
+    {
+     "texto": "Solicitar un aumento de la cuota de CPU en esa región",
+     "porque": "El grupo quiere crecer, pero el proyecto alcanzó su límite regional."
+    },
+    {
+     "texto": "Subir a 40 el máximo de VMs del autoscaling",
+     "porque": "El máximo ya es 20 y no se alcanza. El límite está en la cuota."
+    },
+    {
+     "texto": "Pedir el rol Compute Admin para la cuenta que administra el grupo",
+     "porque": "Un problema de permisos diría `Permission denied`, no `QUOTA_EXCEEDED`."
+    },
+    {
+     "texto": "Vincular el proyecto a otra cuenta de facturación",
+     "porque": "La cuota se asigna al proyecto y a la región. Cambiar quién paga no la aumenta."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "El texto del error indica la familia del problema: cuota, permisos o nombre incorrecto. Léelo antes de cambiar algo.",
+   "clave": "`QUOTA_EXCEEDED` → cuotas. `Permission denied` → IAM.",
+   "fuente": [
+    "Cuotas de Compute Engine",
+    "https://docs.cloud.google.com/compute/resource-usage"
+   ]
+  },
+  {
+   "id": "m01-x26",
+   "leccion": "l10",
+   "seccion": "s3",
+   "titulo": "¿Quién bloquea la conexión?",
+   "enunciado": "Una VM web no logra conectarse al puerto 5432 de otra VM. Hay muchas reglas de firewall y rutas. Quieres saber dónde se corta el camino sin cambiar nada en la red.",
+   "pregunta": "¿Qué usas?",
+   "opciones": [
+    {
+     "texto": "Connectivity Tests",
+     "porque": "Analiza el camino e indica qué regla o ruta impide llegar."
+    },
+    {
+     "texto": "Cloud Trace",
+     "porque": "Mide cuánto tarda cada paso de una solicitud dentro de una aplicación."
+    },
+    {
+     "texto": "La consola serie de la VM web",
+     "porque": "Muestra mensajes del arranque y del sistema, no las decisiones del firewall."
+    },
+    {
+     "texto": "Una regla temporal que permita todo el tráfico entre las dos VMs",
+     "porque": "Cambia la red, reduce la seguridad y no dice qué regla bloqueaba."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Connectivity Tests forma parte de Network Intelligence Center. Le das origen, destino y puerto.",
+   "clave": "“¿Dónde se bloquea?” + sin cambiar nada → Connectivity Tests.",
+   "fuente": [
+    "Connectivity Tests",
+    "https://docs.cloud.google.com/network-intelligence-center/docs/connectivity-tests/concepts/overview"
+   ]
+  },
+  {
+   "id": "m01-x27",
+   "leccion": "l11",
+   "seccion": "s2",
+   "titulo": "TCP cifrado para todo el mundo",
+   "enunciado": "Un servicio propio usa TCP con TLS en el puerto 443, pero no es HTTP. Los clientes están en varios continentes, los servidores en dos regiones y quieres una sola IP que además se encargue del cifrado TLS.",
+   "pregunta": "¿Qué balanceador eliges?",
+   "opciones": [
+    {
+     "texto": "Global external proxy Network Load Balancer",
+     "porque": "Atiende TCP que no es HTTP, es global y puede terminar TLS."
+    },
+    {
+     "texto": "Global external Application Load Balancer",
+     "porque": "Es global y termina TLS, pero espera solicitudes HTTP."
+    },
+    {
+     "texto": "External passthrough Network Load Balancer",
+     "porque": "Es regional y entrega los paquetes sin descifrarlos."
+    },
+    {
+     "texto": "Un internal passthrough Network Load Balancer con global access en cada región",
+     "porque": "Solo atiende a clientes de tu red."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Primero descarta por protocolo: no es HTTP. Después por alcance: varias regiones con una sola IP. Queda el proxy de red global.",
+   "clave": "TCP que no es HTTP + global + TLS → proxy Network Load Balancer.",
+   "fuente": [
+    "Proxy Network Load Balancer externo",
+    "https://docs.cloud.google.com/load-balancing/docs/tcp"
+   ]
+  },
+  {
+   "id": "m01-x28",
+   "leccion": "l11",
+   "seccion": "s3",
+   "titulo": "El cobro que no se detiene",
+   "enunciado": "Terminaste una prueba y borraste las VMs, conservando sus discos, y después el balanceador. Al día siguiente el proyecto sigue generando cobros pequeños.",
+   "pregunta": "¿Qué dos recursos revisas?",
+   "opciones": [
+    {
+     "texto": "Las IPs externas estáticas reservadas",
+     "porque": "Una IP reservada que nadie usa también se cobra."
+    },
+    {
+     "texto": "Los discos persistentes que conservaste",
+     "porque": "Un disco se cobra por su tamaño, aunque no esté conectado a una VM."
+    },
+    {
+     "texto": "Las reglas de firewall de la VPC que creaste para la prueba",
+     "porque": "Una regla de firewall de VPC sin recursos no genera el cobro de esta prueba."
+    },
+    {
+     "texto": "Las instance templates que ya no usas",
+     "porque": "Una plantilla es solo una receta y no se cobra."
+    },
+    {
+     "texto": "Las subredes vacías",
+     "porque": "Una subred sin recursos no tiene costo."
+    }
+   ],
+   "correcta": [
+    0,
+    1
+   ],
+   "explicacion": "Borrar la VM no siempre borra lo que la rodea. Revisa con `gcloud compute addresses list` y `gcloud compute disks list`.",
+   "clave": "Cobros después de limpiar → IPs reservadas, discos e instantáneas.",
+   "fuente": [
+    "Precios de red",
+    "https://docs.cloud.google.com/vpc/pricing"
+   ]
+  }
+ ]
+}

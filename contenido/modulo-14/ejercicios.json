@@ -1,0 +1,201 @@
+{
+ "ejercicios": [
+  {
+   "id": "m14-e01",
+   "leccion": "m14-l01",
+   "tipo": "comando",
+   "titulo": "¿Quién tiene acceso?",
+   "enunciado": "Muestra la política de IAM del proyecto `tienda-dev-4821`.",
+   "solucion": "gcloud projects get-iam-policy tienda-dev-4821",
+   "salida": "bindings:\n- members:\n  - group:devs@example.com\n  role: roles/compute.viewer\netag: BwXyZ123abc=",
+   "pistas": [
+    "El grupo es `gcloud projects`.",
+    "Quieres leer, no escribir.",
+    "El verbo es `get-iam-policy`."
+   ],
+   "explicacion": "Muestra solo lo definido en el proyecto, no lo heredado."
+  },
+  {
+   "id": "m14-e02",
+   "leccion": "m14-l01",
+   "tipo": "ordenar",
+   "titulo": "Editar la política sin borrar a nadie",
+   "enunciado": "Ordena los pasos para cambiar varios vínculos a la vez.",
+   "pasos": [
+    {
+     "id": "a",
+     "texto": "Guardar la política actual en un archivo"
+    },
+    {
+     "id": "b",
+     "texto": "Editar los vínculos sin tocar el `etag`"
+    },
+    {
+     "id": "c",
+     "texto": "Aplicarla con `set-iam-policy`"
+    },
+    {
+     "id": "d",
+     "texto": "Leerla de nuevo y comparar"
+    }
+   ],
+   "pistas": [
+    "Parte de la política actual.",
+    "El etag se conserva.",
+    "Al final, comprueba."
+   ],
+   "explicacion": "Leer, editar, aplicar y comprobar.",
+   "dependencias": [
+    [
+     "a",
+     "b"
+    ],
+    [
+     "b",
+     "c"
+    ],
+    [
+     "c",
+     "d"
+    ]
+   ]
+  },
+  {
+   "id": "m14-e03",
+   "leccion": "m14-l02",
+   "tipo": "opcion",
+   "titulo": "¿Qué puede hacer Beto?",
+   "enunciado": "Beto es Editor en la carpeta. En un proyecto de esa carpeta tiene Viewer. Una política de denegación en la organización le prohíbe borrar VMs.",
+   "pregunta": "En ese proyecto, Beto puede…",
+   "opciones": [
+    {
+     "texto": "Crear VMs, pero no borrarlas",
+     "porque": "Editor permite crear, y la denegación bloquea solo el borrado."
+    },
+    {
+     "texto": "Solo mirar",
+     "porque": "Viewer no reduce a Editor."
+    },
+    {
+     "texto": "Crear y borrar VMs",
+     "porque": "La denegación gana a cualquier rol."
+    },
+    {
+     "texto": "Nada",
+     "porque": "La denegación cubre un solo permiso."
+    }
+   ],
+   "correcta": 0,
+   "pistas": [
+    "Los roles se suman: Editor vale en el proyecto.",
+    "La denegación se revisa antes.",
+    "Combina las dos ideas."
+   ],
+   "explicacion": "La suma le da Editor. La denegación le quita solo borrar VMs."
+  },
+  {
+   "id": "m14-e04",
+   "leccion": "m14-l03",
+   "tipo": "fichas",
+   "titulo": "¿Qué trae este rol?",
+   "enunciado": "Muestra los permisos de `roles/storage.objectViewer`.",
+   "solucion": "gcloud iam roles describe roles/storage.objectViewer",
+   "distractores": [
+    "list",
+    "projects",
+    "get-iam-policy"
+   ],
+   "pistas": [
+    "El grupo es `gcloud iam roles`.",
+    "El verbo es `describe`.",
+    "Los predefinidos empiezan con `roles/`."
+   ],
+   "explicacion": "La lista `includedPermissions` dice todo lo que permite."
+  },
+  {
+   "id": "m14-e05",
+   "leccion": "m14-l03",
+   "tipo": "diagnostico",
+   "titulo": "Ve la tabla, pero no puede consultarla",
+   "enunciado": "La analista tiene BigQuery Data Viewer en el dataset.",
+   "error": "Access Denied: Project tienda-dev-4821: User does not have bigquery.jobs.create permission in project tienda-dev-4821.",
+   "pregunta": "¿Qué rol le agregas?",
+   "opciones": [
+    {
+     "texto": "BigQuery Job User en el proyecto",
+     "porque": "Incluye `bigquery.jobs.create` y casi nada más."
+    },
+    {
+     "texto": "BigQuery Admin en el proyecto",
+     "porque": "Funciona, pero da control total."
+    },
+    {
+     "texto": "Editor en el proyecto",
+     "porque": "Da permisos sobre todos los servicios."
+    },
+    {
+     "texto": "BigQuery Data Viewer en el proyecto",
+     "porque": "Sigue sin poder crear trabajos."
+    }
+   ],
+   "correcta": 0,
+   "pistas": [
+    "Puede leer los datos.",
+    "El permiso que falta crea trabajos (jobs).",
+    "Hay un rol para ejecutar trabajos."
+   ],
+   "explicacion": "Leer datos y ejecutar consultas son permisos distintos."
+  },
+  {
+   "id": "m14-e06",
+   "leccion": "m14-l04",
+   "tipo": "comando",
+   "titulo": "Un rol a la medida",
+   "enunciado": "Crea un rol que solo permita ver y reiniciar VMs.",
+   "datos": [
+    "Identificador: `reiniciarVM`",
+    "Proyecto: `tienda-dev-4821`",
+    "Título: `Reiniciar`",
+    "Permisos: `compute.instances.get` y `compute.instances.reset`"
+   ],
+   "solucion": "gcloud iam roles create reiniciarVM --project=tienda-dev-4821 --title=Reiniciar --permissions=compute.instances.get,compute.instances.reset",
+   "salida": "Created role [reiniciarVM].",
+   "opcionales": {
+    "--stage": [
+     "GA"
+    ]
+   },
+   "pistas": [
+    "El grupo es `gcloud iam roles`.",
+    "Lleva el identificador, `--project` y `--title`.",
+    "Los permisos van en `--permissions`, separados por comas."
+   ],
+   "explicacion": "Se dará como `projects/tienda-dev-4821/roles/reiniciarVM`."
+  },
+  {
+   "id": "m14-e07",
+   "leccion": "m14-l05",
+   "tipo": "huecos",
+   "titulo": "¿A quién le preguntas?",
+   "enunciado": "Escribe `Policy Troubleshooter`, `Policy Analyzer` o `Policy Simulator`.",
+   "plantilla": "¿Por qué Ana recibe un 403? {{1}}\n\n¿Quiénes pueden borrar este bucket? {{2}}\n\n¿Alguien perderá acceso si cambio este rol? {{3}}",
+   "respuestas": [
+    [
+     "Policy Troubleshooter"
+    ],
+    [
+     "Policy Analyzer"
+    ],
+    [
+     "Policy Simulator"
+    ]
+   ],
+   "pistas": [
+    "Una explica por qué se niega.",
+    "Otra lista quién tiene acceso.",
+    "La tercera prueba un cambio antes de hacerlo."
+   ],
+   "explicacion": "Por qué → Troubleshooter. Quién → Analyzer. Qué pasaría → Simulator."
+  }
+ ]
+}

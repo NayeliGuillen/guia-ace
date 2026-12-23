@@ -1,0 +1,336 @@
+{
+ "ejercicios": [
+  {
+   "id": "m04-e01",
+   "leccion": "m04-l01",
+   "tipo": "opcion",
+   "titulo": "El programa de contabilidad",
+   "enunciado": "Una empresa tiene un programa antiguo de Windows que guarda datos en su propio disco y necesita un controlador especial.",
+   "pregunta": "¿Dónde lo ejecutas?",
+   "opciones": [
+    {
+     "texto": "Compute Engine",
+     "porque": "Controlas el sistema operativo, el controlador y el disco."
+    },
+    {
+     "texto": "Cloud Run",
+     "porque": "Sus copias aparecen y desaparecen, y no permite instalar controladores."
+    },
+    {
+     "texto": "Cloud Run functions",
+     "porque": "Es para código pequeño que reacciona a eventos."
+    },
+    {
+     "texto": "GKE Autopilot",
+     "porque": "No da control del sistema operativo de los nodos."
+    }
+   ],
+   "correcta": 0,
+   "pistas": [
+    "¿Se puede meter en un contenedor sin estado?",
+    "Guarda datos en su disco.",
+    "Necesita control del sistema operativo."
+   ],
+   "explicacion": "Un programa con estado y ligado al sistema operativo pide una VM."
+  },
+  {
+   "id": "m04-e02",
+   "leccion": "m04-l01",
+   "tipo": "huecos",
+   "titulo": "El servicio para cada caso",
+   "enunciado": "Escribe `Compute Engine`, `GKE` o `Cloud Run`.",
+   "plantilla": "API en un contenedor, con horas sin visitas: {{1}}\n\n30 microservicios con sus Deployments en YAML: {{2}}\n\nServidor con un módulo propio del kernel: {{3}}",
+   "respuestas": [
+    [
+     "Cloud Run"
+    ],
+    [
+     "GKE",
+     "Google Kubernetes Engine"
+    ],
+    [
+     "Compute Engine"
+    ]
+   ],
+   "pistas": [
+    "Una API sin estado no necesita servidores propios.",
+    "El segundo caso menciona Kubernetes de forma indirecta: archivos YAML de Deployments.",
+    "El tercero necesita el sistema operativo."
+   ],
+   "explicacion": "El dato que decide suele ser qué quiere administrar el equipo."
+  },
+  {
+   "id": "m04-e03",
+   "leccion": "m04-l02",
+   "tipo": "comando",
+   "titulo": "Un lugar para las imágenes",
+   "enunciado": "Crea un repositorio de imágenes de contenedor.",
+   "datos": [
+    "Nombre: `apps`",
+    "Región: `us-central1`"
+   ],
+   "solucion": "gcloud artifacts repositories create apps --repository-format=docker --location=us-central1",
+   "salida": "Created repository [apps].",
+   "pistas": [
+    "El grupo es `gcloud artifacts repositories`.",
+    "El formato para imágenes es `docker`.",
+    "Hacen falta `--repository-format` y `--location`."
+   ],
+   "explicacion": "El formato dice qué guarda el repositorio y la ubicación, dónde."
+  },
+  {
+   "id": "m04-e04",
+   "leccion": "m04-l02",
+   "tipo": "ordenar",
+   "titulo": "Del código a internet",
+   "enunciado": "Ordena los pasos para publicar una aplicación propia.",
+   "pasos": [
+    {
+     "id": "a",
+     "texto": "Escribir el Dockerfile"
+    },
+    {
+     "id": "b",
+     "texto": "Construir la imagen y guardarla en Artifact Registry"
+    },
+    {
+     "id": "c",
+     "texto": "Desplegar la imagen en Cloud Run"
+    },
+    {
+     "id": "d",
+     "texto": "Abrir la URL del servicio"
+    }
+   ],
+   "pistas": [
+    "El repositorio debe existir antes de guardar algo.",
+    "La imagen se construye a partir del Dockerfile.",
+    "Se despliega al final."
+   ],
+   "explicacion": "Cada paso produce lo que usa el siguiente.",
+   "dependencias": [
+    [
+     "a",
+     "b"
+    ],
+    [
+     "b",
+     "c"
+    ],
+    [
+     "c",
+     "d"
+    ]
+   ]
+  },
+  {
+   "id": "m04-e05",
+   "leccion": "m04-l03",
+   "tipo": "comando",
+   "titulo": "Publica la tienda",
+   "enunciado": "Despliega la imagen como un servicio público.",
+   "datos": [
+    "Servicio: `web`",
+    "Imagen: `us-central1-docker.pkg.dev/tienda-dev-4821/apps/web:v1`",
+    "Región: `us-central1`",
+    "Acceso: público"
+   ],
+   "solucion": "gcloud run deploy web --image=us-central1-docker.pkg.dev/tienda-dev-4821/apps/web:v1 --region=us-central1 --allow-unauthenticated",
+   "salida": "Service [web] revision [web-00001-abc] has been deployed and is serving 100 percent of traffic.\nService URL: https://web-345678901234.us-central1.run.app",
+   "opcionales": {
+    "--platform": [
+     "managed"
+    ]
+   },
+   "pistas": [
+    "El comando es `gcloud run deploy` y el nombre del servicio.",
+    "Hacen falta la imagen y la región.",
+    "Para que cualquiera entre, agrega `--allow-unauthenticated`."
+   ],
+   "explicacion": "Sin `--allow-unauthenticated`, los visitantes verían un error 403."
+  },
+  {
+   "id": "m04-e06",
+   "leccion": "m04-l03",
+   "tipo": "diagnostico",
+   "titulo": "El contenedor no arranca",
+   "enunciado": "La aplicación funciona en tu computadora, donde escucha en el puerto 3000.",
+   "error": "ERROR: (gcloud.run.deploy) Revision 'web-00002-xyz' is not ready and cannot serve traffic. The user-provided container failed to start and listen on the port defined provided by the PORT=8080 environment variable within the allocated timeout.",
+   "pregunta": "¿Qué corriges?",
+   "opciones": [
+    {
+     "texto": "Hacer que la aplicación escuche en el puerto de la variable `PORT`",
+     "porque": "Cloud Run envía las solicitudes a ese puerto. También serviría desplegar con `--port=3000`."
+    },
+    {
+     "texto": "Crear una regla de firewall para el puerto 3000",
+     "porque": "Cloud Run no usa las reglas de firewall de tu VPC para esto."
+    },
+    {
+     "texto": "Agregar `--allow-unauthenticated`",
+     "porque": "Decide quién entra, no si el contenedor arranca."
+    },
+    {
+     "texto": "Subir `--max-instances`",
+     "porque": "Más copias fallarían por la misma razón."
+    }
+   ],
+   "correcta": 0,
+   "pistas": [
+    "Lee el número de puerto del mensaje.",
+    "Tu programa escucha en otro.",
+    "Cloud Run avisa el puerto en la variable `PORT`."
+   ],
+   "explicacion": "Cloud Run espera que el programa escuche en `$PORT`. Lo mejor es leer esa variable en el código."
+  },
+  {
+   "id": "m04-e07",
+   "leccion": "m04-l03",
+   "tipo": "fichas",
+   "titulo": "Sin espera al primer visitante",
+   "enunciado": "Actualiza el servicio `web` para mantener siempre una copia lista.",
+   "solucion": "gcloud run services update web --min-instances=1 --region=us-central1",
+   "distractores": [
+    "--max-instances=1",
+    "deploy",
+    "--concurrency=1"
+   ],
+   "pistas": [
+    "El servicio ya existe: se actualiza.",
+    "Es `gcloud run services update`.",
+    "Quieres un mínimo, no un máximo."
+   ],
+   "explicacion": "`--min-instances=1` cambia dinero por rapidez: siempre hay una copia lista."
+  },
+  {
+   "id": "m04-e08",
+   "leccion": "m04-l04",
+   "tipo": "huecos",
+   "titulo": "Despliega la función",
+   "enunciado": "Completa los flags para desplegar la función `saludar` de esta carpeta.",
+   "plantilla": "gcloud run deploy saludo {{1}}=. {{2}}=saludar {{3}}=python313 --region=us-central1",
+   "respuestas": [
+    [
+     "--source"
+    ],
+    [
+     "--function"
+    ],
+    [
+     "--base-image"
+    ]
+   ],
+   "pistas": [
+    "El primero dice dónde está el código.",
+    "El segundo nombra la función dentro del código.",
+    "El tercero elige el lenguaje base."
+   ],
+   "explicacion": "`--function` es lo que convierte el despliegue en una función."
+  },
+  {
+   "id": "m04-e09",
+   "leccion": "m04-l04",
+   "tipo": "opcion",
+   "titulo": "La función corrió dos veces",
+   "enunciado": "Una función suma 100 puntos a un cliente con cada compra. A veces un cliente recibe 200.",
+   "pregunta": "¿Cómo lo corriges?",
+   "opciones": [
+    {
+     "texto": "Guardar el identificador de cada compra y no sumarla dos veces",
+     "porque": "La función se vuelve idempotente: repetirla no cambia el resultado."
+    },
+    {
+     "texto": "Subir la memoria de la función",
+     "porque": "No tiene relación con las repeticiones."
+    },
+    {
+     "texto": "Desactivar los eventos y revisar compras a mano",
+     "porque": "Quita la automatización sin resolver la causa."
+    },
+    {
+     "texto": "Poner `--max-instances=1`",
+     "porque": "El mismo evento puede llegar dos veces, una después de la otra."
+    }
+   ],
+   "correcta": 0,
+   "pistas": [
+    "Los eventos pueden repetirse.",
+    "No puedes evitar la repetición.",
+    "¿Qué pasa si guardas qué compras ya sumaste?"
+   ],
+   "explicacion": "Los eventos se entregan al menos una vez. La función debe tolerar repeticiones."
+  },
+  {
+   "id": "m04-e10",
+   "leccion": "m04-l05",
+   "tipo": "comando",
+   "titulo": "Abre un canal",
+   "enunciado": "Crea la suscripción para que Facturación reciba los pedidos. El tema ya existe.",
+   "datos": [
+    "Suscripción: `pedidos-facturas`",
+    "Tema: `pedidos`"
+   ],
+   "solucion": "gcloud pubsub subscriptions create pedidos-facturas --topic=pedidos",
+   "salida": "Created subscription [projects/tienda-dev-4821/subscriptions/pedidos-facturas].",
+   "pistas": [
+    "El grupo es `gcloud pubsub subscriptions`.",
+    "El verbo es `create`, seguido del nombre.",
+    "`--topic` dice a qué tema se conecta."
+   ],
+   "explicacion": "Cada suscripción recibe su propia copia de los mensajes."
+  },
+  {
+   "id": "m04-e11",
+   "leccion": "m04-l05",
+   "tipo": "fichas",
+   "titulo": "Publica un mensaje",
+   "enunciado": "Publica `hola` en el tema `pedidos`.",
+   "solucion": "gcloud pubsub topics publish pedidos --message=hola",
+   "distractores": [
+    "subscriptions",
+    "pull",
+    "--topic=pedidos"
+   ],
+   "pistas": [
+    "Se publica en el tema, no en la suscripción.",
+    "El verbo es `publish`.",
+    "El texto va en `--message`."
+   ],
+   "explicacion": "Se publica en temas y se lee de suscripciones."
+  },
+  {
+   "id": "m04-e12",
+   "leccion": "m04-l05",
+   "tipo": "diagnostico",
+   "titulo": "El trigger no se crea",
+   "enunciado": "El bucket `fotos-tienda` es multirregional, en `US`.",
+   "error": "ERROR: (gcloud.eventarc.triggers.create) INVALID_ARGUMENT: Bucket \"fotos-tienda\" location \"us\" does not match trigger location \"us-central1\".",
+   "pregunta": "¿Qué cambias?",
+   "opciones": [
+    {
+     "texto": "Crear el trigger con `--location=us`",
+     "porque": "Debe coincidir con la ubicación del bucket. El servicio puede seguir en `us-central1`."
+    },
+    {
+     "texto": "Mover el servicio de Cloud Run a `us`",
+     "porque": "Cloud Run es regional: `us` no es una región."
+    },
+    {
+     "texto": "Hacer público el bucket",
+     "porque": "El acceso no tiene que ver con la ubicación."
+    },
+    {
+     "texto": "Cambiar el tipo de evento",
+     "porque": "El evento es correcto."
+    }
+   ],
+   "correcta": 0,
+   "pistas": [
+    "Compara la ubicación del bucket con la del trigger.",
+    "`US` y `us-central1` no son lo mismo.",
+    "El trigger va donde está el bucket."
+   ],
+   "explicacion": "El trigger de Cloud Storage debe estar en la misma ubicación que el bucket."
+  }
+ ]
+}

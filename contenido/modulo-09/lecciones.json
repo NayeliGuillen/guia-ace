@@ -1,0 +1,924 @@
+{
+ "lecciones": [
+  {
+   "id": "m09-l01",
+   "titulo": "Entrar a una VM de forma segura",
+   "objetivo": "Conectarte a Linux y Windows, con o sin IP externa, y dar acceso con OS Login.",
+   "bloques": [
+    {
+     "tipo": "texto",
+     "titulo": "Tres formas de llegar",
+     "parrafos": [
+      "**SSH con IP externa**: directo por internet. **SSH con IAP**: por un túnel de Google que verifica tu identidad; la VM no necesita IP externa. **Consola serie**: el último recurso cuando la red de la VM no responde. En Windows se usa **RDP**, puerto 3389."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "IAP es la recepción de un edificio. En lugar de dejar la puerta de cada oficina abierta a la calle, todos pasan por recepción, muestran su identificación y un pasillo interno los lleva a la oficina."
+    },
+    {
+     "tipo": "comando",
+     "id": "ssh-iap",
+     "nombre": "Entrar sin IP externa",
+     "para": "Abre SSH por el túnel de Identity-Aware Proxy.",
+     "partes": [
+      [
+       "gcloud compute ssh",
+       "Se conecta por SSH y crea las llaves la primera vez."
+      ],
+      [
+       "web-1",
+       "La VM."
+      ],
+      [
+       "--zone=us-central1-a",
+       "Su zona."
+      ],
+      [
+       "--tunnel-through-iap",
+       "Pasa por IAP en vez de la IP externa."
+      ]
+     ],
+     "orden": "Antes: una regla que permita `tcp:22` desde **`35.235.240.0/20`** (el rango de IAP) y el rol **IAP-secured Tunnel User**.",
+     "salida": "External IP address was not found; defaulting to using IAP tunneling.\nana@web-1:~$",
+     "errores": [
+      [
+       "`4003: failed to connect to backend`",
+       "Falta la regla de firewall para `35.235.240.0/20`."
+      ],
+      [
+       "`4033: not authorized`",
+       "Falta el rol `roles/iap.tunnelResourceAccessor`."
+      ]
+     ],
+     "comprobar": "El cursor muestra el nombre de la VM. Agrega `--troubleshoot` para que gcloud revise la conexión.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Dos maneras de manejar llaves",
+     "encabezados": [
+      "",
+      "Llaves en metadatos",
+      "OS Login"
+     ],
+     "filas": [
+      [
+       "Quién decide el acceso",
+       "Quien puede editar metadatos",
+       "**IAM**, con roles"
+      ],
+      [
+       "Al salir alguien de la empresa",
+       "Hay que borrar su llave en cada lugar",
+       "Se quita su rol o su cuenta"
+      ],
+      [
+       "Verificación en dos pasos",
+       "No",
+       "Sí, se puede exigir"
+      ],
+      [
+       "Recomendado",
+       "Solo casos especiales",
+       "**Sí**"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "oslogin",
+     "nombre": "Activar OS Login en todo el proyecto",
+     "para": "Hace que el acceso por SSH dependa de IAM.",
+     "partes": [
+      [
+       "gcloud compute project-info add-metadata",
+       "Agrega metadatos a **todas** las VMs del proyecto. Para una sola: `instances add-metadata`."
+      ],
+      [
+       "--metadata=enable-oslogin=TRUE",
+       "La opción que activa OS Login."
+      ]
+     ],
+     "orden": "Después da el rol **Compute OS Login** (`roles/compute.osLogin`), o **Compute OS Admin Login** si la persona necesita `sudo`.",
+     "salida": "Updated [https://www.googleapis.com/compute/v1/projects/tienda-dev-4821].",
+     "errores": [
+      [
+       "Las llaves antiguas dejan de funcionar.",
+       "Es lo esperado: con OS Login se ignoran las de los metadatos."
+      ],
+      [
+       "La persona tiene el rol y no entra.",
+       "Si la VM usa una cuenta de servicio, también necesita Service Account User sobre ella."
+      ]
+     ],
+     "comprobar": "Entra por SSH y ejecuta `whoami`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Windows",
+     "parrafos": [
+      "Primero crea la contraseña con `gcloud compute reset-windows-password VM --zone=ZONA`. Luego conéctate por RDP. Sin IP externa, abre un túnel: `gcloud compute start-iap-tunnel VM 3389 --local-host-port=localhost:3389 --zone=ZONA`."
+     ],
+     "enfoque": "detalle"
+    }
+   ],
+   "fuentes": [
+    [
+     "Conectarse a VMs de Linux",
+     "https://docs.cloud.google.com/compute/docs/connect/standard-ssh"
+    ],
+    [
+     "OS Login",
+     "https://docs.cloud.google.com/compute/docs/oslogin/set-up-oslogin"
+    ],
+    [
+     "Reenvío de TCP con IAP",
+     "https://docs.cloud.google.com/iap/docs/using-tcp-forwarding"
+    ]
+   ]
+  },
+  {
+   "id": "m09-l02",
+   "titulo": "Ver y cambiar VMs",
+   "objetivo": "Listar lo que está encendido, detener, cambiar el tamaño y evitar borrados por error.",
+   "bloques": [
+    {
+     "tipo": "comando",
+     "id": "listar",
+     "nombre": "Ver las VMs encendidas",
+     "para": "Lista las VMs del proyecto en todas las zonas.",
+     "partes": [
+      [
+       "gcloud compute instances list",
+       "Lista VMs."
+      ],
+      [
+       "--filter=\"status=RUNNING\"",
+       "Solo las encendidas."
+      ],
+      [
+       "--format=\"table(name,zone,machineType.basename())\"",
+       "Elige las columnas. Es opcional."
+      ]
+     ],
+     "orden": "Es lo primero al llegar a un proyecto desconocido.",
+     "salida": "NAME   ZONE           MACHINE_TYPE\nweb-1  us-central1-a  e2-medium\nweb-2  us-central1-b  e2-medium",
+     "errores": [
+      [
+       "No aparece una VM que sí existe.",
+       "Está en otro proyecto, o apagada y el filtro la oculta."
+      ]
+     ],
+     "comprobar": "Usa `gcloud compute instances describe web-1 --zone=us-central1-a` para ver el detalle.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Detener, suspender y borrar",
+     "encabezados": [
+      "Acción",
+      "Qué pasa",
+      "Qué sigues pagando"
+     ],
+     "filas": [
+      [
+       "**stop**",
+       "Se apaga. El disco se conserva",
+       "Discos e IPs estáticas"
+      ],
+      [
+       "**suspend**",
+       "Guarda la memoria, como hibernar",
+       "Discos y la memoria guardada"
+      ],
+      [
+       "**delete**",
+       "Desaparece, junto con el disco de arranque por defecto",
+       "Los discos que no se borraron"
+      ]
+     ]
+    },
+    {
+     "tipo": "analogia",
+     "texto": "Detener es apagar la computadora. Suspender es cerrar la tapa. Borrar es tirarla a la basura."
+    },
+    {
+     "tipo": "comando",
+     "id": "cambiar-tipo",
+     "nombre": "Cambiar el tamaño",
+     "para": "Da más o menos CPU y memoria a una VM.",
+     "partes": [
+      [
+       "gcloud compute instances set-machine-type",
+       "Cambia el tipo de máquina."
+      ],
+      [
+       "web-1",
+       "La VM."
+      ],
+      [
+       "--machine-type=e2-standard-4",
+       "El nuevo tamaño."
+      ],
+      [
+       "--zone=us-central1-a",
+       "La zona."
+      ]
+     ],
+     "orden": "La VM debe estar **detenida**: `stop`, cambiar y `start`.",
+     "salida": "Updated [https://www.googleapis.com/compute/v1/projects/tienda-dev-4821/zones/us-central1-a/instances/web-1].",
+     "errores": [
+      [
+       "`The machine type can only be changed when the instance is stopped`",
+       "Detén la VM primero."
+      ],
+      [
+       "Cambió la IP externa al encender.",
+       "Era efímera. Reserva una estática si debe conservarse."
+      ]
+     ],
+     "comprobar": "`gcloud compute instances describe` muestra `machineType`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Evitar accidentes",
+     "parrafos": [
+      "Con `gcloud compute instances update web-1 --deletion-protection --zone=us-central1-a`, nadie puede borrar la VM hasta quitar la protección. Y con `--no-auto-delete` en `instances set-disk-auto-delete`, el disco sobrevive a la VM."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Cuando Google da mantenimiento",
+     "parrafos": [
+      "La **política de disponibilidad** decide qué ocurre. `--maintenance-policy=MIGRATE` mueve la VM a otra máquina sin apagarla (**live migration**) y es lo normal. `--restart-on-failure` la vuelve a encender si falla. Las VMs con GPU se detienen en lugar de migrar."
+     ],
+     "enfoque": "examen"
+    }
+   ],
+   "fuentes": [
+    [
+     "Ciclo de vida de una VM",
+     "https://docs.cloud.google.com/compute/docs/instances/instance-lifecycle"
+    ],
+    [
+     "Cambiar el tipo de máquina",
+     "https://docs.cloud.google.com/compute/docs/instances/changing-machine-type-of-stopped-instance"
+    ],
+    [
+     "Evitar borrados",
+     "https://docs.cloud.google.com/compute/docs/instances/preventing-accidental-vm-deletion"
+    ],
+    [
+     "Política de mantenimiento",
+     "https://docs.cloud.google.com/compute/docs/instances/setting-vm-host-options"
+    ]
+   ]
+  },
+  {
+   "id": "m09-l03",
+   "titulo": "Discos: elegir y ampliar",
+   "objetivo": "Elegir el disco correcto y aumentar su tamaño sin perder datos.",
+   "bloques": [
+    {
+     "tipo": "tabla",
+     "titulo": "¿Qué disco?",
+     "encabezados": [
+      "Disco",
+      "Características",
+      "Elígelo cuando"
+     ],
+     "filas": [
+      [
+       "**Persistent Disk zonal**",
+       "Copias en una zona",
+       "Lo normal, económico (`pd-balanced`)"
+      ],
+      [
+       "**Persistent Disk regional**",
+       "Copia al momento en **dos zonas**",
+       "Debes seguir si cae una zona"
+      ],
+      [
+       "**Hyperdisk**",
+       "Eliges capacidad, IOPS y velocidad **por separado**",
+       "Bases exigentes y máquinas nuevas"
+      ],
+      [
+       "**SSD local**",
+       "Muy rápido y pegado a la VM",
+       "Datos temporales: se pierden al detener la VM"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Tipos de Persistent Disk",
+     "encabezados": [
+      "Tipo",
+      "Para qué"
+     ],
+     "filas": [
+      [
+       "`pd-standard`",
+       "Lectura en secuencia y bajo costo"
+      ],
+      [
+       "`pd-balanced`",
+       "Uso general"
+      ],
+      [
+       "`pd-ssd`",
+       "Bases de datos y baja demora"
+      ],
+      [
+       "`pd-extreme`",
+       "Bases muy exigentes"
+      ]
+     ]
+    },
+    {
+     "tipo": "analogia",
+     "texto": "Un disco zonal es guardar tus papeles en una caja fuerte. El regional es tener dos cajas en edificios distintos que se copian solas. El SSD local es el pizarrón: rapidísimo, pero se borra."
+    },
+    {
+     "tipo": "comando",
+     "id": "ampliar",
+     "nombre": "Ampliar un disco",
+     "para": "Aumenta el tamaño sin detener la VM.",
+     "partes": [
+      [
+       "gcloud compute disks resize",
+       "Cambia el tamaño."
+      ],
+      [
+       "datos-1",
+       "El disco."
+      ],
+      [
+       "--size=200GB",
+       "El tamaño nuevo, no lo que se agrega. **Solo puede crecer.**"
+      ],
+      [
+       "--zone=us-central1-a",
+       "La zona. Para discos regionales usa `--region`."
+      ]
+     ],
+     "orden": "Después, dentro de la VM, amplía la partición y el sistema de archivos: `sudo growpart /dev/sda 1` y `sudo resize2fs /dev/sda1`.",
+     "salida": "This command increases disk size. This change is not reversible.\nDo you want to continue (Y/n)?  y\nUpdated [.../disks/datos-1].",
+     "errores": [
+      [
+       "El disco creció, pero `df -h` muestra lo mismo.",
+       "Falta ampliar el sistema de archivos dentro de la VM."
+      ],
+      [
+       "Quieres reducirlo.",
+       "No se puede. Crea uno más pequeño y copia los datos."
+      ]
+     ],
+     "comprobar": "Ejecuta `df -h` dentro de la VM.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Agregar un disco",
+     "parrafos": [
+      "`gcloud compute disks create datos-1 --size=100GB --type=pd-balanced --zone=us-central1-a` lo crea y `gcloud compute instances attach-disk web-1 --disk=datos-1 --zone=us-central1-a` lo conecta. Un disco nuevo hay que **formatearlo y montarlo** dentro de la VM antes de usarlo."
+     ],
+     "enfoque": "examen"
+    }
+   ],
+   "fuentes": [
+    [
+     "Elegir un tipo de disco",
+     "https://docs.cloud.google.com/compute/docs/disks"
+    ],
+    [
+     "Ampliar un disco",
+     "https://docs.cloud.google.com/compute/docs/disks/resize-persistent-disk"
+    ],
+    [
+     "Hyperdisk",
+     "https://docs.cloud.google.com/compute/docs/disks/hyperdisks"
+    ],
+    [
+     "Discos regionales",
+     "https://docs.cloud.google.com/compute/docs/disks/about-regional-persistent-disk"
+    ]
+   ]
+  },
+  {
+   "id": "m09-l04",
+   "titulo": "Instantáneas e imágenes",
+   "objetivo": "Hacer copias de discos, programarlas y crear imágenes para repetir servidores.",
+   "bloques": [
+    {
+     "tipo": "tabla",
+     "titulo": "No son lo mismo",
+     "encabezados": [
+      "",
+      "Instantánea (snapshot)",
+      "Imagen"
+     ],
+     "filas": [
+      [
+       "Para qué",
+       "**Respaldar** un disco",
+       "**Crear VMs** iguales"
+      ],
+      [
+       "Qué guarda",
+       "Solo lo que cambió desde la anterior",
+       "El disco completo"
+      ],
+      [
+       "Se usa",
+       "Todos los días",
+       "Al preparar una versión del servidor"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "La instantánea es guardar la partida: puedes volver a ese momento. La imagen es el molde con el que haces muchos pasteles iguales."
+    },
+    {
+     "tipo": "comando",
+     "id": "snapshot",
+     "nombre": "Crear una instantánea",
+     "para": "Respalda un disco en este momento.",
+     "partes": [
+      [
+       "gcloud compute snapshots create",
+       "Crea la instantánea."
+      ],
+      [
+       "datos-1-antes",
+       "El nombre."
+      ],
+      [
+       "--source-disk=datos-1",
+       "El disco."
+      ],
+      [
+       "--source-disk-zone=us-central1-a",
+       "La zona del disco."
+      ],
+      [
+       "--storage-location=us-central1",
+       "Dónde se guarda. Es opcional."
+      ]
+     ],
+     "orden": "Hazla antes de un cambio riesgoso. Se puede con la VM encendida, pero es mejor pausar las escrituras.",
+     "salida": "Creating snapshot(s) datos-1-antes...done.",
+     "errores": [
+      [
+       "La base restaurada parece dañada.",
+       "Había escrituras en curso. Pausa la aplicación o congela el sistema de archivos antes."
+      ]
+     ],
+     "comprobar": "Ejecuta `gcloud compute snapshots list`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Restaurar",
+     "parrafos": [
+      "Se crea un **disco nuevo** a partir de la instantánea, incluso en otra zona o región: `gcloud compute disks create datos-2 --source-snapshot=datos-1-antes --zone=us-east1-b`. Luego se conecta a una VM."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "programar",
+     "nombre": "Programar instantáneas",
+     "para": "Crea un horario que respalda solo.",
+     "partes": [
+      [
+       "gcloud compute resource-policies create snapshot-schedule",
+       "Crea la política de horario."
+      ],
+      [
+       "diario",
+       "El nombre."
+      ],
+      [
+       "--region=us-central1",
+       "La región de los discos."
+      ],
+      [
+       "--daily-schedule",
+       "Una vez al día."
+      ],
+      [
+       "--start-time=04:00",
+       "La hora, en UTC."
+      ],
+      [
+       "--max-retention-days=14",
+       "Borra las que tengan más de 14 días."
+      ]
+     ],
+     "orden": "Después **conéctala al disco**: `gcloud compute disks add-resource-policies datos-1 --resource-policies=diario --zone=us-central1-a`.",
+     "salida": "Created [.../regions/us-central1/resourcePolicies/diario].",
+     "errores": [
+      [
+       "Pasan los días y no hay copias.",
+       "Falta conectar la política al disco."
+      ]
+     ],
+     "comprobar": "Ejecuta `gcloud compute snapshots list` al día siguiente.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "imagen",
+     "nombre": "Crear una imagen",
+     "para": "Guarda el disco de una VM ya preparada para crear otras iguales.",
+     "partes": [
+      [
+       "gcloud compute images create",
+       "Crea una imagen."
+      ],
+      [
+       "web-v2",
+       "El nombre."
+      ],
+      [
+       "--source-disk=web-1",
+       "El disco de arranque."
+      ],
+      [
+       "--source-disk-zone=us-central1-a",
+       "Su zona."
+      ],
+      [
+       "--family=web",
+       "La familia. Quien pide la familia recibe siempre la más reciente."
+      ]
+     ],
+     "orden": "Detén la VM antes, para que el disco quede completo. Luego usa `--image-family=web` al crear VMs o plantillas.",
+     "salida": "Created [.../global/images/web-v2].\nNAME    PROJECT          FAMILY  STATUS\nweb-v2  tienda-dev-4821  web     READY",
+     "errores": [
+      [
+       "La VM está encendida.",
+       "Detenla, o agrega `--force` si aceptas el riesgo."
+      ]
+     ],
+     "comprobar": "Ejecuta `gcloud compute images list --no-standard-images`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Borrar instantáneas",
+     "parrafos": [
+      "Aunque son incrementales, puedes borrar una intermedia: Google pasa a la siguiente los datos que hagan falta."
+     ],
+     "enfoque": "detalle"
+    }
+   ],
+   "fuentes": [
+    [
+     "Crear instantáneas",
+     "https://docs.cloud.google.com/compute/docs/disks/create-snapshots"
+    ],
+    [
+     "Programar instantáneas",
+     "https://docs.cloud.google.com/compute/docs/disks/scheduled-snapshots"
+    ],
+    [
+     "Crear imágenes personalizadas",
+     "https://docs.cloud.google.com/compute/docs/images/create-custom"
+    ]
+   ]
+  },
+  {
+   "id": "m09-l05",
+   "titulo": "Actualizar y escalar grupos de instancias",
+   "objetivo": "Publicar una versión nueva poco a poco y dejar que el grupo crezca solo.",
+   "bloques": [
+    {
+     "tipo": "texto",
+     "titulo": "La plantilla no se edita",
+     "parrafos": [
+      "Un **managed instance group** (MIG) crea VMs a partir de una plantilla. La plantilla es **inmutable**: para cambiar algo creas otra y le dices al grupo que la use."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "rolling",
+     "nombre": "Publicar una versión sin interrupciones",
+     "para": "Reemplaza las VMs poco a poco.",
+     "partes": [
+      [
+       "gcloud compute instance-groups managed rolling-action start-update",
+       "Inicia la actualización gradual."
+      ],
+      [
+       "grupo-web",
+       "El grupo."
+      ],
+      [
+       "--version=template=plantilla-v2",
+       "La plantilla nueva."
+      ],
+      [
+       "--max-surge=3",
+       "Cuántas VMs de más puede crear mientras cambia."
+      ],
+      [
+       "--max-unavailable=0",
+       "Cuántas pueden faltar. Con 0, nunca baja la capacidad."
+      ],
+      [
+       "--region=us-central1",
+       "La región del grupo."
+      ]
+     ],
+     "orden": "Antes crea la plantilla nueva. Para volver atrás, repite el comando con la anterior.",
+     "salida": "Updated [.../regions/us-central1/instanceGroupManagers/grupo-web].",
+     "errores": [
+      [
+       "La actualización no termina.",
+       "Las VMs nuevas no pasan el health check. Revisa la plantilla."
+      ],
+      [
+       "Error con `--max-surge` en un grupo regional.",
+       "Usa 0, o un número igual o mayor que la cantidad de zonas."
+      ]
+     ],
+     "comprobar": "Ejecuta `gcloud compute instance-groups managed list-instances grupo-web --region=us-central1`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Canary: probar con pocos",
+     "parrafos": [
+      "Agrega `--canary-version=template=plantilla-v2,target-size=10%` y deja la versión actual en `--version`. Solo el 10 % de las VMs usa la nueva. Si todo va bien, la extiendes."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "Es cambiar las llantas de un camión en marcha: primero pones una de repuesto y luego quitas la vieja, una por una, sin que el camión se detenga."
+    },
+    {
+     "tipo": "comando",
+     "id": "autoscaling",
+     "nombre": "Configurar el autoscaling",
+     "para": "Agrega o quita VMs según el uso.",
+     "partes": [
+      [
+       "gcloud compute instance-groups managed set-autoscaling",
+       "Activa el autoscaler."
+      ],
+      [
+       "grupo-web",
+       "El grupo."
+      ],
+      [
+       "--min-num-replicas=2",
+       "Nunca menos de 2."
+      ],
+      [
+       "--max-num-replicas=10",
+       "Nunca más de 10."
+      ],
+      [
+       "--target-cpu-utilization=0.6",
+       "Busca mantener la CPU cerca del 60 %."
+      ],
+      [
+       "--cool-down-period=90",
+       "Segundos que tarda una VM nueva en estar lista."
+      ],
+      [
+       "--region=us-central1",
+       "La región."
+      ]
+     ],
+     "orden": "Va después de crear el grupo.",
+     "salida": "Created [.../autoscalers/grupo-web].",
+     "errores": [
+      [
+       "Crea VMs de más al arrancar.",
+       "Sube `--cool-down-period`: cuenta el arranque como si fuera carga."
+      ],
+      [
+       "No crece aunque hay mucho tráfico.",
+       "Llegó al máximo, o a la cuota."
+      ]
+     ],
+     "comprobar": "Ejecuta `gcloud compute instance-groups managed describe grupo-web --region=us-central1`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Autoscaling y autohealing",
+     "encabezados": [
+      "",
+      "Autoscaling",
+      "Autohealing"
+     ],
+     "filas": [
+      [
+       "Pregunta",
+       "¿**Cuántas** VMs hacen falta?",
+       "¿Esta VM **funciona**?"
+      ],
+      [
+       "Acción",
+       "Agrega o quita",
+       "Recrea la que falla"
+      ],
+      [
+       "Usa",
+       "CPU, tráfico, métricas u horario",
+       "Un health check"
+      ]
+     ],
+     "enfoque": "examen"
+    }
+   ],
+   "fuentes": [
+    [
+     "Actualizar un MIG",
+     "https://docs.cloud.google.com/compute/docs/instance-groups/rolling-out-updates-to-managed-instance-groups"
+    ],
+    [
+     "Autoscaling",
+     "https://docs.cloud.google.com/compute/docs/autoscaler"
+    ],
+    [
+     "Autohealing",
+     "https://docs.cloud.google.com/compute/docs/instance-groups/autohealing-instances-in-migs"
+    ]
+   ]
+  },
+  {
+   "id": "m09-l06",
+   "titulo": "Ahorrar y mantener la flota",
+   "objetivo": "Usar VMs Spot, tipos personalizados y VM Manager.",
+   "bloques": [
+    {
+     "tipo": "tabla",
+     "titulo": "Formas de pagar menos",
+     "encabezados": [
+      "Opción",
+      "Cómo ahorra",
+      "Cuidado"
+     ],
+     "filas": [
+      [
+       "**VM Spot**",
+       "Descuentos muy grandes",
+       "Google puede quitarla en cualquier momento, con un aviso de 30 segundos"
+      ],
+      [
+       "**Tipo personalizado**",
+       "Pagas la CPU y memoria exactas",
+       "No todas las series lo permiten"
+      ],
+      [
+       "**Descuento por uso continuo**",
+       "Automático al usar ciertas VMs casi todo el mes",
+       "No todas las series lo tienen"
+      ],
+      [
+       "**Descuento por compromiso**",
+       "Te comprometes a 1 o 3 años",
+       "Pagas aunque no lo uses"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "Una VM Spot es un boleto de avión en lista de espera: baratísimo, pero pueden bajarte si el asiento hace falta."
+    },
+    {
+     "tipo": "texto",
+     "titulo": "¿Cuándo sirve Spot?",
+     "parrafos": [
+      "Cuando el trabajo se puede **interrumpir y continuar**: lotes, video, pruebas. No sirve para una base de datos ni para la única copia de una web. Se crea con `--provisioning-model=SPOT`."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "personalizada",
+     "nombre": "Crear una VM a la medida",
+     "para": "Pide 6 CPUs y 20 GB, una combinación que no existe entre las predefinidas.",
+     "partes": [
+      [
+       "gcloud compute instances create",
+       "Crea la VM."
+      ],
+      [
+       "calculo-1",
+       "El nombre."
+      ],
+      [
+       "--zone=us-central1-a",
+       "La zona."
+      ],
+      [
+       "--custom-vm-type=n2",
+       "La serie."
+      ],
+      [
+       "--custom-cpu=6",
+       "CPUs."
+      ],
+      [
+       "--custom-memory=20GB",
+       "Memoria."
+      ]
+     ],
+     "orden": "Úsala cuando la predefinida más cercana te deja pagando algo que no aprovechas.",
+     "salida": "NAME         ZONE           MACHINE_TYPE         STATUS\ncalculo-1    us-central1-a  n2-custom-6-20480    RUNNING",
+     "errores": [
+      [
+       "La combinación no es válida.",
+       "Cada serie tiene un mínimo y un máximo de memoria por CPU."
+      ]
+     ],
+     "comprobar": "Ejecuta `gcloud compute instances describe calculo-1 --zone=us-central1-a`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "VM Manager",
+     "parrafos": [
+      "Ayuda a mantener muchas VMs. Tiene tres partes: **Patch** instala actualizaciones, **OS inventory** dice qué hay instalado y **OS policies** mantiene programas y configuraciones. Necesita el agente **OS Config**, que ya viene en las imágenes recientes, y la API `osconfig.googleapis.com`."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "parches",
+     "nombre": "Aplicar parches",
+     "para": "Actualiza el sistema operativo de muchas VMs.",
+     "partes": [
+      [
+       "gcloud compute os-config patch-jobs execute",
+       "Ejecuta un trabajo de parches."
+      ],
+      [
+       "--instance-filter-all",
+       "En todas las VMs. También puedes elegir por nombre, zona o label."
+      ],
+      [
+       "--dry-run",
+       "Simula, sin instalar nada. Es opcional."
+      ]
+     ],
+     "orden": "Activa VM Manager con `gcloud compute project-info add-metadata --metadata=enable-osconfig=TRUE`.",
+     "salida": "Execution started for patch job [actualizacion].",
+     "errores": [
+      [
+       "Una VM no aparece.",
+       "Le falta el agente o los metadatos."
+      ]
+     ],
+     "comprobar": "Ejecuta `gcloud compute os-config patch-jobs list`.",
+     "enfoque": "detalle"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Conectar GPUs",
+     "parrafos": [
+      "Las GPUs se eligen **al crear** la VM o con la VM detenida, por ejemplo con `--accelerator=type=nvidia-tesla-t4,count=1` y `--maintenance-policy=TERMINATE`. Algunas series, como A y G, ya las traen. Revisa la **cuota de GPU** y la zona, e instala el controlador."
+     ],
+     "enfoque": "examen"
+    }
+   ],
+   "fuentes": [
+    [
+     "VMs Spot",
+     "https://docs.cloud.google.com/compute/docs/instances/spot"
+    ],
+    [
+     "Tipos personalizados",
+     "https://docs.cloud.google.com/compute/docs/instances/creating-instance-with-custom-machine-type"
+    ],
+    [
+     "VM Manager",
+     "https://docs.cloud.google.com/compute/vm-manager/docs/overview"
+    ],
+    [
+     "GPUs en Compute Engine",
+     "https://docs.cloud.google.com/compute/docs/gpus"
+    ]
+   ]
+  }
+ ]
+}

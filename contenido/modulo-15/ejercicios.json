@@ -1,0 +1,276 @@
+{
+ "ejercicios": [
+  {
+   "id": "m15-e01",
+   "leccion": "m15-l01",
+   "tipo": "comando",
+   "titulo": "Una identidad para la aplicación",
+   "enunciado": "Crea la cuenta de servicio `app-tienda`.",
+   "solucion": "gcloud iam service-accounts create app-tienda",
+   "salida": "Created service account [app-tienda].",
+   "pistas": [
+    "El grupo es `gcloud iam service-accounts`.",
+    "El verbo es `create`.",
+    "Solo hace falta el identificador, no el correo completo."
+   ],
+   "explicacion": "El correo se arma solo: `app-tienda@ID_DEL_PROYECTO.iam.gserviceaccount.com`."
+  },
+  {
+   "id": "m15-e02",
+   "leccion": "m15-l01",
+   "tipo": "opcion",
+   "titulo": "¿Quién es este?",
+   "enunciado": "En la política de tu proyecto aparece `service-345678901234@gcp-sa-pubsub.iam.gserviceaccount.com`. Nadie de tu equipo la creó.",
+   "pregunta": "¿Qué haces?",
+   "opciones": [
+    {
+     "texto": "Dejarla: es el agente de servicio de Pub/Sub",
+     "porque": "Google la usa para actuar en tu proyecto."
+    },
+    {
+     "texto": "Borrarla, porque puede ser un intruso",
+     "porque": "Es una cuenta de Google. Pub/Sub fallaría."
+    },
+    {
+     "texto": "Crear una llave para usarla",
+     "porque": "No es para tus programas."
+    },
+    {
+     "texto": "Darle el rol Owner",
+     "porque": "No necesita más de lo que ya tiene."
+    }
+   ],
+   "correcta": 0,
+   "pistas": [
+    "Mira el dominio `gcp-sa-pubsub`.",
+    "Lo creó Google.",
+    "La usa Pub/Sub para trabajar por ti."
+   ],
+   "explicacion": "Los agentes de servicio son de Google. Quitarles el rol rompe el servicio."
+  },
+  {
+   "id": "m15-e03",
+   "leccion": "m15-l02",
+   "tipo": "fichas",
+   "titulo": "Solo leer ese bucket",
+   "enunciado": "Da a `app-tienda@tienda-dev-4821.iam.gserviceaccount.com` lectura en `gs://fotos-tienda-4821`.",
+   "solucion": "gcloud storage buckets add-iam-policy-binding gs://fotos-tienda-4821 --member=serviceAccount:app-tienda@tienda-dev-4821.iam.gserviceaccount.com --role=roles/storage.objectViewer",
+   "distractores": [
+    "projects",
+    "--role=roles/storage.admin",
+    "--member=user:app-tienda@tienda-dev-4821.iam.gserviceaccount.com"
+   ],
+   "pistas": [
+    "El rol se da en el bucket, no en el proyecto.",
+    "El miembro lleva un prefijo.",
+    "Solo lectura: `objectViewer`."
+   ],
+   "explicacion": "El alcance más pequeño que sirve es el bucket."
+  },
+  {
+   "id": "m15-e04",
+   "leccion": "m15-l02",
+   "tipo": "diagnostico",
+   "titulo": "No puedes usar la cuenta",
+   "enunciado": "Tienes Compute Instance Admin (v1) en el proyecto y quieres crear una VM con `app-tienda`.",
+   "error": "ERROR: (gcloud.compute.instances.create) The user does not have access to service account 'app-tienda@tienda-dev-4821.iam.gserviceaccount.com'. User: 'ana@example.com'. Ask a project owner to grant you the iam.serviceAccountUser role on the service account",
+   "pregunta": "¿Qué pides?",
+   "opciones": [
+    {
+     "texto": "Service Account User sobre `app-tienda`",
+     "porque": "Permite asignar justo esa cuenta."
+    },
+    {
+     "texto": "Owner en el proyecto",
+     "porque": "Funciona, pero da de más."
+    },
+    {
+     "texto": "Una llave de la cuenta",
+     "porque": "No hace falta para asignarla."
+    },
+    {
+     "texto": "Service Account Admin en el proyecto",
+     "porque": "Permite administrar todas las cuentas."
+    }
+   ],
+   "correcta": 0,
+   "pistas": [
+    "Puedes crear VMs.",
+    "El problema es la cuenta de servicio.",
+    "`actAs` significa “actuar como”."
+   ],
+   "explicacion": "Asignar una cuenta exige permiso sobre ella. Evita que alguien gane permisos creando una VM."
+  },
+  {
+   "id": "m15-e05",
+   "leccion": "m15-l03",
+   "tipo": "comando",
+   "titulo": "Prueba con el uniforme puesto",
+   "enunciado": "Lista el bucket `gs://fotos-tienda-4821` actuando como `app-tienda@tienda-dev-4821.iam.gserviceaccount.com`.",
+   "solucion": "gcloud storage ls gs://fotos-tienda-4821 --impersonate-service-account=app-tienda@tienda-dev-4821.iam.gserviceaccount.com",
+   "salida": "gs://fotos-tienda-4821/taza.jpg",
+   "pistas": [
+    "El comando base es `gcloud storage ls`.",
+    "Hay un flag para actuar como otra identidad.",
+    "Es `--impersonate-service-account`."
+   ],
+   "explicacion": "No se descarga ninguna llave y queda registro de quién lo hizo."
+  },
+  {
+   "id": "m15-e06",
+   "leccion": "m15-l03",
+   "tipo": "huecos",
+   "titulo": "¿Qué rol hace falta?",
+   "enunciado": "Escribe `User`, `Token Creator` o `Admin`: el final de `Service Account ...`.",
+   "plantilla": "Crear una VM que use la cuenta: Service Account {{1}}\n\nEjecutar gcloud actuando como la cuenta: Service Account {{2}}\n\nCrear y borrar cuentas de servicio: Service Account {{3}}",
+   "respuestas": [
+    [
+     "User"
+    ],
+    [
+     "Token Creator"
+    ],
+    [
+     "Admin"
+    ]
+   ],
+   "pistas": [
+    "Asignarla a una VM es usarla.",
+    "Pedir un token es crear tokens.",
+    "Crear y borrar cuentas es administrar."
+   ],
+   "explicacion": "User asigna, Token Creator actúa como ella y Admin administra."
+  },
+  {
+   "id": "m15-e07",
+   "leccion": "m15-l04",
+   "tipo": "ordenar",
+   "titulo": "Un Pod con su propia identidad",
+   "enunciado": "Ordena los pasos en un clúster Standard.",
+   "pasos": [
+    {
+     "id": "a",
+     "texto": "Activar Workload Identity Federation en el clúster"
+    },
+    {
+     "id": "b",
+     "texto": "Crear la cuenta de servicio de Kubernetes"
+    },
+    {
+     "id": "c",
+     "texto": "Darle el rol de IAM en el bucket"
+    },
+    {
+     "id": "d",
+     "texto": "Desplegar el Pod con `serviceAccountName`"
+    }
+   ],
+   "pistas": [
+    "El clúster debe admitirlo.",
+    "El rol se da a una KSA que ya existe.",
+    "El Pod se despliega al final."
+   ],
+   "explicacion": "Activar, crear, dar el rol y usar.",
+   "dependencias": [
+    [
+     "a",
+     "b"
+    ],
+    [
+     "b",
+     "c"
+    ],
+    [
+     "c",
+     "d"
+    ]
+   ]
+  },
+  {
+   "id": "m15-e08",
+   "leccion": "m15-l05",
+   "tipo": "ordenar",
+   "titulo": "Cambia la llave sin caídas",
+   "enunciado": "Ordena la rotación de una llave.",
+   "pasos": [
+    {
+     "id": "a",
+     "texto": "Crear la llave nueva"
+    },
+    {
+     "id": "b",
+     "texto": "Actualizar la aplicación"
+    },
+    {
+     "id": "c",
+     "texto": "Comprobar que funciona"
+    },
+    {
+     "id": "d",
+     "texto": "Desactivar la llave vieja"
+    },
+    {
+     "id": "e",
+     "texto": "Borrar la llave vieja"
+    }
+   ],
+   "pistas": [
+    "La vieja sigue viva hasta que la nueva funcione.",
+    "Desactivar es reversible.",
+    "Borrar va al final."
+   ],
+   "explicacion": "Desactivar antes de borrar te deja regresar si algo se olvidó.",
+   "dependencias": [
+    [
+     "a",
+     "b"
+    ],
+    [
+     "b",
+     "c"
+    ],
+    [
+     "c",
+     "d"
+    ],
+    [
+     "d",
+     "e"
+    ]
+   ]
+  },
+  {
+   "id": "m15-e09",
+   "leccion": "m15-l05",
+   "tipo": "opcion",
+   "titulo": "La llave llegó a GitHub",
+   "enunciado": "Alguien subió `llave.json` a un repositorio público hace 10 minutos y ya borró el archivo.",
+   "pregunta": "¿Qué haces primero?",
+   "opciones": [
+    {
+     "texto": "Desactivar esa llave en Google Cloud",
+     "porque": "Deja de funcionar para cualquiera que la tenga."
+    },
+    {
+     "texto": "Nada, porque el archivo ya se borró",
+     "porque": "Sigue en el historial, y hay programas que buscan llaves todo el tiempo."
+    },
+    {
+     "texto": "Hacer privado el repositorio",
+     "porque": "Pudieron copiarla antes."
+    },
+    {
+     "texto": "Cambiar el nombre de la cuenta",
+     "porque": "La llave seguiría sirviendo."
+    }
+   ],
+   "correcta": 0,
+   "pistas": [
+    "El archivo sigue en el historial de Git.",
+    "Alguien pudo copiarlo.",
+    "Hay que invalidar la llave, no el archivo."
+   ],
+   "explicacion": "Una llave filtrada se da por robada. Se invalida primero y se investiga después."
+  }
+ ]
+}

@@ -1,0 +1,266 @@
+{
+ "ejercicios": [
+  {
+   "id": "m13-e01",
+   "leccion": "m13-l01",
+   "tipo": "huecos",
+   "titulo": "¿Métrica o registro?",
+   "enunciado": "Escribe `métrica` o `registro`.",
+   "plantilla": "Uso de CPU cada minuto: {{1}}\n\n“Usuario ana inició sesión a las 9:02”: {{2}}\n\nSolicitudes por segundo: {{3}}",
+   "respuestas": [
+    [
+     "métrica",
+     "metrica"
+    ],
+    [
+     "registro",
+     "log"
+    ],
+    [
+     "métrica",
+     "metrica"
+    ]
+   ],
+   "pistas": [
+    "¿Es un número que cambia con el tiempo?",
+    "¿O es la descripción de un suceso?",
+    "Un mensaje de error es texto."
+   ],
+   "explicacion": "Número en el tiempo → métrica. Suceso con detalles → registro."
+  },
+  {
+   "id": "m13-e02",
+   "leccion": "m13-l02",
+   "tipo": "fichas",
+   "titulo": "Cuenta los errores",
+   "enunciado": "Crea la métrica `errores-web`, con la descripción `errores`, que cuente registros con `severity=ERROR`.",
+   "solucion": "gcloud logging metrics create errores-web --description=errores --log-filter=severity=ERROR",
+   "distractores": [
+    "monitoring",
+    "sinks",
+    "--filter=ERROR"
+   ],
+   "pistas": [
+    "El grupo es `gcloud logging metrics`.",
+    "El verbo es `create`.",
+    "El filtro va en `--log-filter`."
+   ],
+   "explicacion": "Ahora puedes graficarla y crear una alerta."
+  },
+  {
+   "id": "m13-e03",
+   "leccion": "m13-l02",
+   "tipo": "diagnostico",
+   "titulo": "El agente corre, pero no llega nada",
+   "enunciado": "Instalaste el Ops Agent en una VM que usa la cuenta `app@tienda-dev-4821.iam.gserviceaccount.com`.",
+   "error": "$ sudo journalctl -u google-cloud-ops-agent-opentelemetry-collector\nExporting failed: rpc error: code = PermissionDenied desc = Permission monitoring.timeSeries.create denied (or the resource may not exist).",
+   "pregunta": "¿Qué corriges?",
+   "opciones": [
+    {
+     "texto": "Dar Monitoring Metric Writer a la cuenta de servicio de la VM",
+     "porque": "Es la identidad con la que el agente envía datos."
+    },
+    {
+     "texto": "Darte Monitoring Admin",
+     "porque": "El agente no usa tu usuario."
+    },
+    {
+     "texto": "Reinstalar el agente",
+     "porque": "Está funcionando. Le falta permiso."
+    },
+    {
+     "texto": "Abrir el puerto 443 de entrada",
+     "porque": "El agente sale hacia Google, no recibe."
+    }
+   ],
+   "correcta": 0,
+   "pistas": [
+    "El agente está activo.",
+    "El mensaje es de permisos.",
+    "¿Con qué identidad escribe?"
+   ],
+   "explicacion": "El agente usa la cuenta de servicio de la VM. Esa cuenta necesita permiso de escritura."
+  },
+  {
+   "id": "m13-e04",
+   "leccion": "m13-l03",
+   "tipo": "huecos",
+   "titulo": "Arma el filtro",
+   "enunciado": "Completa: registros de Cloud Run, de gravedad ERROR o mayor, que contengan “pago”.",
+   "plantilla": "resource.type=\"{{1}}\"\nseverity{{2}}ERROR\ntextPayload{{3}}\"pago\"",
+   "respuestas": [
+    [
+     "cloud_run_revision"
+    ],
+    [
+     ">="
+    ],
+    [
+     ":"
+    ]
+   ],
+   "pistas": [
+    "El tipo de Cloud Run es `cloud_run_revision`.",
+    "“O mayor” se escribe con dos signos.",
+    "“Contiene” no es el signo igual."
+   ],
+   "explicacion": "`:` significa contiene. `>=` incluye también CRITICAL."
+  },
+  {
+   "id": "m13-e05",
+   "leccion": "m13-l03",
+   "tipo": "comando",
+   "titulo": "Los últimos errores",
+   "enunciado": "Lee 10 registros con gravedad ERROR o mayor.",
+   "solucion": "gcloud logging read \"severity>=ERROR\" --limit=10",
+   "salida": "---\nseverity: ERROR\ntextPayload: 'timeout al conectar con la base'",
+   "pistas": [
+    "Es `gcloud logging read`.",
+    "El filtro va entre comillas: `severity>=ERROR`.",
+    "La cantidad va en `--limit`."
+   ],
+   "explicacion": "Sin comillas, la terminal entendería `>` como “guardar en un archivo”."
+  },
+  {
+   "id": "m13-e06",
+   "leccion": "m13-l04",
+   "tipo": "ordenar",
+   "titulo": "Errores hacia BigQuery",
+   "enunciado": "Ordena los pasos.",
+   "pasos": [
+    {
+     "id": "a",
+     "texto": "Crear el dataset de BigQuery"
+    },
+    {
+     "id": "b",
+     "texto": "Crear el sink con su filtro"
+    },
+    {
+     "id": "c",
+     "texto": "Copiar la writer identity del sink"
+    },
+    {
+     "id": "d",
+     "texto": "Darle permiso de escritura en el dataset"
+    },
+    {
+     "id": "e",
+     "texto": "Comprobar que llegan registros nuevos"
+    }
+   ],
+   "pistas": [
+    "El destino debe existir.",
+    "El sink muestra una cuenta al crearse.",
+    "Esa cuenta necesita permiso."
+   ],
+   "explicacion": "Sin el permiso para la writer identity, no llega nada.",
+   "dependencias": [
+    [
+     "a",
+     "b"
+    ],
+    [
+     "b",
+     "c"
+    ],
+    [
+     "c",
+     "d"
+    ],
+    [
+     "d",
+     "e"
+    ]
+   ]
+  },
+  {
+   "id": "m13-e07",
+   "leccion": "m13-l04",
+   "tipo": "opcion",
+   "titulo": "El sink está vacío",
+   "enunciado": "Creaste un sink hacia un bucket de Cloud Storage hace dos días. El filtro es correcto y hay registros nuevos, pero el bucket está vacío.",
+   "pregunta": "¿Cuál es la causa más probable?",
+   "opciones": [
+    {
+     "texto": "La writer identity no puede escribir en el bucket",
+     "porque": "Necesita, por ejemplo, Storage Object Creator."
+    },
+    {
+     "texto": "Los registros tardan un mes en exportarse",
+     "porque": "A Cloud Storage llegan en lotes por hora."
+    },
+    {
+     "texto": "Hace falta el Ops Agent",
+     "porque": "Los registros ya existen."
+    },
+    {
+     "texto": "Cloud Storage no puede ser destino",
+     "porque": "Sí puede."
+    }
+   ],
+   "correcta": 0,
+   "pistas": [
+    "¿Quién escribe en el bucket?",
+    "El sink tiene su propia identidad.",
+    "gcloud lo recordó al crearlo."
+   ],
+   "explicacion": "Cada sink escribe con una cuenta de servicio, que necesita permiso en el destino."
+  },
+  {
+   "id": "m13-e08",
+   "leccion": "m13-l05",
+   "tipo": "huecos",
+   "titulo": "¿Qué registro necesitas?",
+   "enunciado": "Escribe `Admin Activity`, `Data Access` o `VPC Flow Logs`.",
+   "plantilla": "¿Quién borró la VM? {{1}}\n\n¿Quién leyó este archivo del bucket? {{2}}\n\n¿Qué IPs hablan más con esta VM? {{3}}",
+   "respuestas": [
+    [
+     "Admin Activity",
+     "Actividad del administrador"
+    ],
+    [
+     "Data Access",
+     "Acceso a los datos"
+    ],
+    [
+     "VPC Flow Logs",
+     "Flow Logs"
+    ]
+   ],
+   "pistas": [
+    "Borrar una VM es una acción de administración.",
+    "Leer un archivo es acceso a datos.",
+    "IPs y bytes entre VMs son tráfico de red."
+   ],
+   "explicacion": "Cambiar → Admin Activity. Leer datos → Data Access. Tráfico → VPC Flow Logs."
+  },
+  {
+   "id": "m13-e09",
+   "leccion": "m13-l06",
+   "tipo": "huecos",
+   "titulo": "La herramienta para cada síntoma",
+   "enunciado": "Escribe `Cloud Trace`, `Cloud Profiler` o `Query Insights`.",
+   "plantilla": "Una compra pasa por 5 servicios y no sé cuál tarda: {{1}}\n\nUn servicio gasta mucha CPU y no sé qué función: {{2}}\n\nCloud SQL va lento y no sé qué consulta: {{3}}",
+   "respuestas": [
+    [
+     "Cloud Trace",
+     "Trace"
+    ],
+    [
+     "Cloud Profiler",
+     "Profiler"
+    ],
+    [
+     "Query Insights"
+    ]
+   ],
+   "pistas": [
+    "Una sigue la solicitud entre servicios.",
+    "Otra mira el código por dentro.",
+    "La tercera es de bases de datos."
+   ],
+   "explicacion": "Entre servicios → Trace. Dentro del código → Profiler. Dentro de la base → Query Insights."
+  }
+ ]
+}

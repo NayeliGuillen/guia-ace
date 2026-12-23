@@ -1,0 +1,1283 @@
+{
+ "lecciones": [
+  {
+   "id": "m02-l01",
+   "titulo": "La jerarquía de recursos",
+   "objetivo": "Entender dónde vive cada cosa en Google Cloud y por qué ese lugar decide permisos y reglas.",
+   "bloques": [
+    {
+     "tipo": "texto",
+     "titulo": "Cuatro niveles",
+     "parrafos": [
+      "Todo lo que creas en Google Cloud vive dentro de algo más grande. De arriba hacia abajo: **organización**, **carpetas** (folders), **proyectos** y **recursos** (una VM, un bucket).",
+      "Los permisos y las reglas que pones arriba **bajan solos** a todo lo que está debajo. A eso se le llama herencia, y es la idea más importante de esta sección."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "ruta",
+     "pasos": [
+      [
+       "Organización",
+       "Representa a la empresa. Es la raíz."
+      ],
+      [
+       "Carpeta",
+       "Agrupa proyectos: por departamento, equipo o ambiente. Es opcional."
+      ],
+      [
+       "Proyecto",
+       "Donde se crean los recursos, se activan APIs y se cobra."
+      ],
+      [
+       "Recurso",
+       "La VM, el bucket, la base de datos."
+      ]
+     ]
+    },
+    {
+     "tipo": "analogia",
+     "texto": "Piensa en un edificio de oficinas. La organización es el edificio, las carpetas son los pisos, los proyectos son las oficinas y los recursos son los muebles. Si la dirección prohíbe fumar en el edificio, la regla vale en cada oficina sin tener que pegar un letrero en cada puerta."
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Qué hace cada nivel",
+     "encabezados": [
+      "Nivel",
+      "Para qué sirve",
+      "Dato que se pregunta"
+     ],
+     "filas": [
+      [
+       "Organización",
+       "Control central: roles y políticas para toda la empresa.",
+       "Nace al usar **Cloud Identity** o **Google Workspace** con un dominio. Cada cuenta de esas tiene exactamente una organización."
+      ],
+      [
+       "Carpeta",
+       "Aplicar las mismas reglas a un grupo de proyectos.",
+       "Se pueden anidar hasta 10 niveles. Necesitan una organización."
+      ],
+      [
+       "Proyecto",
+       "Aislar recursos, permisos, cuotas y costos.",
+       "Todo recurso pertenece a un solo proyecto."
+      ],
+      [
+       "Recurso",
+       "Lo que realmente usas.",
+       "Hereda de su proyecto, y este de sus carpetas y su organización."
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Cómo suele organizarse una empresa",
+     "parrafos": [
+      "Lo más común es una carpeta por departamento y, dentro, un proyecto por aplicación **y por ambiente**: `tienda-dev`, `tienda-pruebas`, `tienda-prod`. Separar por proyecto evita que un error en desarrollo toque producción, y permite dar permisos distintos en cada uno."
+     ]
+    },
+    {
+     "tipo": "comando",
+     "id": "crear-carpeta",
+     "nombre": "Crear una carpeta",
+     "para": "Crea una carpeta dentro de la organización para agrupar proyectos.",
+     "partes": [
+      [
+       "gcloud resource-manager folders create",
+       "Crea una carpeta. Este grupo de comandos administra la jerarquía."
+      ],
+      [
+       "--display-name=Finanzas",
+       "El nombre visible. No puede repetirse dentro del mismo nivel."
+      ],
+      [
+       "--organization=123456789012",
+       "El padre: el número de la organización. Para anidarla en otra carpeta usa `--folder=NUMERO` en su lugar. Va uno de los dos, nunca ambos."
+      ]
+     ],
+     "orden": "Va antes de crear los proyectos, para que nazcan ya dentro y hereden desde el primer minuto.",
+     "salida": "Waiting for [operations/fc.5432109876] to finish...done.\nCreated [<Folder\n displayName: 'Finanzas'\n lifecycleState: ACTIVE\n name: 'folders/345678901234'\n parent: 'organizations/123456789012'>].",
+     "errores": [
+      [
+       "`PERMISSION_DENIED`",
+       "Te falta el rol Folder Creator (`roles/resourcemanager.folderCreator`) en la organización o en la carpeta padre."
+      ],
+      [
+       "No sabes el número de la organización.",
+       "Ejecuta `gcloud organizations list`."
+      ],
+      [
+       "La lista de organizaciones sale vacía.",
+       "Tu cuenta es personal y no tiene organización. En ese caso tampoco puedes usar carpetas."
+      ]
+     ],
+     "comprobar": "Ejecuta `gcloud resource-manager folders list --organization=123456789012` y busca tu carpeta.",
+     "enfoque": "detalle"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Organizaciones independientes",
+     "parrafos": [
+      "A veces una empresa necesita **otra** organización: por ejemplo, para probar políticas sin arriesgar la real, o porque una filial debe estar separada por completo. Cada organización necesita su propia cuenta de Cloud Identity o Google Workspace. Los permisos y las políticas de una no pasan a la otra.",
+      "Si solo quieres separar departamentos o ambientes, no necesitas otra organización: bastan las carpetas y los proyectos."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "aviso",
+     "nivel": "info",
+     "texto": "Una cuenta personal puede crear proyectos sin organización. Funcionan bien para aprender, pero no tienen carpetas ni un control central."
+    }
+   ],
+   "fuentes": [
+    [
+     "Jerarquía de recursos",
+     "https://docs.cloud.google.com/resource-manager/docs/cloud-platform-resource-hierarchy"
+    ],
+    [
+     "Crear y administrar carpetas",
+     "https://docs.cloud.google.com/resource-manager/docs/creating-managing-folders"
+    ],
+    [
+     "Crear y administrar la organización",
+     "https://docs.cloud.google.com/resource-manager/docs/creating-managing-organization"
+    ]
+   ]
+  },
+  {
+   "id": "m02-l02",
+   "titulo": "Crear y administrar proyectos",
+   "objetivo": "Crear un proyecto, elegirlo como activo, borrarlo y recuperarlo sin confundir sus tres identificadores.",
+   "bloques": [
+    {
+     "tipo": "tabla",
+     "titulo": "Un proyecto tiene tres identificadores",
+     "encabezados": [
+      "",
+      "Ejemplo",
+      "¿Lo eliges?",
+      "¿Cambia?"
+     ],
+     "filas": [
+      [
+       "**Nombre**",
+       "Tienda en desarrollo",
+       "Sí",
+       "Sí, cuando quieras"
+      ],
+      [
+       "**ID**",
+       "`tienda-dev-4821`",
+       "Sí, al crearlo",
+       "**Nunca**. Es único en todo el mundo"
+      ],
+      [
+       "**Número**",
+       "`345678901234`",
+       "No, lo asigna Google",
+       "Nunca"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "parrafos": [
+      "En los comandos casi siempre se escribe el **ID**. Debe tener de 6 a 30 caracteres: minúsculas, números y guiones. Empieza con una letra y no termina en guion."
+     ]
+    },
+    {
+     "tipo": "analogia",
+     "texto": "Es como abrir una cuenta en una red social. El nombre es el que se muestra y puedes cambiarlo. El ID es tu nombre de usuario: lo eliges una vez y nadie más en el mundo puede tenerlo. El número es el folio interno que usa el sistema."
+    },
+    {
+     "tipo": "comando",
+     "id": "crear-proyecto",
+     "nombre": "Crear un proyecto",
+     "para": "Crea un proyecto nuevo dentro de una carpeta.",
+     "partes": [
+      [
+       "gcloud projects create",
+       "Crea un proyecto."
+      ],
+      [
+       "tienda-dev-4821",
+       "El **ID**, no el nombre. Agregar números ayuda a que no esté ocupado."
+      ],
+      [
+       "--name=\"Tienda en desarrollo\"",
+       "El nombre visible. Lleva comillas porque tiene espacios."
+      ],
+      [
+       "--folder=345678901234",
+       "La carpeta donde nace. También puedes usar `--organization`, pero no los dos a la vez. Sin ninguno, el proyecto puede quedar fuera de la jerarquía."
+      ],
+      [
+       "--labels=ambiente=dev",
+       "Etiquetas clave=valor para organizar y separar costos. Es opcional."
+      ],
+      [
+       "--set-as-default",
+       "Lo deja como proyecto activo en tu terminal. Es opcional."
+      ]
+     ],
+     "orden": "Es el primer paso. Después se vincula la facturación, se habilitan las APIs y se crean los recursos, en ese orden: las APIs como Compute Engine exigen facturación.",
+     "salida": "Create in progress for [https://cloudresourcemanager.googleapis.com/v1/projects/tienda-dev-4821].\nWaiting for [operations/cp.7654321] to finish...done.\nEnabling service [cloudapis.googleapis.com] on project [tienda-dev-4821]...",
+     "errores": [
+      [
+       "`The project ID you specified is already in use`",
+       "Alguien en el mundo ya lo usa, o lo usó y lo borró. Prueba con otro ID."
+      ],
+      [
+       "`PERMISSION_DENIED`",
+       "Falta el rol Project Creator (`roles/resourcemanager.projectCreator`) en la carpeta o la organización."
+      ],
+      [
+       "Usar mayúsculas o guion bajo en el ID.",
+       "Solo se permiten minúsculas, números y guiones."
+      ]
+     ],
+     "comprobar": "Ejecuta `gcloud projects describe tienda-dev-4821` y revisa `lifecycleState: ACTIVE`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "proyecto-activo",
+     "nombre": "Elegir el proyecto activo",
+     "para": "Guarda qué proyecto usarán los siguientes comandos.",
+     "partes": [
+      [
+       "gcloud config set",
+       "Cambia una preferencia de gcloud en tu computadora."
+      ],
+      [
+       "project",
+       "La propiedad que cambia."
+      ],
+      [
+       "tienda-dev-4821",
+       "El **ID** del proyecto."
+      ]
+     ],
+     "orden": "Va antes de crear recursos. Para un solo comando puedes agregar `--project=ID`, que gana sobre esta preferencia.",
+     "salida": "Updated property [core/project].",
+     "errores": [
+      [
+       "Escribir el nombre en vez del ID.",
+       "gcloud lo guarda, pero los siguientes comandos fallan. Busca el ID con `gcloud projects list`."
+      ],
+      [
+       "Creer que cambia algo en la nube.",
+       "Solo cambia tu configuración local."
+      ]
+     ],
+     "comprobar": "Ejecuta `gcloud config get-value project`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Trabajar con varios proyectos",
+     "parrafos": [
+      "Una **configuración** de gcloud guarda juntos la cuenta, el proyecto, la región y la zona. Si alternas entre clientes o ambientes, crea una para cada uno y cambia con un solo comando: `gcloud config configurations create prod` y luego `gcloud config configurations activate prod`."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "borrar-proyecto",
+     "nombre": "Borrar y recuperar un proyecto",
+     "para": "Apaga un proyecto completo. Tienes 30 días para arrepentirte.",
+     "partes": [
+      [
+       "gcloud projects delete",
+       "Marca el proyecto para borrarse, con **todo** lo que tiene dentro."
+      ],
+      [
+       "tienda-dev-4821",
+       "El ID del proyecto."
+      ]
+     ],
+     "orden": "Es el último paso cuando ya no lo necesitas, y la forma más segura de no seguir pagando por un laboratorio. Para recuperarlo: `gcloud projects undelete tienda-dev-4821`.",
+     "salida": "Your project will be deleted.\nDo you want to continue (Y/n)?  y\n\nDeleted [https://cloudresourcemanager.googleapis.com/v1/projects/tienda-dev-4821].\n\nYou can undo this operation for a limited period by running the command below.\n    $ gcloud projects undelete tienda-dev-4821",
+     "errores": [
+      [
+       "Creer que el ID vuelve a estar libre.",
+       "Un ID usado no se puede reutilizar, ni siquiera por ti."
+      ],
+      [
+       "Esperar que al recuperarlo todo siga igual.",
+       "Algunos recursos pueden borrarse antes de los 30 días. Recupéralo cuanto antes y revisa la facturación."
+      ],
+      [
+       "`PERMISSION_DENIED`",
+       "Necesitas ser Owner o tener el rol Project Deleter."
+      ]
+     ],
+     "comprobar": "Ejecuta `gcloud projects describe tienda-dev-4821`: debe decir `DELETE_REQUESTED`.",
+     "enfoque": "detalle"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Mover un proyecto",
+     "parrafos": [
+      "Con `gcloud beta projects move tienda-dev-4821 --folder=345678901234` cambias el proyecto de lugar dentro de la organización. Los recursos no se apagan, pero **cambia lo que hereda**: pierde los permisos y políticas de la carpeta vieja y recibe los de la nueva. Revísalos antes.",
+      "Necesitas el rol Project Mover en el origen y en el destino."
+     ],
+     "enfoque": "detalle"
+    }
+   ],
+   "fuentes": [
+    [
+     "Crear y administrar proyectos",
+     "https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects"
+    ],
+    [
+     "Mover proyectos",
+     "https://docs.cloud.google.com/resource-manager/docs/moving-projects-folders"
+    ],
+    [
+     "gcloud projects create",
+     "https://docs.cloud.google.com/sdk/gcloud/reference/projects/create"
+    ],
+    [
+     "Configuraciones de gcloud",
+     "https://docs.cloud.google.com/sdk/docs/configurations"
+    ]
+   ]
+  },
+  {
+   "id": "m02-l03",
+   "titulo": "Habilitar APIs",
+   "objetivo": "Activar los servicios que un proyecto necesita y reconocer el error cuando falta uno.",
+   "bloques": [
+    {
+     "tipo": "texto",
+     "titulo": "Por qué hay que habilitarlas",
+     "parrafos": [
+      "Cada servicio de Google Cloud se usa a través de una **API**: una puerta por la que gcloud, la consola y tus programas le hacen pedidos. En un proyecto nuevo, la mayoría de esas puertas están cerradas. Habilitar la API la abre **en ese proyecto**.",
+      "Si algo funciona en un proyecto y en otro no, lo primero que se revisa es si la API está habilitada en ambos."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "Es como contratar el agua en una casa nueva. La tubería ya llega a la calle, pero alguien debe abrir la llave de esa casa. Abrirla no cuesta: pagas cuando la usas."
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Nombres que conviene reconocer",
+     "encabezados": [
+      "Servicio",
+      "API"
+     ],
+     "filas": [
+      [
+       "Compute Engine",
+       "`compute.googleapis.com`"
+      ],
+      [
+       "Google Kubernetes Engine",
+       "`container.googleapis.com`"
+      ],
+      [
+       "Cloud Run",
+       "`run.googleapis.com`"
+      ],
+      [
+       "Cloud SQL",
+       "`sqladmin.googleapis.com`"
+      ],
+      [
+       "Cloud Asset Inventory",
+       "`cloudasset.googleapis.com`"
+      ],
+      [
+       "Cloud Billing",
+       "`cloudbilling.googleapis.com`"
+      ]
+     ],
+     "enfoque": "detalle"
+    },
+    {
+     "tipo": "comando",
+     "id": "habilitar-api",
+     "nombre": "Habilitar una o varias APIs",
+     "para": "Activa servicios en un proyecto.",
+     "partes": [
+      [
+       "gcloud services enable",
+       "Habilita servicios."
+      ],
+      [
+       "compute.googleapis.com",
+       "La API de Compute Engine."
+      ],
+      [
+       "run.googleapis.com",
+       "Otra API. Puedes escribir varias separadas por espacios."
+      ],
+      [
+       "--project=tienda-dev-4821",
+       "En qué proyecto. Si no lo escribes, usa el activo."
+      ]
+     ],
+     "orden": "Va después de vincular la facturación y antes de crear recursos.",
+     "salida": "Operation \"operations/acf.p2-345678901234-ab12cd34\" finished successfully.",
+     "errores": [
+      [
+       "`Billing account for project is not found`",
+       "Compute Engine y otras APIs exigen facturación. Vincúlala primero."
+      ],
+      [
+       "`PERMISSION_DENIED`",
+       "Falta el rol Service Usage Admin (`roles/serviceusage.serviceUsageAdmin`), Editor u Owner."
+      ],
+      [
+       "La acabas de habilitar y sigue fallando.",
+       "Espera unos minutos: el cambio tarda en llegar a todos los sistemas."
+      ]
+     ],
+     "comprobar": "Ejecuta `gcloud services list --enabled --project=tienda-dev-4821`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "listar-api",
+     "nombre": "Ver qué APIs hay",
+     "para": "Muestra las habilitadas o busca el nombre de una disponible.",
+     "partes": [
+      [
+       "gcloud services list",
+       "Lista servicios."
+      ],
+      [
+       "--available",
+       "Todas las que podrías habilitar. Usa `--enabled` para ver solo las activas, que es lo normal."
+      ],
+      [
+       "--filter=\"name:run\"",
+       "Deja solo los nombres que contienen `run`. Es opcional."
+      ]
+     ],
+     "orden": "Úsalo cuando no recuerdas el nombre exacto de la API.",
+     "salida": "NAME                 TITLE\nrun.googleapis.com   Cloud Run Admin API",
+     "errores": [
+      [
+       "La lista es enorme.",
+       "Usa `--filter` para acotarla."
+      ],
+      [
+       "La API no aparece en `--enabled`.",
+       "No está habilitada en este proyecto. Revisa también que sea el proyecto correcto."
+      ]
+     ],
+     "comprobar": "El nombre de la primera columna es el que se escribe en `gcloud services enable`.",
+     "enfoque": "detalle"
+    },
+    {
+     "tipo": "aviso",
+     "nivel": "alerta",
+     "texto": "Deshabilitar una API con `gcloud services disable` puede romper lo que depende de ella. Si otros servicios la usan, gcloud se detiene y pide `--force`. No lo uses sin revisar qué se va a apagar."
+    }
+   ],
+   "fuentes": [
+    [
+     "Habilitar y deshabilitar servicios",
+     "https://docs.cloud.google.com/service-usage/docs/enable-disable"
+    ],
+    [
+     "gcloud services enable",
+     "https://docs.cloud.google.com/sdk/gcloud/reference/services/enable"
+    ]
+   ]
+  },
+  {
+   "id": "m02-l04",
+   "titulo": "Dar roles en un proyecto",
+   "objetivo": "Dar a cada persona solo los permisos que necesita y revisar quién tiene acceso.",
+   "bloques": [
+    {
+     "tipo": "texto",
+     "titulo": "Quién, qué y dónde",
+     "parrafos": [
+      "**IAM** (Identity and Access Management) responde tres preguntas: **quién** (un usuario, un grupo o una cuenta de servicio), **qué puede hacer** (un rol) y **dónde** (organización, carpeta, proyecto o recurso).",
+      "Un **rol** es un paquete de permisos. No se dan permisos sueltos: se da un rol que los contiene. El módulo de IAM lo verá más a fondo; aquí aprendes lo necesario para configurar un proyecto."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Tres clases de roles",
+     "encabezados": [
+      "Clase",
+      "Ejemplo",
+      "Cuándo"
+     ],
+     "filas": [
+      [
+       "Básicos",
+       "Owner, Editor, Viewer",
+       "Casi nunca en producción: abarcan demasiado."
+      ],
+      [
+       "Predefinidos",
+       "`roles/compute.instanceAdmin.v1`",
+       "**Lo normal.** Google los mantiene y son por servicio."
+      ],
+      [
+       "Personalizados",
+       "`organizations/123456789012/roles/operador`",
+       "Cuando ningún predefinido se ajusta."
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "Un rol es un juego de llaves. Owner es el llavero completo, con la llave para cambiar cerraduras. Si alguien solo riega las plantas, dale la llave del jardín."
+    },
+    {
+     "tipo": "aviso",
+     "nivel": "info",
+     "texto": "**Mínimo privilegio**: da el rol más pequeño que permita hacer el trabajo, en el nivel más bajo que sirva. En el examen, cuando dos opciones funcionan, suele ganar la de menos permisos. Además, da roles a **grupos**, no a personas una por una."
+    },
+    {
+     "tipo": "comando",
+     "id": "dar-rol",
+     "nombre": "Dar un rol",
+     "para": "Agrega una persona o un grupo a un rol en el proyecto.",
+     "partes": [
+      [
+       "gcloud projects add-iam-policy-binding",
+       "Agrega un vínculo entre alguien y un rol, sin tocar los demás."
+      ],
+      [
+       "tienda-dev-4821",
+       "El proyecto donde vale."
+      ],
+      [
+       "--member=group:devs@example.com",
+       "A quién. El prefijo dice qué es: `user:`, `group:`, `serviceAccount:` o `domain:`."
+      ],
+      [
+       "--role=roles/compute.viewer",
+       "Qué rol. Los predefinidos empiezan con `roles/`."
+      ]
+     ],
+     "orden": "El grupo y el proyecto deben existir antes. Haz esto antes de avisarle al equipo que ya puede entrar.",
+     "salida": "Updated IAM policy for project [tienda-dev-4821].\nbindings:\n- members:\n  - group:devs@example.com\n  role: roles/compute.viewer\netag: BwXyZ123abc=\nversion: 1",
+     "errores": [
+      [
+       "Olvidar el prefijo `user:` o `group:`.",
+       "gcloud no sabe qué clase de cuenta es y rechaza el comando."
+      ],
+      [
+       "Usar `set-iam-policy` para agregar a una persona.",
+       "Ese comando **reemplaza toda** la política. Si el archivo está incompleto, quitas accesos a los demás."
+      ],
+      [
+       "El rol se dio y la persona sigue sin acceso.",
+       "Espera un par de minutos, o revisa que sea la cuenta y el proyecto correctos."
+      ]
+     ],
+     "comprobar": "Ejecuta `gcloud projects get-iam-policy tienda-dev-4821` y busca al grupo.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Herencia: se suma, no se resta",
+     "parrafos": [
+      "Si alguien es Editor en la carpeta y Viewer en el proyecto, en ese proyecto es **Editor**: los roles se suman. No puedes quitar en un proyecto lo que se dio arriba dándole un rol menor. Hay que quitarlo donde se dio, o usar una **política de denegación** (deny policy)."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Quitar un rol",
+     "parrafos": [
+      "Se quita con `gcloud projects remove-iam-policy-binding`, con los mismos `--member` y `--role`. Si el acceso viene de una carpeta, aquí no aparece: revisa los niveles de arriba."
+     ],
+     "enfoque": "detalle"
+    }
+   ],
+   "fuentes": [
+    [
+     "Descripción general de IAM",
+     "https://docs.cloud.google.com/iam/docs/overview"
+    ],
+    [
+     "Administrar el acceso",
+     "https://docs.cloud.google.com/iam/docs/granting-changing-revoking-access"
+    ],
+    [
+     "Usar IAM de forma segura",
+     "https://docs.cloud.google.com/iam/docs/using-iam-securely"
+    ]
+   ]
+  },
+  {
+   "id": "m02-l05",
+   "titulo": "Políticas de la organización",
+   "objetivo": "Poner límites a lo que se puede configurar, sin importar qué permisos tenga cada persona.",
+   "bloques": [
+    {
+     "tipo": "texto",
+     "titulo": "IAM dice quién; la política dice qué",
+     "parrafos": [
+      "**IAM** decide quién puede crear una VM. Una **política de organización** (organization policy) decide cómo pueden ser las VMs: por ejemplo, en qué países o si pueden tener IP pública. Aunque alguien sea Owner, no puede saltársela mientras esté activa.",
+      "Cada límite posible se llama **restricción** (constraint). Tú eliges la restricción y le das un valor."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "IAM es la licencia de conducir: dice quién puede manejar. La política de organización es el límite de velocidad: vale para todos, incluso para quien tiene la mejor licencia."
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Restricciones que conviene reconocer",
+     "encabezados": [
+      "Restricción",
+      "Qué limita"
+     ],
+     "filas": [
+      [
+       "`gcp.resourceLocations`",
+       "En qué regiones o países se pueden crear recursos."
+      ],
+      [
+       "`compute.vmExternalIpAccess`",
+       "Qué VMs pueden tener IP externa."
+      ],
+      [
+       "`iam.allowedPolicyMemberDomains`",
+       "De qué dominios pueden ser las cuentas a las que das roles."
+      ],
+      [
+       "`iam.disableServiceAccountKeyCreation`",
+       "Impide crear llaves de cuentas de servicio."
+      ],
+      [
+       "`compute.requireOsLogin`",
+       "Obliga a usar OS Login para entrar a las VMs."
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "ver-politica",
+     "nombre": "Ver qué política vale en un proyecto",
+     "para": "Muestra el resultado final, con lo heredado incluido.",
+     "partes": [
+      [
+       "gcloud org-policies describe",
+       "Muestra una política."
+      ],
+      [
+       "gcp.resourceLocations",
+       "La restricción que quieres revisar."
+      ],
+      [
+       "--project=tienda-dev-4821",
+       "Dónde la revisas. También puede ser `--folder` u `--organization`."
+      ],
+      [
+       "--effective",
+       "Muestra lo que **realmente vale**, sumando lo que viene de arriba. Sin este flag solo ves lo definido en ese punto."
+      ]
+     ],
+     "orden": "Úsalo antes de cambiar algo, y cuando un recurso no se deja crear.",
+     "salida": "name: projects/345678901234/policies/gcp.resourceLocations\nspec:\n  rules:\n  - values:\n      allowedValues:\n      - in:us-locations",
+     "errores": [
+      [
+       "Dice que no encuentra la política.",
+       "No está definida en ese nivel. Agrega `--effective`."
+      ],
+      [
+       "`SERVICE_DISABLED`",
+       "Habilita `orgpolicy.googleapis.com`."
+      ]
+     ],
+     "comprobar": "Compara `allowedValues` con la región que intentas usar.",
+     "enfoque": "detalle"
+    },
+    {
+     "tipo": "comando",
+     "id": "aplicar-politica",
+     "nombre": "Aplicar una política",
+     "para": "Crea o reemplaza una política a partir de un archivo YAML.",
+     "partes": [
+      [
+       "gcloud org-policies set-policy",
+       "Aplica la política descrita en un archivo."
+      ],
+      [
+       "ubicaciones.yaml",
+       "El archivo. Su campo `name` ya dice dónde se aplica y qué restricción usa, por eso no hay flag de proyecto."
+      ]
+     ],
+     "orden": "Primero escribe el archivo. Pruébala en un proyecto de ensayo antes de ponerla en la organización.",
+     "salida": "Created policy [organizations/123456789012/policies/gcp.resourceLocations].\nname: organizations/123456789012/policies/gcp.resourceLocations\nspec:\n  rules:\n  - values:\n      allowedValues:\n      - in:us-locations",
+     "errores": [
+      [
+       "`PERMISSION_DENIED`, aunque eres Owner del proyecto.",
+       "Necesitas Organization Policy Administrator (`roles/orgpolicy.policyAdmin`), que se da en la organización."
+      ],
+      [
+       "El YAML no se acepta.",
+       "Revisa la sangría y que `name` tenga la forma `organizations/NUMERO/policies/RESTRICCION`."
+      ]
+     ],
+     "comprobar": "Ejecuta `gcloud org-policies list --organization=123456789012`.",
+     "enfoque": "detalle"
+    },
+    {
+     "tipo": "salida",
+     "texto": "# ubicaciones.yaml\nname: organizations/123456789012/policies/gcp.resourceLocations\nspec:\n  rules:\n  - values:\n      allowedValues:\n      - in:us-locations",
+     "enfoque": "detalle"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Dos detalles que se preguntan",
+     "parrafos": [
+      "**No suelen ser retroactivas.** Si prohíbes IPs externas hoy, las VMs que ya las tienen siguen igual: quedan en violación y debes corregirlas tú. La restricción solo frena lo nuevo.",
+      "**Se heredan, y un nivel inferior puede cambiarlas** si quien lo administra tiene el rol de políticas. Así se hacen excepciones: la regla en la organización y una política distinta en el único proyecto que lo necesita."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "aviso",
+     "nivel": "info",
+     "texto": "Las organizaciones creadas desde el 3 de mayo de 2024 ya traen varias restricciones activas, como bloquear la creación de llaves de cuentas de servicio y limitar los dominios. Si un tutorial viejo falla en una empresa nueva, puede ser por eso."
+    }
+   ],
+   "fuentes": [
+    [
+     "Introducción a las políticas de organización",
+     "https://docs.cloud.google.com/organization-policy/overview"
+    ],
+    [
+     "Lista de restricciones",
+     "https://docs.cloud.google.com/organization-policy/reference/org-policy-constraints"
+    ],
+    [
+     "Restricciones activas por defecto",
+     "https://docs.cloud.google.com/resource-manager/docs/secure-by-default-organizations"
+    ]
+   ]
+  },
+  {
+   "id": "m02-l06",
+   "titulo": "Usuarios, grupos e identidades",
+   "objetivo": "Saber de dónde salen las cuentas de una empresa y elegir entre sincronizar o federar.",
+   "bloques": [
+    {
+     "tipo": "texto",
+     "titulo": "Google Cloud no crea usuarios",
+     "parrafos": [
+      "IAM da permisos a cuentas que **ya existen**. En una empresa, esas cuentas viven en **Cloud Identity** o en **Google Workspace**. Ambos administran usuarios y grupos; Workspace incluye además Gmail, Drive y el resto. Se administran en la consola de administración (`admin.google.com`), no en la de Google Cloud."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "Cloud Identity es la oficina de Recursos Humanos: da de alta a las personas y les entrega su gafete. IAM es seguridad: decide qué puertas abre cada gafete."
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Tres formas de tener usuarios",
+     "encabezados": [
+      "Situación",
+      "Solución",
+      "Qué hace"
+     ],
+     "filas": [
+      [
+       "Empresa pequeña, sin directorio",
+       "Cloud Identity, a mano o con un archivo CSV",
+       "Creas usuarios y grupos en la consola de administración."
+      ],
+      [
+       "Ya usa Active Directory o LDAP y quiere cuentas de Google",
+       "**Google Cloud Directory Sync** (GCDS)",
+       "Copia usuarios y grupos hacia Google. Es de una sola vía: nunca cambia tu directorio."
+      ],
+      [
+       "Ya usa otro proveedor (Microsoft Entra ID, Okta) y **no** quiere crear cuentas de Google",
+       "**Workforce Identity Federation**",
+       "Las personas entran con su cuenta de siempre. No copia nada."
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "aviso",
+     "nivel": "info",
+     "texto": "No confundas **Workforce** Identity Federation, para personas, con **Workload** Identity Federation, para programas que corren fuera de Google Cloud."
+    },
+    {
+     "tipo": "comando",
+     "id": "crear-grupo",
+     "nombre": "Crear un grupo",
+     "para": "Crea un grupo al que luego le darás roles.",
+     "partes": [
+      [
+       "gcloud identity groups create",
+       "Crea un grupo en Cloud Identity."
+      ],
+      [
+       "devs@example.com",
+       "El correo del grupo. Debe ser de un dominio de tu organización."
+      ],
+      [
+       "--organization=example.com",
+       "La organización: su dominio o su número."
+      ],
+      [
+       "--display-name=Desarrolladores",
+       "El nombre visible. Es opcional."
+      ]
+     ],
+     "orden": "Primero creas el grupo, luego agregas personas y al final le das roles con IAM.",
+     "salida": "Created group [devs@example.com].",
+     "errores": [
+      [
+       "`PERMISSION_DENIED`",
+       "Hace falta ser administrador de grupos en la consola de administración. Un rol de proyecto no basta."
+      ],
+      [
+       "`SERVICE_DISABLED`",
+       "Habilita `cloudidentity.googleapis.com`."
+      ]
+     ],
+     "comprobar": "Ejecuta `gcloud identity groups describe devs@example.com`.",
+     "enfoque": "detalle"
+    },
+    {
+     "tipo": "comando",
+     "id": "agregar-miembro",
+     "nombre": "Agregar una persona al grupo",
+     "para": "Suma a alguien, que recibe al instante los roles del grupo.",
+     "partes": [
+      [
+       "gcloud identity groups memberships add",
+       "Agrega un miembro."
+      ],
+      [
+       "--group-email=devs@example.com",
+       "El grupo."
+      ],
+      [
+       "--member-email=ana@example.com",
+       "La persona. También puede ser otro grupo."
+      ]
+     ],
+     "orden": "Va después de crear el grupo. Para una baja, usa `memberships delete` con los mismos flags.",
+     "salida": "Created membership [ana@example.com] in group [devs@example.com].",
+     "errores": [
+      [
+       "La persona no existe en Cloud Identity.",
+       "Créala primero en la consola de administración o sincronízala."
+      ]
+     ],
+     "comprobar": "Ejecuta `gcloud identity groups memberships list --group-email=devs@example.com`.",
+     "enfoque": "detalle"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "La cuenta más poderosa",
+     "parrafos": [
+      "El **super admin** de Cloud Identity o Workspace controla las cuentas de toda la empresa y puede recuperar la organización. No se usa para el trabajo diario: se protege con verificación en dos pasos y se nombra a otra persona como Organization Administrator."
+     ],
+     "enfoque": "examen"
+    }
+   ],
+   "fuentes": [
+    [
+     "Cloud Identity y la organización",
+     "https://docs.cloud.google.com/resource-manager/docs/creating-managing-organization"
+    ],
+    [
+     "Google Cloud Directory Sync",
+     "https://support.google.com/a/answer/106368"
+    ],
+    [
+     "Workforce Identity Federation",
+     "https://docs.cloud.google.com/iam/docs/workforce-identity-federation"
+    ],
+    [
+     "Prácticas para super administradores",
+     "https://docs.cloud.google.com/resource-manager/docs/super-admin-best-practices"
+    ]
+   ]
+  },
+  {
+   "id": "m02-l07",
+   "titulo": "Cuotas y ubicaciones",
+   "objetivo": "Distinguir cuota de falta de capacidad, pedir aumentos y confirmar que un producto existe en tu región.",
+   "bloques": [
+    {
+     "tipo": "texto",
+     "titulo": "Qué es una cuota",
+     "parrafos": [
+      "Una **cuota** es un tope a lo que un proyecto puede usar. Evita que un error o un ataque dispare la factura, y protege a los demás clientes. Hay dos clases:"
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "tabla",
+     "encabezados": [
+      "Clase",
+      "Ejemplo",
+      "Si la alcanzas"
+     ],
+     "filas": [
+      [
+       "**De asignación**",
+       "24 CPUs en `us-central1`",
+       "Pide un aumento, libera recursos o usa otra región."
+      ],
+      [
+       "**De tasa**",
+       "Solicitudes por minuto a una API",
+       "Espera y reintenta cada vez más despacio (exponential backoff). Se recupera sola."
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "La cuota de asignación es el cupo de un estacionamiento: si está lleno, alguien debe salir o hay que ampliarlo. La de tasa es la barrera de entrada: solo pasan unos cuantos coches por minuto, y basta esperar."
+    },
+    {
+     "tipo": "texto",
+     "parrafos": [
+      "También hay **límites del sistema**, que son fijos: no se pueden aumentar. Antes de pedir un aumento, confirma cuál es tu caso."
+     ]
+    },
+    {
+     "tipo": "comando",
+     "id": "ver-cuota",
+     "nombre": "Ver las cuotas de una región",
+     "para": "Muestra cuánto puedes usar y cuánto llevas.",
+     "partes": [
+      [
+       "gcloud compute regions describe",
+       "Muestra los datos de una región para tu proyecto, incluidas sus cuotas."
+      ],
+      [
+       "us-central1",
+       "La región. Casi todas las cuotas de Compute Engine son por región."
+      ],
+      [
+       "--project=tienda-dev-4821",
+       "El proyecto. Las cuotas se cuentan por proyecto."
+      ]
+     ],
+     "orden": "Revísalas antes de un evento grande o de crear un grupo con muchas VMs.",
+     "salida": "name: us-central1\nquotas:\n- limit: 24.0\n  metric: CPUS\n  usage: 20.0\n- limit: 8.0\n  metric: IN_USE_ADDRESSES\n  usage: 3.0",
+     "errores": [
+      [
+       "Buscas una cuota global y no aparece.",
+       "Esas se ven con `gcloud compute project-info describe`."
+      ],
+      [
+       "`SERVICE_DISABLED`",
+       "Habilita la API de Compute Engine."
+      ]
+     ],
+     "comprobar": "Resta `usage` a `limit`: eso es lo que todavía puedes crear.",
+     "enfoque": "detalle"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Pedir un aumento",
+     "parrafos": [
+      "En la consola: **IAM y administración → Cuotas y límites del sistema**. Filtra por el servicio, la métrica y la región, selecciónala y elige editar. Casi siempre se pide **por proyecto**. Hazlo con días de anticipación, porque puede requerir revisión. Necesitas un rol como Quota Administrator."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Parecen lo mismo, pero no lo son",
+     "encabezados": [
+      "Mensaje",
+      "Qué significa",
+      "Qué haces"
+     ],
+     "filas": [
+      [
+       "`Quota 'CPUS' exceeded. Limit: 24.0 in region us-central1`",
+       "**Tu proyecto** llegó a su tope.",
+       "Pide un aumento o usa otra región."
+      ],
+      [
+       "`ZONE_RESOURCE_POOL_EXHAUSTED`",
+       "**La zona** no tiene máquinas de ese tipo ahora. Tu cuota está bien.",
+       "Prueba otra zona, otro tipo de máquina o más tarde."
+      ],
+      [
+       "`429` o `RATE_LIMIT_EXCEEDED`",
+       "Hiciste demasiadas solicitudes por minuto.",
+       "Reintenta con esperas crecientes."
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Verificar que un producto existe en tu región",
+     "parrafos": [
+      "No todos los productos están en todas las regiones, ni todos los tipos de máquina en todas las zonas. Compruébalo **antes** de diseñar: en la [página de ubicaciones](https://cloud.google.com/about/locations) por producto, o con gcloud: `gcloud compute zones list` y `gcloud compute accelerator-types list` para GPUs."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "maquinas-zona",
+     "nombre": "Ver tipos de máquina en una zona",
+     "para": "Confirma que el tamaño que quieres existe donde lo quieres.",
+     "partes": [
+      [
+       "gcloud compute machine-types list",
+       "Lista tipos de máquina."
+      ],
+      [
+       "--zones=southamerica-west1-a",
+       "Solo esa zona. Observa la **s**: acepta varias, separadas por comas."
+      ],
+      [
+       "--filter=\"name:n2-standard\"",
+       "Solo los nombres que contienen ese texto. Es opcional."
+      ]
+     ],
+     "orden": "Va antes de crear la VM o la plantilla.",
+     "salida": "NAME            ZONE                  CPUS  MEMORY_GB  DEPRECATED\nn2-standard-2   southamerica-west1-a  2     8.00\nn2-standard-4   southamerica-west1-a  4     16.00",
+     "errores": [
+      [
+       "Usar `--zone`.",
+       "Este comando lleva `--zones`, en plural."
+      ],
+      [
+       "La lista sale vacía.",
+       "Ese tipo no existe en la zona. Prueba otra de la misma región."
+      ]
+     ],
+     "comprobar": "Si el tipo aparece en la lista, puedes usarlo en esa zona.",
+     "enfoque": "detalle"
+    }
+   ],
+   "fuentes": [
+    [
+     "Descripción general de cuotas",
+     "https://docs.cloud.google.com/docs/quotas/overview"
+    ],
+    [
+     "Ver y administrar cuotas",
+     "https://docs.cloud.google.com/docs/quotas/view-manage"
+    ],
+    [
+     "Regiones y zonas",
+     "https://docs.cloud.google.com/compute/docs/regions-zones"
+    ],
+    [
+     "Ubicaciones por producto",
+     "https://cloud.google.com/about/locations"
+    ]
+   ]
+  },
+  {
+   "id": "m02-l08",
+   "titulo": "Inventario, monitoreo y herramientas",
+   "objetivo": "Encontrar cualquier recurso de la empresa y dejar listas las herramientas para observarla.",
+   "bloques": [
+    {
+     "tipo": "texto",
+     "titulo": "Cloud Asset Inventory",
+     "parrafos": [
+      "Guarda la **lista de todos tus recursos y permisos**, de todos los proyectos. Sirve para buscar, exportar y ver cómo estaba algo en el pasado. El historial de cambios llega hasta **35 días**."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "Es el inventario de una biblioteca con muchas sucursales. En lugar de llamar a cada una para preguntar por un libro, lo buscas en un solo catálogo."
+    },
+    {
+     "tipo": "comando",
+     "id": "buscar-recursos",
+     "nombre": "Buscar recursos en toda la organización",
+     "para": "Encuentra todas las VMs, sin entrar proyecto por proyecto.",
+     "partes": [
+      [
+       "gcloud asset search-all-resources",
+       "Busca en el inventario."
+      ],
+      [
+       "--scope=organizations/123456789012",
+       "Dónde buscar. También puede ser `folders/NUMERO` o `projects/ID`."
+      ],
+      [
+       "--asset-types=compute.googleapis.com/Instance",
+       "Qué clase de recurso. Aquí, VMs."
+      ],
+      [
+       "--query=\"location:us-central1\"",
+       "Condición extra. Es opcional."
+      ]
+     ],
+     "orden": "Antes habilita `cloudasset.googleapis.com` en el proyecto desde el que consultas.",
+     "salida": "---\nassetType: compute.googleapis.com/Instance\ndisplayName: web-1\nlocation: us-central1-a\nname: //compute.googleapis.com/projects/tienda-dev-4821/zones/us-central1-a/instances/web-1",
+     "errores": [
+      [
+       "`SERVICE_DISABLED`",
+       "Habilita la API de Cloud Asset Inventory."
+      ],
+      [
+       "`PERMISSION_DENIED`",
+       "Falta el rol Cloud Asset Viewer (`roles/cloudasset.viewer`) **en el nivel que buscas**, no solo en un proyecto."
+      ],
+      [
+       "Un recurso recién creado no aparece.",
+       "El inventario tarda un poco en actualizarse."
+      ]
+     ],
+     "comprobar": "Compara con `gcloud compute instances list` en uno de los proyectos.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Buscar permisos y exportar",
+     "parrafos": [
+      "`gcloud asset search-all-iam-policies --scope=organizations/123456789012 --query=\"policy:ana@example.com\"` muestra en qué lugares tiene roles Ana. Muy útil cuando alguien deja la empresa.",
+      "`gcloud asset export` guarda una foto completa en Cloud Storage o BigQuery, para analizarla o entregarla en una auditoría."
+     ],
+     "enfoque": "detalle"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Gemini Cloud Assist",
+     "parrafos": [
+      "Es el asistente de IA dentro de la consola. Le preguntas en lenguaje normal, por ejemplo “¿qué VMs no se usan?” o “¿por qué falla este servicio?”. Ayuda a diseñar, analizar recursos y encontrar fallas. Solo ve lo que **tus permisos** permiten, y conviene comprobar lo que responde."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Google Cloud Observability",
+     "parrafos": [
+      "Es la familia de productos para saber qué ocurre: **Cloud Logging** (registros), **Cloud Monitoring** (métricas y alertas), **Cloud Trace** (dónde se tarda una solicitud) y **Cloud Profiler** (qué parte del código gasta más). Muchos datos llegan solos; para ver la **memoria** de una VM necesitas instalar el **Ops Agent**."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Ver varios proyectos juntos",
+     "parrafos": [
+      "Cada proyecto tiene un **metrics scope**: la lista de proyectos cuyas métricas puede mostrar. Al principio solo se ve a sí mismo. Para un tablero de toda la empresa, crea un proyecto dedicado y agrégale los demás. Así no mezclas el monitoreo con una aplicación."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "metrics-scope",
+     "nombre": "Agregar un proyecto al monitoreo central",
+     "para": "Hace que un proyecto vea las métricas de otro.",
+     "partes": [
+      [
+       "gcloud beta monitoring metrics-scopes create",
+       "Agrega un proyecto al metrics scope. Está en `beta`."
+      ],
+      [
+       "projects/tienda-dev-4821",
+       "El proyecto que quieres **observar**."
+      ],
+      [
+       "--project=monitoreo-central-77",
+       "El proyecto que **observa**, el del tablero."
+      ]
+     ],
+     "orden": "Crea primero el proyecto central. Las alertas y los tableros se guardan en él.",
+     "salida": "Created monitored project [locations/global/metricsScopes/456789012345/projects/345678901234].",
+     "errores": [
+      [
+       "Invertir los proyectos.",
+       "El que observa va en `--project`."
+      ],
+      [
+       "`PERMISSION_DENIED`",
+       "Necesitas Monitoring Admin en los dos proyectos."
+      ]
+     ],
+     "comprobar": "En el proyecto central, abre Metrics Explorer y busca datos del otro.",
+     "enfoque": "detalle"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Herramientas de redes",
+     "parrafos": [
+      "**Network Intelligence Center** reúne lo necesario para entender la red. **Connectivity Tests** dice si un paquete puede llegar de un punto a otro y qué regla lo bloquea. **Network Topology** dibuja la red, y **Firewall Insights** señala reglas que sobran."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Labels y tags no son lo mismo",
+     "encabezados": [
+      "",
+      "Labels",
+      "Tags"
+     ],
+     "filas": [
+      [
+       "Para qué",
+       "Organizar, filtrar y **separar costos**",
+       "**Aplicar condiciones** en IAM, políticas de organización y firewall"
+      ],
+      [
+       "¿Se heredan?",
+       "No",
+       "Sí"
+      ],
+      [
+       "¿Quién los crea?",
+       "Quien puede editar el recurso",
+       "Se definen en la organización o el proyecto, con permisos propios"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "aviso",
+     "nivel": "alerta",
+     "texto": "Los **network tags** de una VM, como `web-lb`, son otra cosa: simples etiquetas de texto para reglas de firewall de VPC. No los confundas con los tags de esta tabla."
+    }
+   ],
+   "fuentes": [
+    [
+     "Cloud Asset Inventory",
+     "https://docs.cloud.google.com/asset-inventory/docs/overview"
+    ],
+    [
+     "Metrics scopes",
+     "https://docs.cloud.google.com/monitoring/settings"
+    ],
+    [
+     "Gemini Cloud Assist",
+     "https://docs.cloud.google.com/cloud-assist/overview"
+    ],
+    [
+     "Labels y tags",
+     "https://docs.cloud.google.com/resource-manager/docs/tags/tags-overview"
+    ],
+    [
+     "Network Intelligence Center",
+     "https://docs.cloud.google.com/network-intelligence-center/docs/overview"
+    ]
+   ]
+  }
+ ]
+}

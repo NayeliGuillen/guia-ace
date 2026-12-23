@@ -1,0 +1,740 @@
+{
+ "lecciones": [
+  {
+   "id": "m05-l01",
+   "titulo": "Las piezas de Kubernetes",
+   "objetivo": "Entender clúster, nodo, Pod, Deployment y Service antes de escribir comandos.",
+   "bloques": [
+    {
+     "tipo": "texto",
+     "titulo": "Qué problema resuelve",
+     "parrafos": [
+      "Con pocos contenedores puedes vigilarlos a mano. Con cientos, necesitas algo que los reparta entre máquinas, reemplace los que fallan y cree más cuando hay tráfico. Eso hace **Kubernetes**. **GKE** (Google Kubernetes Engine) es Kubernetes administrado por Google.",
+      "La idea central: tú **declaras lo que quieres** (“3 copias de la web”) y Kubernetes trabaja sin parar para que sea verdad."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Las piezas",
+     "encabezados": [
+      "Pieza",
+      "Qué es"
+     ],
+     "filas": [
+      [
+       "**Clúster**",
+       "El conjunto completo: el plano de control y los nodos."
+      ],
+      [
+       "**Plano de control**",
+       "El cerebro. Decide y vigila. Google lo administra."
+      ],
+      [
+       "**Nodo**",
+       "Una VM donde corren los contenedores."
+      ],
+      [
+       "**Pod**",
+       "La unidad más pequeña: uno o varios contenedores juntos. Es temporal y su IP cambia."
+      ],
+      [
+       "**Deployment**",
+       "Mantiene un número de Pods iguales. Los reemplaza si fallan y hace actualizaciones."
+      ],
+      [
+       "**Service**",
+       "Una dirección fija que reparte tráfico entre los Pods."
+      ],
+      [
+       "**Namespace**",
+       "Una separación lógica dentro del clúster, por ejemplo por equipo."
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "Imagina un restaurante. El clúster es el local, los nodos son las cocinas y los Pods son los cocineros. El Deployment es el gerente que dice “siempre 3 cocineros” y contrata a otro si uno se va. El Service es el mesero: el cliente siempre habla con él, sin importar quién cocine hoy."
+    },
+    {
+     "tipo": "ruta",
+     "pasos": [
+      [
+       "Cliente",
+       "Pide a una dirección fija."
+      ],
+      [
+       "Service",
+       "Elige un Pod sano."
+      ],
+      [
+       "Pod",
+       "Tu contenedor responde."
+      ],
+      [
+       "Nodo",
+       "La máquina donde corre el Pod."
+      ]
+     ]
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Otros objetos",
+     "encabezados": [
+      "Objeto",
+      "Para qué"
+     ],
+     "filas": [
+      [
+       "**StatefulSet**",
+       "Aplicaciones con datos: cada Pod tiene nombre fijo y su propio disco. Ejemplo: una base de datos."
+      ],
+      [
+       "**DaemonSet**",
+       "Un Pod en **cada** nodo. Ejemplo: un agente de registros."
+      ],
+      [
+       "**Job / CronJob**",
+       "Tareas que terminan, una vez o con horario."
+      ],
+      [
+       "**ConfigMap / Secret**",
+       "Configuración y datos sensibles, separados de la imagen."
+      ],
+      [
+       "**Ingress / Gateway**",
+       "Entrada HTTP(S) desde internet hacia varios Services."
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "aviso",
+     "nivel": "info",
+     "texto": "No crees Pods sueltos en producción. Si un Pod suelto muere, nadie lo reemplaza. Un Deployment sí lo hace."
+    }
+   ],
+   "fuentes": [
+    [
+     "Arquitectura de un clúster",
+     "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-architecture"
+    ],
+    [
+     "Pods",
+     "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/pod"
+    ],
+    [
+     "Deployments",
+     "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/deployment"
+    ],
+    [
+     "Services",
+     "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/service"
+    ]
+   ]
+  },
+  {
+   "id": "m05-l02",
+   "titulo": "Crear un clúster",
+   "objetivo": "Elegir entre Autopilot y Standard, zonal y regional, público y privado, y crearlo.",
+   "bloques": [
+    {
+     "tipo": "tabla",
+     "titulo": "Autopilot o Standard",
+     "encabezados": [
+      "",
+      "Autopilot",
+      "Standard"
+     ],
+     "filas": [
+      [
+       "Quién administra los nodos",
+       "Google",
+       "Tú"
+      ],
+      [
+       "Qué pagas",
+       "Lo que **piden** tus Pods (en general)",
+       "Los nodos, se usen o no"
+      ],
+      [
+       "Alcance",
+       "Siempre regional",
+       "Zonal o regional"
+      ],
+      [
+       "Elígelo cuando",
+       "Quieres menos trabajo. Es la opción recomendada",
+       "Necesitas controlar los nodos: tipo de máquina exacto o ajustes del sistema"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "Autopilot es viajar en taxi: dices a dónde vas y pagas el viaje. Standard es rentar un coche: tú manejas, cargas gasolina y pagas aunque esté estacionado."
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Disponibilidad",
+     "encabezados": [
+      "Tipo",
+      "Plano de control",
+      "Si cae una zona"
+     ],
+     "filas": [
+      [
+       "**Zonal**",
+       "Una copia, en una zona",
+       "Si es esa zona, no puedes administrar el clúster"
+      ],
+      [
+       "**Regional**",
+       "Copias en varias zonas",
+       "Sigue funcionando. Úsalo en producción"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Cuidado con el número de nodos",
+     "parrafos": [
+      "En un clúster regional Standard, `--num-nodes` es **por zona**. Con `--num-nodes=2` y tres zonas, crea **6 nodos** en total. Es una trampa clásica."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "cluster-autopilot",
+     "nombre": "Crear un clúster Autopilot",
+     "para": "Crea un clúster regional donde Google administra los nodos.",
+     "partes": [
+      [
+       "gcloud container clusters create-auto",
+       "`container` es el grupo de GKE. `create-auto` crea un clúster Autopilot."
+      ],
+      [
+       "tienda",
+       "El nombre."
+      ],
+      [
+       "--region=us-central1",
+       "Autopilot siempre es regional."
+      ]
+     ],
+     "orden": "Antes habilita `container.googleapis.com`. Tarda varios minutos.",
+     "salida": "Creating cluster tienda in us-central1... Cluster is being health-checked (Kubernetes Control Plane is healthy)...done.\nNAME    LOCATION     MASTER_VERSION      NUM_NODES  STATUS\ntienda  us-central1  1.33.5-gke.1162000  3          RUNNING",
+     "errores": [
+      [
+       "Usar `--zone`.",
+       "Autopilot no admite clústeres zonales."
+      ],
+      [
+       "Buscar `--num-nodes`.",
+       "En Autopilot no eliges nodos."
+      ]
+     ],
+     "comprobar": "Ejecuta `gcloud container clusters list`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "cluster-standard",
+     "nombre": "Crear un clúster Standard regional",
+     "para": "Crea un clúster donde tú eliges los nodos.",
+     "partes": [
+      [
+       "gcloud container clusters create",
+       "Sin `-auto`, crea un clúster Standard."
+      ],
+      [
+       "tienda-std",
+       "El nombre."
+      ],
+      [
+       "--region=us-central1",
+       "Regional. Con `--zone=us-central1-a` sería zonal."
+      ],
+      [
+       "--num-nodes=1",
+       "Nodos **por zona**: aquí, 3 en total."
+      ],
+      [
+       "--machine-type=e2-standard-4",
+       "El tamaño de cada nodo."
+      ],
+      [
+       "--enable-autoscaling",
+       "Permite agregar y quitar nodos solo."
+      ],
+      [
+       "--min-nodes=1",
+       "Mínimo por zona."
+      ],
+      [
+       "--max-nodes=4",
+       "Máximo por zona."
+      ]
+     ],
+     "orden": "Revisa antes la cuota de CPU: nodos × zonas × CPUs.",
+     "salida": "NAME        LOCATION     MACHINE_TYPE   NUM_NODES  STATUS\ntienda-std  us-central1  e2-standard-4  3          RUNNING",
+     "errores": [
+      [
+       "Se crean más nodos de los esperados.",
+       "`--num-nodes` se multiplica por las zonas."
+      ],
+      [
+       "`Insufficient regional quota`",
+       "Pide un aumento o usa máquinas más pequeñas."
+      ]
+     ],
+     "comprobar": "Ejecuta `kubectl get nodes`.",
+     "enfoque": "detalle"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Clústeres privados",
+     "parrafos": [
+      "En un clúster con **nodos privados** (`--enable-private-nodes`), los nodos no tienen IP externa. Internet no puede llegar a ellos directamente. Para que ellos salgan, por ejemplo a descargar imágenes públicas, necesitas **Cloud NAT**. Además puedes limitar quién llega al plano de control con **redes autorizadas** (`--enable-master-authorized-networks`)."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Canales de versión",
+     "parrafos": [
+      "GKE se actualiza solo según el **canal**: Rapid (lo más nuevo), **Regular** (el normal), Stable (más probado) y Extended (soporte más largo). En producción se usa Regular o Stable, con una ventana de mantenimiento para elegir el horario."
+     ],
+     "enfoque": "detalle"
+    }
+   ],
+   "fuentes": [
+    [
+     "Autopilot y Standard",
+     "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/choose-cluster-mode"
+    ],
+    [
+     "Clústeres regionales",
+     "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/regional-clusters"
+    ],
+    [
+     "Aislamiento de red",
+     "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/network-isolation"
+    ],
+    [
+     "Canales de versión",
+     "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/release-channels"
+    ]
+   ]
+  },
+  {
+   "id": "m05-l03",
+   "titulo": "Instalar kubectl y conectarse",
+   "objetivo": "Preparar la herramienta de Kubernetes y apuntarla al clúster correcto.",
+   "bloques": [
+    {
+     "tipo": "tabla",
+     "titulo": "Dos herramientas, dos trabajos",
+     "encabezados": [
+      "",
+      "`gcloud`",
+      "`kubectl`"
+     ],
+     "filas": [
+      [
+       "Administra",
+       "El clúster y los nodos",
+       "Lo que corre **dentro** del clúster"
+      ],
+      [
+       "Ejemplos",
+       "Crear el clúster, agregar un grupo de nodos",
+       "Ver Pods, desplegar, escalar"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "`gcloud` construye el edificio. `kubectl` organiza lo que pasa dentro de las oficinas."
+    },
+    {
+     "tipo": "comando",
+     "id": "instalar-kubectl",
+     "nombre": "Instalar kubectl y su complemento",
+     "para": "Agrega las dos piezas que necesitas para hablar con GKE.",
+     "partes": [
+      [
+       "gcloud components install",
+       "Instala componentes adicionales de gcloud."
+      ],
+      [
+       "kubectl",
+       "La herramienta de Kubernetes."
+      ],
+      [
+       "gke-gcloud-auth-plugin",
+       "El complemento que usa tu cuenta de Google para entrar al clúster."
+      ]
+     ],
+     "orden": "Va una sola vez en tu computadora. Cloud Shell ya los trae instalados.",
+     "salida": "Your current Google Cloud CLI version is: 550.0.0\nInstalling components from version: 550.0.0\n...\nUpdate done!",
+     "errores": [
+      [
+       "`You cannot perform this action because the Google Cloud CLI component manager is disabled`",
+       "Instalaste gcloud con `apt` o `yum`. Usa el mismo método: `sudo apt-get install kubectl google-cloud-cli-gke-gcloud-auth-plugin`."
+      ]
+     ],
+     "comprobar": "Ejecuta `kubectl version --client`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "credenciales",
+     "nombre": "Conectar kubectl al clúster",
+     "para": "Guarda en tu computadora la dirección del clúster y cómo entrar.",
+     "partes": [
+      [
+       "gcloud container clusters get-credentials",
+       "Escribe los datos en el archivo `~/.kube/config` y deja ese clúster como activo."
+      ],
+      [
+       "tienda",
+       "El clúster."
+      ],
+      [
+       "--region=us-central1",
+       "Dónde está. Si es zonal, usa `--zone`."
+      ]
+     ],
+     "orden": "Es el puente entre las dos herramientas: va después de crear el clúster y **antes de cualquier `kubectl`**.",
+     "salida": "Fetching cluster endpoint and auth data.\nkubeconfig entry generated for tienda.",
+     "errores": [
+      [
+       "`The connection to the server localhost:8080 was refused`",
+       "kubectl no sabe a qué clúster hablar. Ejecuta este comando."
+      ],
+      [
+       "`gke-gcloud-auth-plugin not found`",
+       "Falta instalar el complemento."
+      ],
+      [
+       "Los comandos llegan a otro clúster.",
+       "Revisa el activo con `kubectl config current-context`."
+      ]
+     ],
+     "comprobar": "Ejecuta `kubectl get nodes`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Varios clústeres",
+     "parrafos": [
+      "Cada clúster que conectas es un **contexto**. `kubectl config get-contexts` los muestra y `kubectl config use-context NOMBRE` cambia entre ellos. Antes de borrar o cambiar algo, confirma en cuál estás."
+     ],
+     "enfoque": "examen"
+    }
+   ],
+   "fuentes": [
+    [
+     "Instalar kubectl",
+     "https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-access-for-kubectl"
+    ],
+    [
+     "gcloud container clusters get-credentials",
+     "https://docs.cloud.google.com/sdk/gcloud/reference/container/clusters/get-credentials"
+    ]
+   ]
+  },
+  {
+   "id": "m05-l04",
+   "titulo": "Desplegar una aplicación en GKE",
+   "objetivo": "Poner una aplicación a correr, exponerla a internet y guardar su configuración en un archivo.",
+   "bloques": [
+    {
+     "tipo": "comando",
+     "id": "crear-deployment",
+     "nombre": "Crear un Deployment",
+     "para": "Pide 3 copias de tu aplicación.",
+     "partes": [
+      [
+       "kubectl create deployment",
+       "Crea un Deployment."
+      ],
+      [
+       "web",
+       "El nombre."
+      ],
+      [
+       "--image=us-central1-docker.pkg.dev/tienda-dev-4821/apps/web:v1",
+       "La imagen que se ejecutará."
+      ],
+      [
+       "--replicas=3",
+       "Cuántos Pods quieres."
+      ]
+     ],
+     "orden": "Va después de `get-credentials`. La imagen ya debe estar en Artifact Registry.",
+     "salida": "deployment.apps/web created",
+     "errores": [
+      [
+       "Los Pods quedan en `ImagePullBackOff`.",
+       "El nombre de la imagen está mal, o los nodos no tienen permiso de leer el repositorio."
+      ]
+     ],
+     "comprobar": "Ejecuta `kubectl get deployments` y `kubectl get pods`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "exponer",
+     "nombre": "Exponer con un Service",
+     "para": "Crea un balanceador con IP externa que reparte entre los Pods.",
+     "partes": [
+      [
+       "kubectl expose deployment",
+       "Crea un Service para un Deployment."
+      ],
+      [
+       "web",
+       "El Deployment."
+      ],
+      [
+       "--type=LoadBalancer",
+       "Pide una IP accesible desde internet."
+      ],
+      [
+       "--port=80",
+       "El puerto donde escucha el Service."
+      ],
+      [
+       "--target-port=8080",
+       "El puerto donde escucha **tu contenedor**."
+      ]
+     ],
+     "orden": "Va después del Deployment.",
+     "salida": "service/web exposed",
+     "errores": [
+      [
+       "`EXTERNAL-IP` dice `<pending>`.",
+       "Espera uno o dos minutos."
+      ],
+      [
+       "La IP existe, pero no responde.",
+       "`--target-port` no coincide con el puerto del contenedor."
+      ]
+     ],
+     "comprobar": "Ejecuta `kubectl get service web` y abre la `EXTERNAL-IP`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Tipos de Service",
+     "encabezados": [
+      "Tipo",
+      "Quién llega",
+      "Úsalo para"
+     ],
+     "filas": [
+      [
+       "**ClusterIP** (por defecto)",
+       "Solo desde dentro del clúster",
+       "Backends y bases de datos"
+      ],
+      [
+       "**NodePort**",
+       "Por un puerto en la IP de cada nodo",
+       "Casos especiales"
+      ],
+      [
+       "**LoadBalancer**",
+       "Desde fuera, con una IP propia (capa 4)",
+       "Exponer un servicio"
+      ],
+      [
+       "**Ingress** o **Gateway** (no es un tipo de Service)",
+       "Desde fuera, por HTTP(S) y rutas (capa 7)",
+       "Varios servicios con una sola IP y HTTPS"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "La forma profesional: archivos YAML",
+     "parrafos": [
+      "Los comandos anteriores sirven para aprender. En un equipo, lo que quieres se escribe en un **archivo YAML**, se guarda en Git y se aplica con `kubectl apply -f web.yaml`. Si cambias el archivo y lo aplicas de nuevo, Kubernetes ajusta solo lo que cambió."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "salida",
+     "texto": "# web.yaml\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: web\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      app: web\n  template:\n    metadata:\n      labels:\n        app: web        # debe coincidir con matchLabels\n    spec:\n      containers:\n      - name: web\n        image: us-central1-docker.pkg.dev/tienda-dev-4821/apps/web:v1\n        ports:\n        - containerPort: 8080\n        resources:\n          requests:\n            cpu: 250m   # un cuarto de CPU\n            memory: 256Mi",
+     "enfoque": "detalle"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Las etiquetas unen todo",
+     "parrafos": [
+      "Un Service no conoce Pods por nombre: busca los que tienen cierta **label**, como `app: web`. Si la label del Pod y el selector del Service no coinciden, el Service queda sin destinos y nadie responde. Compruébalo con `kubectl get endpoints web`."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Solicitudes y límites",
+     "parrafos": [
+      "**requests** es lo que el Pod reserva: Kubernetes lo usa para elegir nodo. **limits** es lo máximo que puede usar. Si pasa su límite de memoria, se reinicia con `OOMKilled`. En Autopilot, `requests` también define lo que pagas."
+     ],
+     "enfoque": "examen"
+    }
+   ],
+   "fuentes": [
+    [
+     "Desplegar una aplicación",
+     "https://docs.cloud.google.com/kubernetes-engine/docs/deploy-app-cluster"
+    ],
+    [
+     "Exponer aplicaciones",
+     "https://docs.cloud.google.com/kubernetes-engine/docs/how-to/exposing-apps"
+    ],
+    [
+     "Ingress",
+     "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/ingress"
+    ]
+   ]
+  },
+  {
+   "id": "m05-l05",
+   "titulo": "Encontrar fallas en un despliegue",
+   "objetivo": "Leer el estado de un Pod y llegar a la causa con tres comandos.",
+   "bloques": [
+    {
+     "tipo": "texto",
+     "titulo": "Siempre en el mismo orden",
+     "parrafos": [
+      "1. `kubectl get pods` dice **qué estado** tiene. 2. `kubectl describe pod NOMBRE` muestra los **eventos**: qué intentó Kubernetes y por qué falló. 3. `kubectl logs NOMBRE` muestra lo que **dijo tu programa**."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Qué significa cada estado",
+     "encabezados": [
+      "Estado",
+      "Significa",
+      "Revisa"
+     ],
+     "filas": [
+      [
+       "`Pending`",
+       "Ningún nodo tiene espacio, o falta un disco",
+       "`describe`: busca `Insufficient cpu` o `memory`"
+      ],
+      [
+       "`ImagePullBackOff`",
+       "No pudo descargar la imagen",
+       "El nombre de la imagen y el permiso para leerla"
+      ],
+      [
+       "`CrashLoopBackOff`",
+       "El contenedor arranca y se cae, una y otra vez",
+       "`logs --previous`"
+      ],
+      [
+       "`OOMKilled`",
+       "Usó más memoria que su límite",
+       "Sube el límite o corrige el programa"
+      ],
+      [
+       "`Running`, pero no responde",
+       "El Service no encuentra el Pod, o el puerto está mal",
+       "Labels, selector y `target-port`"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "Es como ir al médico. `get` es el síntoma, `describe` es el historial y `logs` es lo que cuenta el paciente."
+    },
+    {
+     "tipo": "comando",
+     "id": "describe-pod",
+     "nombre": "Ver los eventos de un Pod",
+     "para": "Muestra su configuración y, al final, la lista de eventos.",
+     "partes": [
+      [
+       "kubectl describe pod",
+       "Muestra el detalle de un Pod."
+      ],
+      [
+       "web-7d4b9c-x2x9z",
+       "El nombre completo, tomado de `kubectl get pods`."
+      ]
+     ],
+     "orden": "Úsalo cuando el Pod no llega a `Running`.",
+     "salida": "Events:\n  Type     Reason            Message\n  ----     ------            -------\n  Warning  FailedScheduling  0/3 nodes are available: 3 Insufficient cpu.",
+     "errores": [
+      [
+       "El Pod no existe.",
+       "Se reemplazó y cambió de nombre. Vuelve a listar."
+      ],
+      [
+       "Está en otro namespace.",
+       "Agrega `-n NAMESPACE`."
+      ]
+     ],
+     "comprobar": "Lee los eventos del final: casi siempre dicen la causa.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "logs-pod",
+     "nombre": "Leer lo que dijo el programa",
+     "para": "Muestra la salida del contenedor.",
+     "partes": [
+      [
+       "kubectl logs",
+       "Muestra registros."
+      ],
+      [
+       "web-7d4b9c-x2x9z",
+       "El Pod."
+      ],
+      [
+       "--previous",
+       "Los del contenedor **anterior**, el que se cayó. Útil con `CrashLoopBackOff`."
+      ]
+     ],
+     "orden": "Úsalo cuando el contenedor llegó a arrancar.",
+     "salida": "Error: falta la variable DB_HOST",
+     "errores": [
+      [
+       "Está vacío.",
+       "El programa no llegó a arrancar. Usa `describe`."
+      ]
+     ],
+     "comprobar": "Si dice qué falta, corrígelo en el YAML y aplica de nuevo.",
+     "enfoque": "examen"
+    }
+   ],
+   "fuentes": [
+    [
+     "Solucionar problemas en GKE",
+     "https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting"
+    ],
+    [
+     "CrashLoopBackOff",
+     "https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/crashloopbackoff-events"
+    ],
+    [
+     "Descarga de imágenes",
+     "https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/image-pulls"
+    ]
+   ]
+  }
+ ]
+}

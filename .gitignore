@@ -1,0 +1,20 @@
+# Secretos: nunca deben subirse al repositorio
+*.pem
+*.key
+*.p12
+.env
+.env.*
+*service-account*.json
+*serviceAccount*.json
+*-firebase-adminsdk-*.json
+credentials*.json
+progreso-ace-*.json
+
+# Archivos locales
+node_modules/
+.firebase/
+*.log
+.DS_Store
+Thumbs.db
+.claude/
+.vscode/

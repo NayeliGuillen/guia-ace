@@ -1,0 +1,694 @@
+{
+ "lecciones": [
+  {
+   "id": "m11-l01",
+   "titulo": "Proteger objetos en Cloud Storage",
+   "objetivo": "Controlar quién ve cada archivo y evitar que se pierda por error.",
+   "bloques": [
+    {
+     "tipo": "tabla",
+     "titulo": "Dos protecciones distintas",
+     "encabezados": [
+      "Riesgo",
+      "Herramienta"
+     ],
+     "filas": [
+      [
+       "Alguien ve lo que no debe",
+       "IAM, acceso uniforme, prevención de acceso público, signed URLs"
+      ],
+      [
+       "Alguien borra o reemplaza un archivo",
+       "Soft delete, versiones, retención"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Quién puede entrar",
+     "parrafos": [
+      "Lo recomendado es el **acceso uniforme a nivel de bucket**: solo IAM decide. La alternativa son las **ACL**, permisos por objeto, que son difíciles de revisar. Roles frecuentes: Storage Object Viewer (leer), Storage Object Creator (subir, **sin** leer ni borrar) y Storage Object User (leer, subir y borrar)."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "signed-url",
+     "nombre": "Compartir un archivo por un rato",
+     "para": "Crea un enlace que caduca. Quien lo abre no necesita cuenta de Google.",
+     "partes": [
+      [
+       "gcloud storage sign-url",
+       "Firma un enlace."
+      ],
+      [
+       "gs://fotos-tienda-4821/factura.pdf",
+       "El archivo."
+      ],
+      [
+       "--duration=10m",
+       "Cuánto dura: 10 minutos."
+      ],
+      [
+       "--impersonate-service-account=firmas@tienda-dev-4821.iam.gserviceaccount.com",
+       "Firma con esa cuenta de servicio, sin descargar una llave."
+      ]
+     ],
+     "orden": "El archivo debe existir y la cuenta debe poder leerlo.",
+     "salida": "---\nexpiration: '2026-12-23 15:14:05'\nhttp_verb: GET\nresource: gs://fotos-tienda-4821/factura.pdf\nsigned_url: https://storage.googleapis.com/fotos-tienda-4821/factura.pdf?x-goog-signature=...",
+     "errores": [
+      [
+       "`ExpiredToken`",
+       "El enlace caducó. Crea otro."
+      ],
+      [
+       "Cualquiera con el enlace puede abrirlo.",
+       "Es así por diseño. Usa duraciones cortas."
+      ]
+     ],
+     "comprobar": "Abre el enlace en una ventana privada.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "Una signed URL es un pase de visitante con hora de salida: sirve a quien lo tenga, solo para una puerta y solo por un rato."
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Contra borrados y cambios",
+     "encabezados": [
+      "Función",
+      "Qué hace"
+     ],
+     "filas": [
+      [
+       "**Soft delete**",
+       "Conserva lo borrado 7 días por defecto, para poder restaurarlo"
+      ],
+      [
+       "**Object Versioning**",
+       "Guarda la versión anterior cada vez que se reemplaza o borra"
+      ],
+      [
+       "**Política de retención**",
+       "Nadie puede borrar ni cambiar hasta que pase cierto tiempo"
+      ],
+      [
+       "**Bucket Lock**",
+       "Bloquea la política de retención **para siempre**. Para leyes que lo exigen"
+      ],
+      [
+       "**Object hold**",
+       "Congela un objeto mientras alguien no lo libere"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "versiones",
+     "nombre": "Activar las versiones",
+     "para": "Guarda lo anterior cada vez que un archivo se reemplaza o se borra.",
+     "partes": [
+      [
+       "gcloud storage buckets update",
+       "Cambia un bucket que ya existe."
+      ],
+      [
+       "gs://fotos-tienda-4821",
+       "El bucket."
+      ],
+      [
+       "--versioning",
+       "Activa las versiones. `--no-versioning` las desactiva."
+      ]
+     ],
+     "orden": "Combínalo con una regla de ciclo de vida que borre versiones viejas, porque **cada versión cobra espacio**.",
+     "salida": "Updating gs://fotos-tienda-4821/...\n  Completed 1",
+     "errores": [
+      [
+       "La factura crece.",
+       "Hay muchas versiones antiguas guardadas."
+      ]
+     ],
+     "comprobar": "Ejecuta `gcloud storage ls --all-versions gs://fotos-tienda-4821`.",
+     "enfoque": "examen"
+    }
+   ],
+   "fuentes": [
+    [
+     "Acceso uniforme",
+     "https://docs.cloud.google.com/storage/docs/uniform-bucket-level-access"
+    ],
+    [
+     "Signed URLs",
+     "https://docs.cloud.google.com/storage/docs/access-control/signed-urls"
+    ],
+    [
+     "Versiones",
+     "https://docs.cloud.google.com/storage/docs/object-versioning"
+    ],
+    [
+     "Bucket Lock",
+     "https://docs.cloud.google.com/storage/docs/bucket-lock"
+    ],
+    [
+     "Soft delete",
+     "https://docs.cloud.google.com/storage/docs/soft-delete"
+    ]
+   ]
+  },
+  {
+   "id": "m11-l02",
+   "titulo": "Ciclo de vida de los objetos",
+   "objetivo": "Mover o borrar archivos automáticamente según su edad.",
+   "bloques": [
+    {
+     "tipo": "texto",
+     "titulo": "Reglas que trabajan solas",
+     "parrafos": [
+      "Una política de **ciclo de vida** revisa los objetos de un bucket y actúa cuando se cumple una condición. Cada regla tiene una **acción** y una o más **condiciones**."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Acciones y condiciones",
+     "encabezados": [
+      "Acciones",
+      "Condiciones comunes"
+     ],
+     "filas": [
+      [
+       "`SetStorageClass`: cambiar de clase",
+       "`age`: días desde que se creó"
+      ],
+      [
+       "`Delete`: borrar",
+       "`numNewerVersions`: cuántas versiones más nuevas existen"
+      ],
+      [
+       "`AbortIncompleteMultipartUpload`: limpiar subidas a medias",
+       "`matchesPrefix`: el nombre empieza así"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "Es como la regla del refrigerador de la oficina: “a los 3 días pasa al fondo; a los 7, a la basura”. Nadie tiene que acordarse."
+    },
+    {
+     "tipo": "salida",
+     "texto": "{\n  \"rule\": [\n    {\n      \"action\": {\"type\": \"SetStorageClass\", \"storageClass\": \"COLDLINE\"},\n      \"condition\": {\"age\": 90}\n    },\n    {\n      \"action\": {\"type\": \"Delete\"},\n      \"condition\": {\"age\": 365}\n    }\n  ]\n}",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "ciclo",
+     "nombre": "Aplicar la política",
+     "para": "Asocia el archivo de reglas al bucket.",
+     "partes": [
+      [
+       "gcloud storage buckets update",
+       "Cambia el bucket."
+      ],
+      [
+       "gs://registros-tienda-4821",
+       "El bucket."
+      ],
+      [
+       "--lifecycle-file=ciclo.json",
+       "El archivo con **todas** las reglas. Reemplaza las anteriores."
+      ]
+     ],
+     "orden": "Escribe primero el archivo. Prueba con cuidado: `Delete` borra de verdad.",
+     "salida": "Updating gs://registros-tienda-4821/...\n  Completed 1",
+     "errores": [
+      [
+       "No pasa nada de inmediato.",
+       "Los cambios pueden tardar hasta 24 horas en aplicarse."
+      ],
+      [
+       "Desapareció una regla anterior.",
+       "El archivo reemplaza todo. Incluye las reglas que quieras conservar."
+      ]
+     ],
+     "comprobar": "Ejecuta `gcloud storage buckets describe gs://registros-tienda-4821 --format=\"default(lifecycle_config)\"`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Dos detalles",
+     "parrafos": [
+      "`age` cuenta desde que se **creó** el objeto, no desde el último acceso. Y las reglas solo mueven hacia clases **más frías**: no regresan de Coldline a Standard."
+     ],
+     "enfoque": "examen"
+    }
+   ],
+   "fuentes": [
+    [
+     "Ciclo de vida",
+     "https://docs.cloud.google.com/storage/docs/lifecycle"
+    ],
+    [
+     "Administrar ciclos de vida",
+     "https://docs.cloud.google.com/storage/docs/managing-lifecycles"
+    ]
+   ]
+  },
+  {
+   "id": "m11-l03",
+   "titulo": "Consultar datos y estimar su costo",
+   "objetivo": "Hacer consultas en cada base y saber cuánto costará una en BigQuery antes de ejecutarla.",
+   "bloques": [
+    {
+     "tipo": "tabla",
+     "titulo": "Cómo se consulta cada una",
+     "encabezados": [
+      "Producto",
+      "Desde la terminal"
+     ],
+     "filas": [
+      [
+       "BigQuery",
+       "`bq query --use_legacy_sql=false 'SELECT ...'`"
+      ],
+      [
+       "Cloud SQL",
+       "`gcloud sql connect tienda-db --user=postgres`"
+      ],
+      [
+       "Spanner",
+       "`gcloud spanner databases execute-sql pedidos --instance=pagos --sql='SELECT 1'`"
+      ],
+      [
+       "Bigtable",
+       "`cbt read lecturas count=10`"
+      ],
+      [
+       "Firestore",
+       "La consola o las bibliotecas; no usa SQL tradicional"
+      ],
+      [
+       "AlloyDB",
+       "`psql`, a través del AlloyDB Auth Proxy"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Cómo cobra BigQuery",
+     "parrafos": [
+      "Hay dos cobros: **guardar** y **consultar**. En el modo a pedido (on-demand) pagas por los **datos leídos**, no por las filas que devuelve. `LIMIT 10` **no** abarata en general: la consulta lee igual las columnas completas."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "Es una fotocopiadora que cobra por las páginas que pasa, no por las que te llevas. Pedir “solo la primera hoja” no ayuda si ya pasó todo el libro."
+    },
+    {
+     "tipo": "comando",
+     "id": "dry-run",
+     "nombre": "Estimar una consulta",
+     "para": "Dice cuántos datos leería, sin ejecutarla ni cobrar.",
+     "partes": [
+      [
+       "bq query",
+       "Consulta BigQuery."
+      ],
+      [
+       "--use_legacy_sql=false",
+       "Usa SQL estándar."
+      ],
+      [
+       "--dry_run",
+       "Solo calcula. No ejecuta."
+      ],
+      [
+       "'SELECT cliente, total FROM ventas.pedidos WHERE fecha = \"2026-12-01\"'",
+       "La consulta."
+      ]
+     ],
+     "orden": "Úsalo antes de cualquier consulta grande. En la consola aparece la misma estimación, arriba del editor.",
+     "salida": "Query successfully validated. Assuming the tables are not modified, running this query will process 1258291 bytes of data.",
+     "errores": [
+      [
+       "La cifra es enorme.",
+       "Evita `SELECT *` y filtra por la columna de partición."
+      ]
+     ],
+     "comprobar": "Pasa los bytes a TiB y multiplícalos por el precio de tu región.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Gastar menos en BigQuery",
+     "encabezados": [
+      "Técnica",
+      "Por qué"
+     ],
+     "filas": [
+      [
+       "Elegir columnas en lugar de `SELECT *`",
+       "Solo se leen las columnas que pides"
+      ],
+      [
+       "**Particionar** por fecha",
+       "Se salta los días que no necesitas"
+      ],
+      [
+       "**Agrupar** (clustering)",
+       "Ordena los datos dentro de cada partición"
+      ],
+      [
+       "`--maximum_bytes_billed`",
+       "La consulta falla si leería más de tu límite"
+      ],
+      [
+       "Vista previa de la tabla",
+       "Mirar filas así es gratis"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Costo de guardar",
+     "parrafos": [
+      "En BigQuery, una tabla o partición sin cambios por 90 días pasa sola a un precio menor. En Cloud Storage influyen la clase, la ubicación, las lecturas y la salida a internet. Para estimar algo nuevo, usa la [calculadora de precios](https://cloud.google.com/products/calculator)."
+     ],
+     "enfoque": "examen"
+    }
+   ],
+   "fuentes": [
+    [
+     "Estimar costos en BigQuery",
+     "https://docs.cloud.google.com/bigquery/docs/best-practices-costs"
+    ],
+    [
+     "Tablas con particiones",
+     "https://docs.cloud.google.com/bigquery/docs/partitioned-tables"
+    ],
+    [
+     "Conectarse a Cloud SQL",
+     "https://docs.cloud.google.com/sql/docs/postgres/connect-instance-cloud-shell"
+    ],
+    [
+     "CLI de Bigtable",
+     "https://docs.cloud.google.com/bigtable/docs/cbt-overview"
+    ]
+   ]
+  },
+  {
+   "id": "m11-l04",
+   "titulo": "Copias de seguridad y restauración",
+   "objetivo": "Respaldar cada base y volver al momento exacto antes de un error.",
+   "bloques": [
+    {
+     "tipo": "texto",
+     "titulo": "Copia o punto en el tiempo",
+     "parrafos": [
+      "Una **copia de seguridad** es una foto de un momento. La **recuperación a un punto en el tiempo** (PITR) guarda también los cambios, y permite volver a un minuto exacto, por ejemplo justo antes de un `DELETE` equivocado."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "La copia es una foto de cada noche. PITR es un video: puedes detenerlo en el segundo que quieras."
+    },
+    {
+     "tipo": "comando",
+     "id": "copia-sql",
+     "nombre": "Copia de Cloud SQL a pedido",
+     "para": "Respalda una instancia ahora mismo.",
+     "partes": [
+      [
+       "gcloud sql backups create",
+       "Crea una copia."
+      ],
+      [
+       "--instance=tienda-db",
+       "La instancia."
+      ],
+      [
+       "--description=antes-de-migrar",
+       "Una nota. Es opcional."
+      ]
+     ],
+     "orden": "Hazla antes de un cambio riesgoso. Las automáticas se configuran con `gcloud sql instances patch tienda-db --backup-start-time=03:00`.",
+     "salida": "Backing up Cloud SQL instance...done.\n[https://sqladmin.googleapis.com/...] backed up.",
+     "errores": [
+      [
+       "Borraste la instancia y buscas sus copias.",
+       "Las automáticas pueden borrarse con ella. Configura la retención o exporta los datos."
+      ]
+     ],
+     "comprobar": "Ejecuta `gcloud sql backups list --instance=tienda-db`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "pitr",
+     "nombre": "Volver a un minuto exacto",
+     "para": "Crea una instancia **nueva** como estaba la original en ese momento.",
+     "partes": [
+      [
+       "gcloud sql instances clone",
+       "Clona una instancia."
+      ],
+      [
+       "tienda-db",
+       "La original."
+      ],
+      [
+       "tienda-db-recuperada",
+       "La nueva."
+      ],
+      [
+       "--point-in-time=2026-12-23T14:29:00Z",
+       "El momento, en UTC."
+      ]
+     ],
+     "orden": "PITR debe estar activo **antes** del error. No toca la original: revisas la nueva y rescatas lo que falta.",
+     "salida": "Cloning Cloud SQL instance...done.",
+     "errores": [
+      [
+       "La fecha no es válida.",
+       "Está fuera del periodo de registros guardados."
+      ],
+      [
+       "Los datos aún tienen el error.",
+       "Elegiste un momento posterior. Prueba unos minutos antes."
+      ]
+     ],
+     "comprobar": "Consulta la instancia nueva antes de usarla.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "En las demás bases",
+     "encabezados": [
+      "Base",
+      "Cómo se respalda"
+     ],
+     "filas": [
+      [
+       "**Firestore**",
+       "Copias programadas (`gcloud firestore backups schedules create`), PITR de 7 días y exportación a Cloud Storage"
+      ],
+      [
+       "**Spanner**",
+       "Copias, y PITR de hasta 7 días según lo que configures"
+      ],
+      [
+       "**AlloyDB**",
+       "Copia continua y automática, con recuperación a un momento"
+      ],
+      [
+       "**Bigtable**",
+       "Copias por tabla, dentro del clúster"
+      ],
+      [
+       "**BigQuery**",
+       "Viaje en el tiempo de 7 días por defecto: `FOR SYSTEM_TIME AS OF`"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "aviso",
+     "nivel": "alerta",
+     "texto": "Una **réplica no es una copia de seguridad**. Si borras una tabla, la réplica también la borra unos segundos después. Y una copia que nunca has probado a restaurar no es una garantía."
+    }
+   ],
+   "fuentes": [
+    [
+     "Copias en Cloud SQL",
+     "https://docs.cloud.google.com/sql/docs/postgres/backup-recovery/backups"
+    ],
+    [
+     "PITR en Cloud SQL",
+     "https://docs.cloud.google.com/sql/docs/postgres/backup-recovery/pitr"
+    ],
+    [
+     "Copias en Firestore",
+     "https://docs.cloud.google.com/firestore/native/docs/backups"
+    ],
+    [
+     "Viaje en el tiempo",
+     "https://docs.cloud.google.com/bigquery/docs/time-travel"
+    ]
+   ]
+  },
+  {
+   "id": "m11-l05",
+   "titulo": "Trabajos, flota y cifrado",
+   "objetivo": "Revisar trabajos en curso, vigilar todas las bases y usar tus propias llaves de cifrado.",
+   "bloques": [
+    {
+     "tipo": "tabla",
+     "titulo": "¿Cómo va mi trabajo?",
+     "encabezados": [
+      "Producto",
+      "Comando",
+      "Qué mirar"
+     ],
+     "filas": [
+      [
+       "BigQuery",
+       "`bq ls -j -a` y `bq show -j ID`",
+       "Estado, bytes leídos y errores"
+      ],
+      [
+       "Dataflow",
+       "`gcloud dataflow jobs list --region=us-central1`",
+       "`Running`, `Failed` o `Done`"
+      ],
+      [
+       "Cloud SQL",
+       "`gcloud sql operations list --instance=tienda-db`",
+       "Importaciones y copias"
+      ],
+      [
+       "Storage Transfer",
+       "`gcloud transfer operations list`",
+       "Archivos copiados y fallidos"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Dataflow: detener bien",
+     "parrafos": [
+      "**Drain** deja de recibir datos y termina los que ya entraron. **Cancel** corta de inmediato y puede perder lo que estaba en proceso. Para una canalización en vivo, casi siempre conviene drain."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Database Center",
+     "parrafos": [
+      "Es un tablero que reúne **todas tus bases** (Cloud SQL, AlloyDB, Spanner, Bigtable y otras) de todos los proyectos. Señala las que no tienen copias, están expuestas a internet o no tienen alta disponibilidad, y permite preguntar con ayuda de Gemini."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "Si cada base es un paciente, Database Center es la pantalla de la enfermera: de un vistazo ves quién necesita atención."
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Quién guarda la llave del cifrado",
+     "encabezados": [
+      "Opción",
+      "Quién la administra",
+      "Cuándo"
+     ],
+     "filas": [
+      [
+       "**Predeterminado**",
+       "Google",
+       "Siempre está activo. Es suficiente casi siempre"
+      ],
+      [
+       "**CMEK**",
+       "Tú, en **Cloud KMS**",
+       "Una norma te exige controlar, rotar o desactivar la llave"
+      ],
+      [
+       "**CSEK**",
+       "Tú, y la envías en cada solicitud",
+       "Casos especiales. Si la pierdes, pierdes los datos"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "cmek",
+     "nombre": "Usar tu llave en un bucket",
+     "para": "Los objetos nuevos se cifran con tu llave de Cloud KMS.",
+     "partes": [
+      [
+       "gcloud storage buckets update",
+       "Cambia el bucket."
+      ],
+      [
+       "gs://contratos-tienda-4821",
+       "El bucket."
+      ],
+      [
+       "--default-encryption-key=projects/tienda-dev-4821/locations/us-central1/keyRings/tienda/cryptoKeys/datos",
+       "El nombre completo de la llave. Debe estar en la **misma ubicación** que el bucket."
+      ]
+     ],
+     "orden": "Antes: `gcloud kms keyrings create tienda --location=us-central1` y `gcloud kms keys create datos --keyring=tienda --location=us-central1 --purpose=encryption`. Después da el rol **Cloud KMS CryptoKey Encrypter/Decrypter** al **agente de servicio** de Cloud Storage.",
+     "salida": "Updating gs://contratos-tienda-4821/...\n  Completed 1",
+     "errores": [
+      [
+       "`Permission denied on Cloud KMS key`",
+       "Falta el rol para el agente de servicio, no para ti."
+      ],
+      [
+       "Los archivos antiguos siguen igual.",
+       "Solo se aplica a los nuevos. Vuelve a escribir los anteriores."
+      ],
+      [
+       "Desactivas la llave y nada abre.",
+       "Es lo esperado: sin llave no hay datos."
+      ]
+     ],
+     "comprobar": "Ejecuta `gcloud storage objects describe` sobre un archivo nuevo y busca `kms_key`.",
+     "enfoque": "examen"
+    }
+   ],
+   "fuentes": [
+    [
+     "Trabajos de BigQuery",
+     "https://docs.cloud.google.com/bigquery/docs/managing-jobs"
+    ],
+    [
+     "Detener una canalización",
+     "https://docs.cloud.google.com/dataflow/docs/guides/stopping-a-pipeline"
+    ],
+    [
+     "Database Center",
+     "https://docs.cloud.google.com/database-center/docs/overview"
+    ],
+    [
+     "CMEK",
+     "https://docs.cloud.google.com/kms/docs/cmek"
+    ],
+    [
+     "CMEK en Cloud Storage",
+     "https://docs.cloud.google.com/storage/docs/encryption/customer-managed-keys"
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,805 @@
+{
+ "lecciones": [
+  {
+   "id": "m12-l01",
+   "titulo": "Ampliar una subred",
+   "objetivo": "Dar más direcciones a una subred sin interrumpir sus VMs.",
+   "bloques": [
+    {
+     "tipo": "texto",
+     "titulo": "Se amplía, no se reduce",
+     "parrafos": [
+      "Cuando se acaban las IPs de una subred, puedes **hacer más grande su rango** sin apagar nada. Es un cambio **sin regreso**: no se puede volver a un rango menor."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "Es agregar pisos a un edificio habitado. Los vecinos conservan su departamento, pero después no puedes quitar un piso."
+    },
+    {
+     "tipo": "comando",
+     "id": "expandir",
+     "nombre": "Ampliar el rango",
+     "para": "Pasa de `/24` (256 direcciones) a `/20` (4096).",
+     "partes": [
+      [
+       "gcloud compute networks subnets expand-ip-range",
+       "Amplía una subred."
+      ],
+      [
+       "subred-web",
+       "La subred."
+      ],
+      [
+       "--region=us-central1",
+       "Su región."
+      ],
+      [
+       "--prefix-length=20",
+       "El **nuevo** tamaño. Un número menor es un rango mayor."
+      ]
+     ],
+     "orden": "Revisa antes que el rango nuevo no choque con otras subredes, peerings ni con tu oficina.",
+     "salida": "The IP range of subnetwork [subred-web] will be expanded from 10.10.0.0/24 to 10.10.0.0/20. This operation may take several minutes to complete and cannot be undone.\nDo you want to continue (Y/n)?  y\nUpdated [.../subnetworks/subred-web].",
+     "errores": [
+      [
+       "Usar un número mayor, como 26.",
+       "Eso sería reducirla, y no se puede."
+      ],
+      [
+       "El rango nuevo se superpone con otra subred.",
+       "Elige un tamaño menor o crea otra subred."
+      ]
+     ],
+     "comprobar": "Ejecuta `gcloud compute networks subnets describe subred-web --region=us-central1`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Cómo crece",
+     "encabezados": [
+      "Prefijo",
+      "Direcciones"
+     ],
+     "filas": [
+      [
+       "`/24`",
+       "256"
+      ],
+      [
+       "`/23`",
+       "512"
+      ],
+      [
+       "`/22`",
+       "1024"
+      ],
+      [
+       "`/21`",
+       "2048"
+      ],
+      [
+       "`/20`",
+       "4096"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Cada paso duplica",
+     "parrafos": [
+      "Bajar el prefijo en 1 duplica las direcciones. Para saber cuántas necesitas, suma las que tienes, las que vas a crear y las 4 que Google reserva, y elige el siguiente tamaño.",
+      "Una subred de una red en **modo automático** se puede ampliar hasta `/16`. En modo personalizado puede ser más grande."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Si no hay lugar para crecer",
+     "parrafos": [
+      "Agrega un **rango secundario** (lo usan los Pods de GKE) o crea otra subred en la misma región con un rango diferente."
+     ],
+     "enfoque": "detalle"
+    }
+   ],
+   "fuentes": [
+    [
+     "Ampliar una subred",
+     "https://docs.cloud.google.com/vpc/docs/create-modify-vpc-networks"
+    ],
+    [
+     "Subredes",
+     "https://docs.cloud.google.com/vpc/docs/subnets"
+    ]
+   ]
+  },
+  {
+   "id": "m12-l02",
+   "titulo": "Direcciones IP estáticas",
+   "objetivo": "Reservar IPs externas e internas y convertir una temporal en fija.",
+   "bloques": [
+    {
+     "tipo": "tabla",
+     "titulo": "Cuatro combinaciones",
+     "encabezados": [
+      "",
+      "Efímera",
+      "Estática"
+     ],
+     "filas": [
+      [
+       "**Externa**",
+       "Cambia al detener la VM",
+       "Reservada: es tuya hasta liberarla"
+      ],
+      [
+       "**Interna**",
+       "La conserva la VM mientras exista",
+       "Reservada, para que nadie más la use"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "Una IP efímera es un número de turno: sirve hoy. Una estática es tu número de teléfono: puedes imprimirlo en tarjetas."
+    },
+    {
+     "tipo": "comando",
+     "id": "reservar-externa",
+     "nombre": "Reservar una IP externa",
+     "para": "Aparta una dirección pública fija.",
+     "partes": [
+      [
+       "gcloud compute addresses create",
+       "Reserva una dirección."
+      ],
+      [
+       "ip-web",
+       "El nombre."
+      ],
+      [
+       "--region=us-central1",
+       "Regional, para VMs y balanceadores regionales. Para uno global: `--global`."
+      ]
+     ],
+     "orden": "Va antes de crear la VM o el registro DNS que la usará.",
+     "salida": "Created [.../regions/us-central1/addresses/ip-web].",
+     "errores": [
+      [
+       "Sigue cobrando sin usarse.",
+       "Una IP externa reservada y sin uso **se cobra**. Libérala con `gcloud compute addresses delete`."
+      ],
+      [
+       "No se puede asignar a la VM.",
+       "La IP y la VM deben estar en la misma región."
+      ]
+     ],
+     "comprobar": "Ejecuta `gcloud compute addresses list`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "promover",
+     "nombre": "Convertir la IP actual en fija",
+     "para": "Conserva la IP que la VM ya usa.",
+     "partes": [
+      [
+       "gcloud compute addresses create",
+       "Reserva."
+      ],
+      [
+       "ip-web-1",
+       "El nombre."
+      ],
+      [
+       "--addresses=203.0.113.11",
+       "La IP que la VM tiene **ahora**."
+      ],
+      [
+       "--region=us-central1",
+       "La región de la VM."
+      ]
+     ],
+     "orden": "Hazlo con la VM encendida: si la detienes, podrías perder esa IP.",
+     "salida": "Created [.../addresses/ip-web-1].",
+     "errores": [
+      [
+       "La IP ya no es tuya.",
+       "La VM se detuvo y la dirección volvió al grupo común."
+      ]
+     ],
+     "comprobar": "En la lista, el estado dice `IN_USE`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "interna",
+     "nombre": "Reservar una IP interna",
+     "para": "Aparta una dirección dentro de tu subred.",
+     "partes": [
+      [
+       "gcloud compute addresses create",
+       "Reserva."
+      ],
+      [
+       "ip-db",
+       "El nombre."
+      ],
+      [
+       "--region=us-central1",
+       "La región."
+      ],
+      [
+       "--subnet=subred-web",
+       "La subred: esto la hace **interna**."
+      ],
+      [
+       "--addresses=10.10.0.50",
+       "La IP que quieres. Si no la indicas, Google elige una."
+      ]
+     ],
+     "orden": "Úsala para servidores a los que otros apuntan por IP, como una base de datos.",
+     "salida": "Created [.../addresses/ip-db].",
+     "errores": [
+      [
+       "La IP está fuera del rango.",
+       "Debe pertenecer a la subred y estar libre."
+      ]
+     ],
+     "comprobar": "Al crear la VM usa `--private-network-ip=ip-db`.",
+     "enfoque": "examen"
+    }
+   ],
+   "fuentes": [
+    [
+     "Reservar IPs externas",
+     "https://docs.cloud.google.com/vpc/docs/reserve-static-external-ip-address"
+    ],
+    [
+     "Reservar IPs internas",
+     "https://docs.cloud.google.com/vpc/docs/reserve-static-internal-ip-address"
+    ]
+   ]
+  },
+  {
+   "id": "m12-l03",
+   "titulo": "Rutas",
+   "objetivo": "Entender cómo elige el camino la red y agregar una ruta propia.",
+   "bloques": [
+    {
+     "tipo": "texto",
+     "titulo": "Qué es una ruta",
+     "parrafos": [
+      "Una **ruta** dice: “para llegar a estas direcciones, envía el tráfico por aquí”. Se compone de un **destino** (un rango) y un **siguiente salto** (next hop)."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Clases de rutas",
+     "encabezados": [
+      "Clase",
+      "Quién la crea"
+     ],
+     "filas": [
+      [
+       "**De subred**",
+       "Google, una por cada rango. No se pueden quitar"
+      ],
+      [
+       "**Predeterminada** (`0.0.0.0/0`)",
+       "Google, hacia internet. Se puede borrar"
+      ],
+      [
+       "**Estática personalizada**",
+       "Tú"
+      ],
+      [
+       "**Dinámica**",
+       "Cloud Router, con BGP"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "Las rutas son letreros en la carretera. Si uno dice “México” y otro “Ciudad de México, colonia Roma”, sigues el más específico."
+    },
+    {
+     "tipo": "texto",
+     "titulo": "¿Cuál gana?",
+     "parrafos": [
+      "1. La **más específica**: `/24` gana a `/16`. 2. Si son iguales, la de **menor prioridad en número**. Recuerda que el firewall es aparte: la ruta dice por dónde; el firewall dice si se permite."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "ruta",
+     "nombre": "Agregar una ruta estática",
+     "para": "Envía el tráfico hacia la oficina por una VM que inspecciona.",
+     "partes": [
+      [
+       "gcloud compute routes create",
+       "Crea una ruta. Es global, dentro de su red."
+      ],
+      [
+       "a-oficina",
+       "El nombre."
+      ],
+      [
+       "--network=red-tienda",
+       "La red."
+      ],
+      [
+       "--destination-range=192.168.0.0/16",
+       "A qué direcciones aplica."
+      ],
+      [
+       "--next-hop-instance=inspector",
+       "La VM por la que pasa. También puede ser un túnel VPN, un balanceador interno o la salida a internet."
+      ],
+      [
+       "--next-hop-instance-zone=us-central1-a",
+       "La zona de esa VM."
+      ],
+      [
+       "--priority=800",
+       "Menor número gana. El valor por defecto es 1000."
+      ]
+     ],
+     "orden": "La VM que recibe el tráfico debe crearse con `--can-ip-forward`.",
+     "salida": "NAME       NETWORK     DEST_RANGE      NEXT_HOP                 PRIORITY\na-oficina  red-tienda  192.168.0.0/16  us-central1-a/inspector  800",
+     "errores": [
+      [
+       "El tráfico llega a la VM y desaparece.",
+       "Le falta **IP forwarding**, que se elige al crearla."
+      ],
+      [
+       "Solo quieres que aplique a algunas VMs.",
+       "Agrega `--tags`."
+      ]
+     ],
+     "comprobar": "Ejecuta `gcloud compute routes list --filter=\"network:red-tienda\"`.",
+     "enfoque": "examen"
+    }
+   ],
+   "fuentes": [
+    [
+     "Rutas",
+     "https://docs.cloud.google.com/vpc/docs/routes"
+    ],
+    [
+     "Usar rutas",
+     "https://docs.cloud.google.com/vpc/docs/using-routes"
+    ]
+   ]
+  },
+  {
+   "id": "m12-l04",
+   "titulo": "Cloud DNS",
+   "objetivo": "Publicar nombres en internet y dentro de tu red.",
+   "bloques": [
+    {
+     "tipo": "texto",
+     "titulo": "Traducir nombres",
+     "parrafos": [
+      "**DNS** convierte un nombre (`tienda.example.com`) en una dirección IP. **Cloud DNS** es el servicio administrado de Google. Una **zona** guarda los registros de un dominio."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Pública o privada",
+     "encabezados": [
+      "",
+      "Zona pública",
+      "Zona privada"
+     ],
+     "filas": [
+      [
+       "Quién la ve",
+       "Todo internet",
+       "Solo las VPC que elijas"
+      ],
+      [
+       "Ejemplo",
+       "`tienda.example.com`",
+       "`db.interno.example.com`"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "Una zona pública es la guía telefónica de la ciudad. Una privada es la lista de extensiones de tu oficina."
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Registros frecuentes",
+     "encabezados": [
+      "Tipo",
+      "Apunta a"
+     ],
+     "filas": [
+      [
+       "**A**",
+       "Una dirección IPv4"
+      ],
+      [
+       "**AAAA**",
+       "Una dirección IPv6"
+      ],
+      [
+       "**CNAME**",
+       "Otro nombre"
+      ],
+      [
+       "**MX**",
+       "El servidor de correo"
+      ],
+      [
+       "**TXT**",
+       "Texto, para verificar que el dominio es tuyo"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "zona",
+     "nombre": "Crear una zona",
+     "para": "Crea el lugar donde estarán los registros.",
+     "partes": [
+      [
+       "gcloud dns managed-zones create",
+       "Crea una zona."
+      ],
+      [
+       "zona-tienda",
+       "El nombre en Google Cloud."
+      ],
+      [
+       "--dns-name=example.com.",
+       "El dominio, con un punto al final."
+      ],
+      [
+       "--description=\"Dominio de la tienda\"",
+       "Una nota."
+      ],
+      [
+       "--visibility=public",
+       "Pública. Con `private`, agrega `--networks=red-tienda`."
+      ]
+     ],
+     "orden": "Después, en la empresa donde compraste el dominio, cambia los servidores de nombres por los que da Cloud DNS.",
+     "salida": "Created [https://dns.googleapis.com/dns/v1/projects/tienda-dev-4821/managedZones/zona-tienda].",
+     "errores": [
+      [
+       "Los registros existen, pero nadie resuelve el nombre.",
+       "Falta cambiar los servidores de nombres en el registrador."
+      ]
+     ],
+     "comprobar": "Ejecuta `gcloud dns managed-zones describe zona-tienda` y copia `nameServers`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "registro",
+     "nombre": "Agregar un registro",
+     "para": "Apunta un nombre a una IP.",
+     "partes": [
+      [
+       "gcloud dns record-sets create",
+       "Crea un registro."
+      ],
+      [
+       "tienda.example.com.",
+       "El nombre completo, con punto final."
+      ],
+      [
+       "--zone=zona-tienda",
+       "La **zona de DNS**, no una zona de Compute Engine."
+      ],
+      [
+       "--type=A",
+       "El tipo."
+      ],
+      [
+       "--ttl=300",
+       "Segundos que otros pueden recordar la respuesta."
+      ],
+      [
+       "--rrdatas=203.0.113.10",
+       "El valor: la IP."
+      ]
+     ],
+     "orden": "La IP debe ser estática. Si vas a cambiarla pronto, baja antes el TTL.",
+     "salida": "NAME                 TYPE  TTL  DATA\ntienda.example.com.  A     300  203.0.113.10",
+     "errores": [
+      [
+       "El cambio no se ve.",
+       "Espera a que venza el TTL anterior."
+      ]
+     ],
+     "comprobar": "Ejecuta `dig tienda.example.com`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Unir con tu oficina",
+     "parrafos": [
+      "Con **reenvío** (forwarding), las VMs preguntan a los DNS de tu oficina. Con una **política de servidor de entrada**, tu oficina pregunta a Cloud DNS. Con **DNS peering**, una VPC usa las zonas de otra."
+     ],
+     "enfoque": "detalle"
+    }
+   ],
+   "fuentes": [
+    [
+     "Cloud DNS",
+     "https://docs.cloud.google.com/dns/docs/overview"
+    ],
+    [
+     "Zonas",
+     "https://docs.cloud.google.com/dns/docs/zones"
+    ],
+    [
+     "Registros",
+     "https://docs.cloud.google.com/dns/docs/records"
+    ]
+   ]
+  },
+  {
+   "id": "m12-l05",
+   "titulo": "Cloud NAT",
+   "objetivo": "Dar salida a internet a máquinas sin IP externa.",
+   "bloques": [
+    {
+     "tipo": "texto",
+     "titulo": "Salir sin que te puedan entrar",
+     "parrafos": [
+      "Una VM sin IP externa no llega a internet. **Cloud NAT** le permite **salir**, por ejemplo a descargar actualizaciones, usando una IP compartida. Nadie en internet puede **iniciar** una conexión hacia ella."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "Es el conmutador de una oficina. Todos llaman hacia fuera con el mismo número, pero nadie de fuera puede marcar directo a tu escritorio."
+    },
+    {
+     "tipo": "comando",
+     "id": "router",
+     "nombre": "Crear el Cloud Router",
+     "para": "NAT se configura dentro de un Cloud Router.",
+     "partes": [
+      [
+       "gcloud compute routers create",
+       "Crea un Cloud Router."
+      ],
+      [
+       "router-nat",
+       "El nombre."
+      ],
+      [
+       "--network=red-tienda",
+       "La red."
+      ],
+      [
+       "--region=us-central1",
+       "La región."
+      ]
+     ],
+     "orden": "Va antes del NAT.",
+     "salida": "Creating router [router-nat]...done.",
+     "errores": [
+      [
+       "Las VMs de otra región no salen.",
+       "Router y NAT son **regionales**. Crea otro en esa región."
+      ]
+     ],
+     "comprobar": "Ejecuta `gcloud compute routers list`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "nat",
+     "nombre": "Crear el NAT",
+     "para": "Da salida a las subredes de la región.",
+     "partes": [
+      [
+       "gcloud compute routers nats create",
+       "Crea la configuración de NAT."
+      ],
+      [
+       "nat-tienda",
+       "El nombre."
+      ],
+      [
+       "--router=router-nat",
+       "El router que la contiene."
+      ],
+      [
+       "--region=us-central1",
+       "La región."
+      ],
+      [
+       "--nat-all-subnet-ip-ranges",
+       "Todas las subredes de la región."
+      ],
+      [
+       "--auto-allocate-nat-external-ips",
+       "Google elige las IPs. Para usar IPs fijas: `--nat-external-ip-pool`."
+      ]
+     ],
+     "orden": "Va después del router. No hay que cambiar nada en las VMs.",
+     "salida": "Creating NAT [nat-tienda] in router [router-nat]...done.",
+     "errores": [
+      [
+       "Conexiones que fallan con mucho tráfico.",
+       "Se acaban los puertos. Agrega IPs o sube `--min-ports-per-vm`."
+      ],
+      [
+       "Un proveedor exige una IP conocida.",
+       "Usa IPs reservadas en el pool."
+      ]
+     ],
+     "comprobar": "Desde la VM: `curl -m 5 https://example.com`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "No los confundas",
+     "encabezados": [
+      "Necesito…",
+      "Uso"
+     ],
+     "filas": [
+      [
+       "Salir a internet sin IP externa",
+       "**Cloud NAT**"
+      ],
+      [
+       "Llegar a las APIs de Google sin IP externa",
+       "**Private Google Access**"
+      ],
+      [
+       "Entrar por SSH sin IP externa",
+       "**IAP**"
+      ],
+      [
+       "Recibir visitas de internet",
+       "**Un balanceador**"
+      ]
+     ],
+     "enfoque": "examen"
+    }
+   ],
+   "fuentes": [
+    [
+     "Cloud NAT",
+     "https://docs.cloud.google.com/nat/docs/overview"
+    ],
+    [
+     "Configurar Cloud NAT",
+     "https://docs.cloud.google.com/nat/docs/set-up-manage-network-address-translation"
+    ]
+   ]
+  },
+  {
+   "id": "m12-l06",
+   "titulo": "Administrar el firewall",
+   "objetivo": "Revisar reglas, probarlas, registrar lo que hacen y limpiar las que sobran.",
+   "bloques": [
+    {
+     "tipo": "comando",
+     "id": "listar-reglas",
+     "nombre": "Ver las reglas de una red",
+     "para": "Lista las reglas ordenadas por prioridad.",
+     "partes": [
+      [
+       "gcloud compute firewall-rules list",
+       "Lista reglas de VPC."
+      ],
+      [
+       "--filter=\"network:red-tienda\"",
+       "Solo las de esa red."
+      ],
+      [
+       "--sort-by=priority",
+       "La que gana primero, arriba."
+      ]
+     ],
+     "orden": "Es el primer paso ante cualquier bloqueo. No incluye las políticas: esas están en `network-firewall-policies` y `firewall-policies`.",
+     "salida": "NAME          NETWORK     DIRECTION  PRIORITY  ALLOW   DENY\nweb-a-db      red-tienda  INGRESS    900       tcp:5432\npermitir-web  red-tienda  INGRESS    1000      tcp:80",
+     "errores": [
+      [
+       "Ninguna regla explica el bloqueo.",
+       "Puede ser la regla implícita o una política jerárquica."
+      ]
+     ],
+     "comprobar": "Para ver todo lo que aplica a una VM: `gcloud compute instances network-interfaces get-effective-firewalls web-1 --zone=us-central1-a`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "cambiar-regla",
+     "nombre": "Cambiar una regla",
+     "para": "Limita quién puede entrar por SSH.",
+     "partes": [
+      [
+       "gcloud compute firewall-rules update",
+       "Cambia una regla existente."
+      ],
+      [
+       "permitir-ssh",
+       "La regla."
+      ],
+      [
+       "--source-ranges=35.235.240.0/20",
+       "El origen nuevo: solo IAP. **Reemplaza** la lista anterior."
+      ]
+     ],
+     "orden": "Úsalo en vez de borrar y crear, para no dejar un hueco.",
+     "salida": "Updated [.../global/firewalls/permitir-ssh].",
+     "errores": [
+      [
+       "Se perdió un rango que sí hacía falta.",
+       "`update` reemplaza la lista: escribe todos los que quieras."
+      ],
+      [
+       "Quieres cambiar la red o la dirección.",
+       "No se puede. Crea otra regla."
+      ]
+     ],
+     "comprobar": "Ejecuta `gcloud compute firewall-rules describe permitir-ssh`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Desactivar sin borrar",
+     "parrafos": [
+      "`gcloud compute firewall-rules update permitir-ssh --disabled` la apaga. Es útil para probar si hace falta, porque la recuperas con `--no-disabled`."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Registros de firewall",
+     "parrafos": [
+      "Con `--enable-logging`, cada conexión que coincide con la regla se guarda en Cloud Logging: origen, destino, puerto y si se permitió. Actívalo solo donde haga falta, porque genera muchos datos."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "El registro es la bitácora del guardia: anota quién llegó, a qué hora y si lo dejó pasar."
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Encontrar lo que sobra",
+     "parrafos": [
+      "**Firewall Insights** señala reglas tapadas por otras, reglas que nadie usa y permisos demasiado amplios. **Connectivity Tests** dice qué regla bloquea una conexión concreta."
+     ],
+     "enfoque": "examen"
+    }
+   ],
+   "fuentes": [
+    [
+     "Usar reglas de firewall",
+     "https://docs.cloud.google.com/firewall/docs/using-firewalls"
+    ],
+    [
+     "Registros de firewall",
+     "https://docs.cloud.google.com/firewall/docs/firewall-rules-logging"
+    ],
+    [
+     "Firewall Insights",
+     "https://docs.cloud.google.com/network-intelligence-center/docs/firewall-insights/concepts/overview"
+    ]
+   ]
+  }
+ ]
+}

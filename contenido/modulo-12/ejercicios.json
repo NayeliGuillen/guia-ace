@@ -1,0 +1,218 @@
+{
+ "ejercicios": [
+  {
+   "id": "m12-e01",
+   "leccion": "m12-l01",
+   "tipo": "comando",
+   "titulo": "Más lugar para VMs",
+   "enunciado": "Amplía la subred a `/22`.",
+   "datos": [
+    "Subred: `subred-web`, hoy `/24`",
+    "Región: `us-central1`"
+   ],
+   "solucion": "gcloud compute networks subnets expand-ip-range subred-web --region=us-central1 --prefix-length=22",
+   "salida": "Updated [.../regions/us-central1/subnetworks/subred-web].",
+   "pistas": [
+    "Es `networks subnets`.",
+    "El verbo es `expand-ip-range`.",
+    "El tamaño va en `--prefix-length`, sin la barra."
+   ],
+   "explicacion": "Un `/22` tiene 1024 direcciones. El cambio no tiene regreso."
+  },
+  {
+   "id": "m12-e02",
+   "leccion": "m12-l02",
+   "tipo": "huecos",
+   "titulo": "¿Interna o global?",
+   "enunciado": "Completa los flags.",
+   "plantilla": "Interna: gcloud compute addresses create ip-db --region=us-central1 {{1}}=subred-web\n\nPara un balanceador global: gcloud compute addresses create ip-lb {{2}}\n\nConservar la actual: gcloud compute addresses create ip-web-1 {{3}}=203.0.113.11 --region=us-central1",
+   "respuestas": [
+    [
+     "--subnet"
+    ],
+    [
+     "--global"
+    ],
+    [
+     "--addresses"
+    ]
+   ],
+   "pistas": [
+    "La interna se reserva dentro de una subred.",
+    "Un balanceador global usa una IP global.",
+    "El tercero fija la IP que ya se usa."
+   ],
+   "explicacion": "`--subnet` la hace interna. `--global` es para balanceadores globales. `--addresses` indica cuál."
+  },
+  {
+   "id": "m12-e03",
+   "leccion": "m12-l02",
+   "tipo": "fichas",
+   "titulo": "Una IP fija para la base",
+   "enunciado": "Reserva la IP interna `10.10.0.50` con el nombre `ip-db`, en la subred `subred-web` de `us-central1`.",
+   "solucion": "gcloud compute addresses create ip-db --region=us-central1 --subnet=subred-web --addresses=10.10.0.50",
+   "distractores": [
+    "--global",
+    "--network-tier=STANDARD",
+    "reserve"
+   ],
+   "pistas": [
+    "Se reserva con `addresses create`.",
+    "Lo que la hace interna es la subred.",
+    "La IP exacta va en `--addresses`."
+   ],
+   "explicacion": "Con `--subnet` la dirección sale de tu subred, no de internet."
+  },
+  {
+   "id": "m12-e04",
+   "leccion": "m12-l03",
+   "tipo": "opcion",
+   "titulo": "Dos letreros",
+   "enunciado": "Una red tiene una ruta a `10.0.0.0/8` por un túnel VPN y otra a `10.20.0.0/16` por una VM. Envías un paquete a `10.20.5.9`.",
+   "pregunta": "¿Por dónde va?",
+   "opciones": [
+    {
+     "texto": "Por la VM",
+     "porque": "`/16` es más específica que `/8`."
+    },
+    {
+     "texto": "Por la VPN",
+     "porque": "`/8` también coincide, pero es menos específica."
+    },
+    {
+     "texto": "Por las dos, repartido",
+     "porque": "Eso ocurre con rutas del mismo rango y prioridad."
+    },
+    {
+     "texto": "Se descarta por conflicto",
+     "porque": "No hay conflicto."
+    }
+   ],
+   "correcta": 0,
+   "pistas": [
+    "El destino coincide con las dos.",
+    "¿Cuál es más específica?",
+    "`/16` describe menos direcciones que `/8`."
+   ],
+   "explicacion": "Gana la coincidencia más específica, sin mirar la prioridad."
+  },
+  {
+   "id": "m12-e05",
+   "leccion": "m12-l04",
+   "tipo": "comando",
+   "titulo": "Pon la tienda en el mapa",
+   "enunciado": "Crea un registro A.",
+   "datos": [
+    "Nombre: `tienda.example.com.`",
+    "Zona DNS: `zona-tienda`",
+    "TTL: `300`",
+    "IP: `203.0.113.10`"
+   ],
+   "solucion": "gcloud dns record-sets create tienda.example.com. --zone=zona-tienda --type=A --ttl=300 --rrdatas=203.0.113.10",
+   "salida": "NAME                 TYPE  TTL  DATA\ntienda.example.com.  A     300  203.0.113.10",
+   "alternativas": [
+    "gcloud dns record-sets create tienda.example.com --zone=zona-tienda --type=A --ttl=300 --rrdatas=203.0.113.10"
+   ],
+   "pistas": [
+    "El grupo es `gcloud dns record-sets`.",
+    "El nombre termina en punto.",
+    "El valor va en `--rrdatas`."
+   ],
+   "explicacion": "`--zone` es aquí la zona de DNS. Es una confusión muy común."
+  },
+  {
+   "id": "m12-e06",
+   "leccion": "m12-l05",
+   "tipo": "ordenar",
+   "titulo": "Actualizaciones para VMs privadas",
+   "enunciado": "Ordena los pasos.",
+   "pasos": [
+    {
+     "id": "a",
+     "texto": "Tener la VPC y la subred"
+    },
+    {
+     "id": "b",
+     "texto": "Crear el Cloud Router en la región"
+    },
+    {
+     "id": "c",
+     "texto": "Crear el NAT en ese router"
+    },
+    {
+     "id": "d",
+     "texto": "Probar con `curl` desde la VM"
+    }
+   ],
+   "pistas": [
+    "El NAT vive dentro de un router.",
+    "El router pertenece a una red y región.",
+    "La prueba va al final."
+   ],
+   "explicacion": "Red, router, NAT y prueba. La VM no cambia.",
+   "dependencias": [
+    [
+     "a",
+     "b"
+    ],
+    [
+     "b",
+     "c"
+    ],
+    [
+     "c",
+     "d"
+    ]
+   ]
+  },
+  {
+   "id": "m12-e07",
+   "leccion": "m12-l05",
+   "tipo": "diagnostico",
+   "titulo": "Unas sí y otras no",
+   "enunciado": "Las VMs no tienen IP externa. Cloud NAT funciona en `us-central1`.",
+   "error": "web-1 (us-central1-a)$ curl -m 5 -I https://example.com\nHTTP/2 200\n\nweb-9 (us-east1-b)$ curl -m 5 -I https://example.com\ncurl: (28) Connection timed out",
+   "pregunta": "¿Qué haces?",
+   "opciones": [
+    {
+     "texto": "Crear un Cloud Router y un NAT en `us-east1`",
+     "porque": "El de `us-central1` solo atiende su región."
+    },
+    {
+     "texto": "Dar una IP externa a `web-9`",
+     "porque": "Funcionaría, pero la expone."
+    },
+    {
+     "texto": "Permitir la entrada desde internet",
+     "porque": "El problema es la salida."
+    },
+    {
+     "texto": "Activar Private Google Access",
+     "porque": "Solo llega a las APIs de Google."
+    }
+   ],
+   "correcta": 0,
+   "pistas": [
+    "¿Qué diferencia hay entre las dos VMs?",
+    "NAT no es global.",
+    "La que falla está en otra región."
+   ],
+   "explicacion": "Cloud NAT es regional: hace falta uno por región."
+  },
+  {
+   "id": "m12-e08",
+   "leccion": "m12-l06",
+   "tipo": "comando",
+   "titulo": "Cierra SSH al mundo",
+   "enunciado": "La regla `permitir-ssh` acepta cualquier origen. Cámbiala para aceptar solo el rango de IAP, `35.235.240.0/20`.",
+   "solucion": "gcloud compute firewall-rules update permitir-ssh --source-ranges=35.235.240.0/20",
+   "salida": "Updated [.../global/firewalls/permitir-ssh].",
+   "pistas": [
+    "La regla ya existe: `update`.",
+    "Cambia el origen.",
+    "El flag es `--source-ranges`."
+   ],
+   "explicacion": "`update` reemplaza el rango anterior sin dejar la red sin regla."
+  }
+ ]
+}

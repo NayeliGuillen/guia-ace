@@ -1,0 +1,337 @@
+{
+ "preguntas": [
+  {
+   "id": "m14-x01",
+   "leccion": "m14-l01",
+   "seccion": "s4",
+   "titulo": "Todos perdieron el acceso",
+   "enunciado": "Alguien escribió un archivo con un solo vínculo y ejecutó `gcloud projects set-iam-policy`. Ahora nadie más puede entrar al proyecto.",
+   "pregunta": "¿Qué debió hacer para agregar a una persona?",
+   "opciones": [
+    {
+     "texto": "Usar `gcloud projects add-iam-policy-binding`",
+     "porque": "Agrega un vínculo y conserva los demás."
+    },
+    {
+     "texto": "Ejecutar el mismo comando con `--quiet`",
+     "porque": "Solo evita la pregunta de confirmación."
+    },
+    {
+     "texto": "Usar `set-iam-policy` en la organización",
+     "porque": "Reemplazaría la política de toda la empresa."
+    },
+    {
+     "texto": "Quitar el `etag` del archivo antes de aplicarlo, para evitar conflictos con otros cambios",
+     "porque": "Quita justo la protección contra sobrescribir."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "`set` reemplaza. `add` agrega.",
+   "clave": "“Agregar un acceso” → `add-iam-policy-binding`, nunca `set-iam-policy`.",
+   "fuente": [
+    "Administrar el acceso",
+    "https://docs.cloud.google.com/iam/docs/granting-changing-revoking-access"
+   ]
+  },
+  {
+   "id": "m14-x02",
+   "leccion": "m14-l01",
+   "seccion": "s4",
+   "titulo": "Público sin querer",
+   "enunciado": "Un bucket tiene un vínculo de lectura para `allAuthenticatedUsers`. El equipo creía que solo entraban empleados.",
+   "pregunta": "¿Quién puede leerlo en realidad?",
+   "opciones": [
+    {
+     "texto": "Cualquier persona con una cuenta de Google",
+     "porque": "No se limita a tu organización."
+    },
+    {
+     "texto": "Solo los empleados con cuenta de la empresa",
+     "porque": "Para eso se usa `domain:` o un grupo."
+    },
+    {
+     "texto": "Solo quienes tengan un rol en el proyecto",
+     "porque": "Este vínculo da el acceso por sí mismo."
+    },
+    {
+     "texto": "Nadie, hasta que se active el acceso público en la configuración de la red del proyecto",
+     "porque": "No existe ese paso para Cloud Storage."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "En la práctica es casi lo mismo que hacerlo público.",
+   "clave": "`allAuthenticatedUsers` ≠ mi empresa. Usa un grupo o `domain:`.",
+   "fuente": [
+    "Principales",
+    "https://docs.cloud.google.com/iam/docs/principals-overview"
+   ]
+  },
+  {
+   "id": "m14-x03",
+   "leccion": "m14-l02",
+   "seccion": "s4",
+   "titulo": "Ni siquiera los Owner",
+   "enunciado": "Ninguna persona, aunque sea Owner, debe poder borrar proyectos en la organización, salvo el equipo de plataforma.",
+   "pregunta": "¿Qué usas?",
+   "opciones": [
+    {
+     "texto": "Una política de denegación en la organización, con excepción para ese equipo",
+     "porque": "Se evalúa antes que los roles y se hereda."
+    },
+    {
+     "texto": "Dar a todos el rol Viewer además de Owner",
+     "porque": "Los roles se suman: seguirían siendo Owner."
+    },
+    {
+     "texto": "Quitar el rol Owner a todos y reemplazarlo por Editor",
+     "porque": "Cambia muchos otros permisos, y alguien podría volver a darlo."
+    },
+    {
+     "texto": "Una label `protegido` en cada proyecto",
+     "porque": "Una label no bloquea nada."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Solo una denegación puede ganarle a un rol ya concedido.",
+   "clave": "“Nadie, ni Owner, puede X” sobre un permiso → deny policy.",
+   "fuente": [
+    "Políticas de denegación",
+    "https://docs.cloud.google.com/iam/docs/deny-overview"
+   ]
+  },
+  {
+   "id": "m14-x04",
+   "leccion": "m14-l02",
+   "seccion": "s4",
+   "titulo": "El acceso que no se ve",
+   "enunciado": "`gcloud projects get-iam-policy` no muestra a Carla, pero Carla puede crear VMs en el proyecto.",
+   "pregunta": "¿Qué explica esto?",
+   "opciones": [
+    {
+     "texto": "Lo recibe de un grupo, o de una carpeta o la organización",
+     "porque": "El comando muestra solo los vínculos definidos en el proyecto."
+    },
+    {
+     "texto": "La política tarda 24 horas en actualizarse, y Carla perdió el acceso ayer por la tarde",
+     "porque": "Los cambios tardan minutos, no un día."
+    },
+    {
+     "texto": "Las VMs no usan IAM",
+     "porque": "Todo Compute Engine usa IAM."
+    },
+    {
+     "texto": "Carla conoce el ID del proyecto",
+     "porque": "Conocer el ID no da permisos."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Policy Troubleshooter muestra de dónde viene el acceso.",
+   "clave": "“Tiene acceso y no aparece” → grupo o herencia.",
+   "fuente": [
+    "Herencia de políticas",
+    "https://docs.cloud.google.com/iam/docs/resource-hierarchy-access-control"
+   ]
+  },
+  {
+   "id": "m14-x05",
+   "leccion": "m14-l03",
+   "seccion": "s4",
+   "titulo": "Redes sí, firewall no",
+   "enunciado": "Un equipo administra subredes y rutas. Otro equipo, el de seguridad, administra las reglas de firewall. Ninguno debe hacer el trabajo del otro.",
+   "pregunta": "¿Qué dos roles usas?",
+   "opciones": [
+    {
+     "texto": "Compute Network Admin para el equipo de redes",
+     "porque": "Administra redes, pero no firewall ni certificados."
+    },
+    {
+     "texto": "Compute Security Admin para el equipo de seguridad",
+     "porque": "Administra firewall y certificados."
+    },
+    {
+     "texto": "Compute Admin para los dos equipos",
+     "porque": "Los dos podrían hacer todo."
+    },
+    {
+     "texto": "Compute Network User para el equipo de redes",
+     "porque": "Permite usar subredes, no administrarlas."
+    },
+    {
+     "texto": "Security Reviewer para el equipo de seguridad",
+     "porque": "Solo revisa, no cambia reglas de firewall."
+    }
+   ],
+   "correcta": [
+    0,
+    1
+   ],
+   "explicacion": "Google separó estos dos roles para dividir responsabilidades.",
+   "clave": "“Separar redes y firewall” → Network Admin + Security Admin.",
+   "fuente": [
+    "Roles de Compute Engine",
+    "https://docs.cloud.google.com/iam/docs/roles-permissions/compute"
+   ]
+  },
+  {
+   "id": "m14-x06",
+   "leccion": "m14-l03",
+   "seccion": "s4",
+   "titulo": "Auditor externo",
+   "enunciado": "Un auditor debe revisar la configuración de seguridad y las políticas de IAM de todos los proyectos de la organización, sin cambiar nada ni leer los datos.",
+   "pregunta": "¿Qué rol y dónde?",
+   "opciones": [
+    {
+     "texto": "Security Reviewer en la organización",
+     "porque": "Lee políticas y listas de recursos de todos los proyectos."
+    },
+    {
+     "texto": "Viewer en la organización",
+     "porque": "También permite leer datos de muchos servicios."
+    },
+    {
+     "texto": "Security Admin en la organización",
+     "porque": "Permite cambiar políticas."
+    },
+    {
+     "texto": "Security Reviewer en un proyecto, y pedirle que solicite acceso cada vez que necesite revisar otro",
+     "porque": "No cubre todos los proyectos."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Rol pequeño, alcance amplio: así se da acceso a auditoría.",
+   "clave": "“Revisar IAM de todo, sin cambiar” → Security Reviewer en la organización."
+  },
+  {
+   "id": "m14-x07",
+   "leccion": "m14-l04",
+   "seccion": "s4",
+   "titulo": "El mismo rol en 30 proyectos",
+   "enunciado": "Creaste un rol personalizado en un proyecto y ahora 30 proyectos de la organización lo necesitan. Quieres mantener una sola definición.",
+   "pregunta": "¿Qué haces?",
+   "opciones": [
+    {
+     "texto": "Crearlo a nivel de organización",
+     "porque": "Se define una vez y se puede dar en cualquier proyecto."
+    },
+    {
+     "texto": "Crearlo en la carpeta que contiene los proyectos",
+     "porque": "No se pueden crear roles en carpetas."
+    },
+    {
+     "texto": "Copiarlo a los 30 proyectos con un script y repetirlo cada vez que cambie algún permiso",
+     "porque": "Serían 30 definiciones que mantener."
+    },
+    {
+     "texto": "Usar Editor en su lugar",
+     "porque": "Da muchísimos permisos de más."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Los roles personalizados viven en proyectos u organizaciones, nunca en carpetas.",
+   "clave": "“Rol personalizado para varios proyectos” → nivel de organización.",
+   "fuente": [
+    "Roles personalizados",
+    "https://docs.cloud.google.com/iam/docs/creating-custom-roles"
+   ]
+  },
+  {
+   "id": "m14-x08",
+   "leccion": "m14-l04",
+   "seccion": "s4",
+   "titulo": "Ninguno queda bien",
+   "enunciado": "Un operador debe encender y apagar VMs, y nada más. Todos los roles predefinidos de Compute Engine que lo permiten también dejan crear y borrar.",
+   "pregunta": "¿Qué das?",
+   "opciones": [
+    {
+     "texto": "Un rol personalizado con los permisos de ver, encender y apagar",
+     "porque": "Es justo el caso para el que existen."
+    },
+    {
+     "texto": "Compute Instance Admin (v1), con la instrucción de no borrar",
+     "porque": "Una instrucción no limita los permisos."
+    },
+    {
+     "texto": "Compute Viewer",
+     "porque": "No permite encender ni apagar."
+    },
+    {
+     "texto": "La contraseña de un administrador",
+     "porque": "Rompe la seguridad y la auditoría."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Se intentó primero con los predefinidos, y todos dan de más.",
+   "clave": "“Ningún rol predefinido se ajusta” + “mínimo privilegio” → rol personalizado.",
+   "fuente": [
+    "Roles personalizados",
+    "https://docs.cloud.google.com/iam/docs/creating-custom-roles"
+   ]
+  },
+  {
+   "id": "m14-x09",
+   "leccion": "m14-l05",
+   "seccion": "s4",
+   "titulo": "Un consultor por dos semanas",
+   "enunciado": "Un consultor necesita Compute Viewer durante dos semanas. La última vez, el acceso quedó abierto meses porque nadie lo quitó.",
+   "pregunta": "¿Qué haces?",
+   "opciones": [
+    {
+     "texto": "Dar el rol con una condición de IAM que caduque en dos semanas",
+     "porque": "Deja de valer solo, sin que nadie se acuerde."
+    },
+    {
+     "texto": "Dar el rol y poner un recordatorio en el calendario del equipo para quitarlo",
+     "porque": "Es lo que ya falló una vez."
+    },
+    {
+     "texto": "Darle una cuenta de servicio con una llave",
+     "porque": "La llave no caduca sola."
+    },
+    {
+     "texto": "Darle Owner para que él mismo se quite el acceso",
+     "porque": "Da control total del proyecto."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "La fecha queda dentro del propio permiso.",
+   "clave": "“Acceso temporal” → condición de IAM con fecha.",
+   "fuente": [
+    "Condiciones de IAM",
+    "https://docs.cloud.google.com/iam/docs/conditions-overview"
+   ]
+  },
+  {
+   "id": "m14-x10",
+   "leccion": "m14-l05",
+   "seccion": "s4",
+   "titulo": "Reducir Editor sin romper nada",
+   "enunciado": "Hace un año se dio Editor a 25 personas. Quieres dejarlas solo con lo que de verdad usan.",
+   "pregunta": "¿Por dónde empiezas?",
+   "opciones": [
+    {
+     "texto": "Por las recomendaciones de IAM Recommender",
+     "porque": "Se basan en los permisos usados en los últimos 90 días."
+    },
+    {
+     "texto": "Quitar Editor a todos y esperar a que se quejen",
+     "porque": "Interrumpe el trabajo."
+    },
+    {
+     "texto": "Cambiar Editor por Owner",
+     "porque": "Da todavía más permisos."
+    },
+    {
+     "texto": "Pedir a cada persona una lista de permisos y crear 25 roles personalizados",
+     "porque": "Es lento, y casi nadie sabe qué permisos usa."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Antes de aplicar, Policy Simulator muestra si alguien perdería acceso.",
+   "clave": "“Quitar permisos de sobra según el uso” → IAM Recommender.",
+   "fuente": [
+    "Recomendaciones de roles",
+    "https://docs.cloud.google.com/policy-intelligence/docs/role-recommendations-overview"
+   ]
+  }
+ ]
+}

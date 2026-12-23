@@ -1,0 +1,400 @@
+{
+ "preguntas": [
+  {
+   "id": "m12-x01",
+   "leccion": "m12-l01",
+   "seccion": "s3",
+   "titulo": "Hacen falta 700 direcciones",
+   "enunciado": "Una subred `10.10.0.0/24` está llena. Necesitas al menos 700 direcciones en ella, sin apagar VMs y sin ocupar más espacio del necesario.",
+   "pregunta": "¿A qué prefijo la amplías?",
+   "opciones": [
+    {
+     "texto": "`/22`",
+     "porque": "Da 1024 direcciones: es el menor que alcanza."
+    },
+    {
+     "texto": "`/23`",
+     "porque": "Da 512: no alcanzan."
+    },
+    {
+     "texto": "`/26`",
+     "porque": "Es más pequeño que el actual, y no se puede reducir."
+    },
+    {
+     "texto": "`/16`",
+     "porque": "Alcanza, pero ocupa 65 536 direcciones."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Cada paso duplica: /24 = 256, /23 = 512, /22 = 1024.",
+   "clave": "Baja el prefijo hasta que alcance: 256, 512, 1024, 2048…",
+   "fuente": [
+    "Subredes",
+    "https://docs.cloud.google.com/vpc/docs/subnets"
+   ]
+  },
+  {
+   "id": "m12-x02",
+   "leccion": "m12-l01",
+   "seccion": "s3",
+   "titulo": "Sin direcciones y sin interrupciones",
+   "enunciado": "Una subred se quedó sin IPs y el managed instance group no puede crecer. El rango siguiente está libre. No puede haber interrupciones.",
+   "pregunta": "¿Qué haces?",
+   "opciones": [
+    {
+     "texto": "Ampliar el rango con `expand-ip-range`",
+     "porque": "Funciona en vivo y las VMs conservan su IP."
+    },
+    {
+     "texto": "Borrar la subred y crear otra más grande",
+     "porque": "No puedes borrarla con VMs dentro, y habría interrupción."
+    },
+    {
+     "texto": "Crear una VPC nueva con un rango mayor y mover todas las VMs poco a poco",
+     "porque": "Es mucho trabajo para algo que se resuelve con un comando."
+    },
+    {
+     "texto": "Pedir más cuota de direcciones IP",
+     "porque": "La cuota no agranda el rango de una subred."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Ampliar no afecta a lo que ya está corriendo.",
+   "clave": "“Subred llena” + “sin interrupción” → `expand-ip-range`.",
+   "fuente": [
+    "Modificar redes",
+    "https://docs.cloud.google.com/vpc/docs/create-modify-vpc-networks"
+   ]
+  },
+  {
+   "id": "m12-x03",
+   "leccion": "m12-l02",
+   "seccion": "s3",
+   "titulo": "La IP que cambió",
+   "enunciado": "Cada vez que una VM se detiene por la noche, amanece con otra IP externa y el registro DNS deja de servir.",
+   "pregunta": "¿Qué haces?",
+   "opciones": [
+    {
+     "texto": "Reservar una IP externa estática y asignarla a la VM",
+     "porque": "Se conserva aunque la VM se detenga."
+    },
+    {
+     "texto": "Actualizar el DNS cada mañana con un script programado",
+     "porque": "Funciona a medias: hay demora y más piezas que mantener."
+    },
+    {
+     "texto": "Usar la IP interna en el DNS público",
+     "porque": "No se puede llegar a ella desde internet."
+    },
+    {
+     "texto": "Cambiar la VM a una zona distinta",
+     "porque": "La IP seguiría siendo efímera."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "La IP efímera se libera al detener la VM.",
+   "clave": "“La IP cambia al reiniciar” → IP estática.",
+   "fuente": [
+    "IPs externas",
+    "https://docs.cloud.google.com/vpc/docs/reserve-static-external-ip-address"
+   ]
+  },
+  {
+   "id": "m12-x04",
+   "leccion": "m12-l02",
+   "seccion": "s3",
+   "titulo": "Conservar la IP actual",
+   "enunciado": "Clientes importantes ya permitieron en su firewall la IP efímera de tu VM. No quieres que cambie nunca, ni pedirles otro cambio.",
+   "pregunta": "¿Qué haces?",
+   "opciones": [
+    {
+     "texto": "Reservar esa misma IP con `--addresses` mientras la VM está encendida",
+     "porque": "Convierte la dirección actual en estática."
+    },
+    {
+     "texto": "Reservar una IP nueva y asignarla a la VM",
+     "porque": "Los clientes tendrían que cambiar su firewall."
+    },
+    {
+     "texto": "Activar la protección contra borrado en la VM",
+     "porque": "Protege la VM, no la dirección."
+    },
+    {
+     "texto": "No detener la VM nunca y avisar a todo el equipo para que tampoco la reinicie",
+     "porque": "Una falla o un descuido bastaría para perder la IP."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Se puede promover una IP efímera en uso sin interrupción.",
+   "clave": "“Mantener la IP que ya tiene” → promoverla a estática.",
+   "fuente": [
+    "IPs externas",
+    "https://docs.cloud.google.com/vpc/docs/reserve-static-external-ip-address"
+   ]
+  },
+  {
+   "id": "m12-x05",
+   "leccion": "m12-l03",
+   "seccion": "s3",
+   "titulo": "Todo por el inspector",
+   "enunciado": "El tráfico de una red hacia `192.168.0.0/16` debe pasar por una VM que lo inspecciona. Creaste la ruta estática y la VM recibe los paquetes, pero no salen de ella.",
+   "pregunta": "¿Qué falta?",
+   "opciones": [
+    {
+     "texto": "Que la VM tenga activado el IP forwarding",
+     "porque": "Sin él, la VM descarta paquetes que no son para ella."
+    },
+    {
+     "texto": "Una IP externa en la VM",
+     "porque": "El tráfico es interno."
+    },
+    {
+     "texto": "Una ruta con mayor prioridad, ya que la actual podría estar perdiendo contra otra",
+     "porque": "Los paquetes sí llegan a la VM: la ruta funciona."
+    },
+    {
+     "texto": "Private Google Access",
+     "porque": "Sirve para llegar a las APIs de Google."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Una VM normal rechaza tráfico dirigido a otros. `--can-ip-forward` lo permite.",
+   "clave": "“VM como router, NAT o firewall” → `--can-ip-forward`.",
+   "fuente": [
+    "Usar rutas",
+    "https://docs.cloud.google.com/vpc/docs/using-routes"
+   ]
+  },
+  {
+   "id": "m12-x06",
+   "leccion": "m12-l03",
+   "seccion": "s3",
+   "titulo": "Rutas que se actualizan solas",
+   "enunciado": "Tu oficina se conecta por HA VPN y agrega redes cada mes. No quieres crear una ruta a mano cada vez.",
+   "pregunta": "¿Qué usas?",
+   "opciones": [
+    {
+     "texto": "Cloud Router con BGP",
+     "porque": "Aprende y anuncia rutas automáticamente."
+    },
+    {
+     "texto": "Una ruta estática por cada red de la oficina y una revisión cada mes",
+     "porque": "Es el trabajo manual que se quiere evitar."
+    },
+    {
+     "texto": "Cloud DNS",
+     "porque": "Traduce nombres, no elige caminos."
+    },
+    {
+     "texto": "Una ruta a `0.0.0.0/0` por la VPN",
+     "porque": "También mandaría por la oficina todo el tráfico de internet."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "BGP es el lenguaje con el que los routers se cuentan qué redes conocen.",
+   "clave": "“Rutas automáticas” o “dinámicas” → Cloud Router.",
+   "fuente": [
+    "Cloud Router",
+    "https://docs.cloud.google.com/network-connectivity/docs/router/concepts/overview"
+   ]
+  },
+  {
+   "id": "m12-x07",
+   "leccion": "m12-l04",
+   "seccion": "s3",
+   "titulo": "Nombres solo para adentro",
+   "enunciado": "Las VMs de una VPC deben encontrar la base de datos como `db.interno.example.com`. Ese nombre no debe existir para internet.",
+   "pregunta": "¿Qué creas?",
+   "opciones": [
+    {
+     "texto": "Una zona privada de Cloud DNS asociada a la VPC",
+     "porque": "Solo responde a las redes que elijas."
+    },
+    {
+     "texto": "Una zona pública con un registro A hacia la IP interna de la base",
+     "porque": "Cualquiera podría ver el nombre y la IP interna."
+    },
+    {
+     "texto": "Una línea en `/etc/hosts` de cada VM",
+     "porque": "Hay que mantenerla máquina por máquina."
+    },
+    {
+     "texto": "Una regla de firewall que bloquee DNS desde internet hacia la VPC",
+     "porque": "No crea nombres."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "La visibilidad privada mantiene los nombres dentro de tu red.",
+   "clave": "“Nombres internos” → zona privada.",
+   "fuente": [
+    "Zonas",
+    "https://docs.cloud.google.com/dns/docs/zones"
+   ]
+  },
+  {
+   "id": "m12-x08",
+   "leccion": "m12-l04",
+   "seccion": "s3",
+   "titulo": "El dominio no responde",
+   "enunciado": "Creaste una zona pública y sus registros en Cloud DNS hace dos días, pero nadie resuelve tu dominio. Lo compraste en otra empresa.",
+   "pregunta": "¿Qué falta?",
+   "opciones": [
+    {
+     "texto": "Cambiar en el registrador los servidores de nombres por los de Cloud DNS",
+     "porque": "Hasta entonces, internet pregunta a los servidores anteriores."
+    },
+    {
+     "texto": "Bajar el TTL de los registros",
+     "porque": "Nadie está consultando esa zona todavía."
+    },
+    {
+     "texto": "Volver a crear la zona como privada",
+     "porque": "Entonces internet nunca la vería."
+    },
+    {
+     "texto": "Abrir el puerto 53 en el firewall de la VPC",
+     "porque": "Cloud DNS no corre en tus VMs."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "El registrador es quien le dice al mundo dónde está tu DNS.",
+   "clave": "“Zona creada, pero no resuelve” → servidores de nombres en el registrador.",
+   "fuente": [
+    "Zonas",
+    "https://docs.cloud.google.com/dns/docs/zones"
+   ]
+  },
+  {
+   "id": "m12-x09",
+   "leccion": "m12-l05",
+   "seccion": "s3",
+   "titulo": "Descargar sin exponerse",
+   "enunciado": "Unas VMs sin IP externa deben descargar paquetes de repositorios públicos. Nadie desde internet debe poder conectarse a ellas.",
+   "pregunta": "¿Qué configuras?",
+   "opciones": [
+    {
+     "texto": "Cloud NAT en la región de las VMs",
+     "porque": "Permite salir y no admite conexiones iniciadas desde fuera."
+    },
+    {
+     "texto": "Una IP externa en cada VM y una regla de firewall que niegue toda entrada",
+     "porque": "Exige IPs externas, que no se permiten."
+    },
+    {
+     "texto": "Private Google Access",
+     "porque": "Llega a servicios de Google, no a repositorios de terceros."
+    },
+    {
+     "texto": "Un external Application Load Balancer",
+     "porque": "Es para recibir visitas."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Salida sí, entrada no: es la definición de Cloud NAT.",
+   "clave": "“Sin IP externa” + “descargar de internet” → Cloud NAT.",
+   "fuente": [
+    "Cloud NAT",
+    "https://docs.cloud.google.com/nat/docs/overview"
+   ]
+  },
+  {
+   "id": "m12-x10",
+   "leccion": "m12-l05",
+   "seccion": "s3",
+   "titulo": "El proveedor pide tu IP",
+   "enunciado": "Tus VMs privadas llaman a la API de un proveedor, que solo acepta IPs de una lista. Usas Cloud NAT con IPs automáticas, y a veces cambian.",
+   "pregunta": "¿Qué cambias?",
+   "opciones": [
+    {
+     "texto": "Asignar al NAT IPs externas estáticas reservadas",
+     "porque": "El proveedor siempre verá las mismas direcciones."
+    },
+    {
+     "texto": "Pedir al proveedor que permita todos los rangos de Google Cloud",
+     "porque": "Cualquier cliente de Google Cloud podría entrar."
+    },
+    {
+     "texto": "Dar al proveedor la IP interna de cada VM",
+     "porque": "Las IPs internas no se ven desde fuera."
+    },
+    {
+     "texto": "Bajar el número de VMs",
+     "porque": "No fija la dirección."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "`--nat-external-ip-pool` usa las IPs que tú reservaste.",
+   "clave": "“IP de salida fija” → Cloud NAT con IPs estáticas.",
+   "fuente": [
+    "Configurar Cloud NAT",
+    "https://docs.cloud.google.com/nat/docs/set-up-manage-network-address-translation"
+   ]
+  },
+  {
+   "id": "m12-x11",
+   "leccion": "m12-l06",
+   "seccion": "s3",
+   "titulo": "¿Quién toca la puerta?",
+   "enunciado": "Seguridad quiere saber qué direcciones intentan conectarse por una regla que **niega** el acceso al puerto 3389.",
+   "pregunta": "¿Qué activas?",
+   "opciones": [
+    {
+     "texto": "El registro (logging) en esa regla de firewall",
+     "porque": "Guarda cada intento, con origen y resultado."
+    },
+    {
+     "texto": "Una alerta de uso de CPU en las VMs",
+     "porque": "No informa de conexiones."
+    },
+    {
+     "texto": "Cloud Trace",
+     "porque": "Sigue solicitudes dentro de una aplicación."
+    },
+    {
+     "texto": "Los registros de auditoría de actividad del administrador, filtrados por el nombre de la regla",
+     "porque": "Muestran quién **cambió** la regla, no quién intentó entrar."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Los registros de firewall funcionan en reglas que permiten y en las que niegan.",
+   "clave": "“Ver conexiones permitidas o negadas” → registros de reglas de firewall.",
+   "fuente": [
+    "Registros de firewall",
+    "https://docs.cloud.google.com/firewall/docs/firewall-rules-logging"
+   ]
+  },
+  {
+   "id": "m12-x12",
+   "leccion": "m12-l06",
+   "seccion": "s3",
+   "titulo": "Reglas que nadie entiende",
+   "enunciado": "Una red acumuló 180 reglas en 5 años. Quieres saber cuáles están tapadas por otras o no se han usado, antes de borrar algo.",
+   "pregunta": "¿Qué usas?",
+   "opciones": [
+    {
+     "texto": "Firewall Insights",
+     "porque": "Señala reglas tapadas, sin uso y demasiado amplias."
+    },
+    {
+     "texto": "Desactivar todas y volver a activar las que alguien reclame",
+     "porque": "Causaría interrupciones."
+    },
+    {
+     "texto": "Ordenarlas por nombre y borrar las que tengan nombres poco claros o repetidos",
+     "porque": "El nombre no dice si una regla se usa."
+    },
+    {
+     "texto": "Cloud Asset Inventory",
+     "porque": "Lista las reglas, sin decir si se usan."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Decide con datos de uso, no con suposiciones.",
+   "clave": "“Reglas sin uso o redundantes” → Firewall Insights.",
+   "fuente": [
+    "Firewall Insights",
+    "https://docs.cloud.google.com/network-intelligence-center/docs/firewall-insights/concepts/overview"
+   ]
+  }
+ ]
+}

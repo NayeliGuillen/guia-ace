@@ -1,0 +1,440 @@
+{
+ "lecciones": [
+  {
+   "id": "m08-l01",
+   "titulo": "Infraestructura como código",
+   "objetivo": "Entender por qué se describe la infraestructura en archivos y qué herramienta usar.",
+   "bloques": [
+    {
+     "tipo": "texto",
+     "titulo": "El problema",
+     "parrafos": [
+      "Si creas todo a mano, nadie recuerda después qué se hizo, y repetirlo en otro proyecto toma horas. Con **infraestructura como código** (IaC) escribes en archivos lo que quieres tener. Una herramienta lee los archivos y lo crea. Los archivos se guardan en Git: hay historial, revisión y se puede repetir."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "Crear a mano es cocinar de memoria. La infraestructura como código es tener la receta escrita: cualquiera la repite y siempre sale igual."
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Las herramientas de la guía",
+     "encabezados": [
+      "Herramienta",
+      "Qué hace",
+      "Elígela cuando"
+     ],
+     "filas": [
+      [
+       "**Terraform**",
+       "Crea recursos de Google Cloud y de otras nubes",
+       "Es la opción general y la más usada"
+      ],
+      [
+       "**Config Connector**",
+       "Administra recursos de Google Cloud **desde Kubernetes**, con YAML",
+       "Tu equipo ya vive en `kubectl`"
+      ],
+      [
+       "**Helm**",
+       "Instala aplicaciones **dentro** de Kubernetes, en paquetes llamados charts",
+       "Quieres instalar o versionar una aplicación en GKE"
+      ],
+      [
+       "**Fabric FAST**",
+       "Plantillas de Terraform para montar una **organización completa**",
+       "Empiezas desde cero en una empresa"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "aviso",
+     "nivel": "antiguo",
+     "texto": "**Deployment Manager** era la herramienta propia de Google. Dejó de tener soporte el 31 de marzo de 2026: para algo nuevo usa Terraform, o **Infrastructure Manager**, que ejecuta Terraform por ti dentro de Google Cloud."
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Declarar no es lo mismo que ordenar",
+     "parrafos": [
+      "Un script **ordena pasos**: “crea una VM”. Si lo corres dos veces, crea dos o falla. Terraform **declara un resultado**: “debe existir una VM llamada web-1”. Si ya existe, no hace nada."
+     ],
+     "enfoque": "examen"
+    }
+   ],
+   "fuentes": [
+    [
+     "Terraform en Google Cloud",
+     "https://docs.cloud.google.com/docs/terraform"
+    ],
+    [
+     "Config Connector",
+     "https://docs.cloud.google.com/config-connector/docs/overview"
+    ],
+    [
+     "Infrastructure Manager",
+     "https://docs.cloud.google.com/infrastructure-manager/docs/overview"
+    ],
+    [
+     "Cloud Foundation Fabric (FAST)",
+     "https://github.com/GoogleCloudPlatform/cloud-foundation-fabric"
+    ]
+   ]
+  },
+  {
+   "id": "m08-l02",
+   "titulo": "El flujo de Terraform",
+   "objetivo": "Escribir un archivo, revisar el plan y aplicarlo.",
+   "bloques": [
+    {
+     "tipo": "salida",
+     "texto": "# main.tf\nterraform {\n  required_providers {\n    google = {\n      source = \"hashicorp/google\"\n    }\n  }\n}\n\nprovider \"google\" {\n  project = \"tienda-dev-4821\"\n  region  = \"us-central1\"\n}\n\nresource \"google_storage_bucket\" \"fotos\" {\n  name                        = \"fotos-tienda-4821\"\n  location                    = \"US\"\n  uniform_bucket_level_access = true\n}",
+     "enfoque": "detalle"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Cómo leer el archivo",
+     "parrafos": [
+      "**provider** dice con qué nube se trabaja. **resource** describe algo que debe existir: primero el tipo (`google_storage_bucket`) y luego un nombre interno (`fotos`) para mencionarlo en otros lugares del archivo."
+     ],
+     "enfoque": "detalle"
+    },
+    {
+     "tipo": "ruta",
+     "pasos": [
+      [
+       "init",
+       "Descarga lo necesario."
+      ],
+      [
+       "plan",
+       "Muestra qué cambiaría."
+      ],
+      [
+       "apply",
+       "Lo hace."
+      ],
+      [
+       "destroy",
+       "Borra todo."
+      ]
+     ]
+    },
+    {
+     "tipo": "comando",
+     "id": "tf-init",
+     "nombre": "Preparar la carpeta",
+     "para": "Descarga el proveedor de Google y prepara el estado.",
+     "partes": [
+      [
+       "terraform init",
+       "Lee los archivos `.tf` de la carpeta y descarga los complementos que piden."
+      ]
+     ],
+     "orden": "**Siempre es el primero.** Se repite si cambias de proveedor, de módulos o de backend.",
+     "salida": "Initializing provider plugins...\n- Installing hashicorp/google...\n\nTerraform has been successfully initialized!",
+     "errores": [
+      [
+       "`No configuration files`",
+       "Estás en una carpeta sin archivos `.tf`."
+      ]
+     ],
+     "comprobar": "Aparece la carpeta `.terraform`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "tf-plan",
+     "nombre": "Ver los cambios antes de hacerlos",
+     "para": "Compara tus archivos con lo que existe. No modifica nada.",
+     "partes": [
+      [
+       "terraform plan",
+       "Calcula la diferencia."
+      ],
+      [
+       "-out=cambios.tfplan",
+       "Guarda el plan para aplicar exactamente eso. Es opcional."
+      ]
+     ],
+     "orden": "Va después de `init` y antes de `apply`. Es el momento de revisar.",
+     "salida": "Terraform will perform the following actions:\n\n  # google_storage_bucket.fotos will be created\n  + resource \"google_storage_bucket\" \"fotos\" {\n      + name = \"fotos-tienda-4821\"\n    }\n\nPlan: 1 to add, 0 to change, 0 to destroy.",
+     "errores": [
+      [
+       "Aparece `-/+` o “must be replaced”.",
+       "**Va a borrar y crear de nuevo** el recurso. En una base de datos, eso pierde datos. Detente y revisa."
+      ]
+     ],
+     "comprobar": "Lee la última línea: cuántos agrega, cambia y destruye.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Símbolos del plan",
+     "encabezados": [
+      "Símbolo",
+      "Significa"
+     ],
+     "filas": [
+      [
+       "`+`",
+       "Crear"
+      ],
+      [
+       "`~`",
+       "Cambiar sin borrar"
+      ],
+      [
+       "`-`",
+       "Borrar"
+      ],
+      [
+       "`-/+`",
+       "**Borrar y volver a crear**"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "tf-apply",
+     "nombre": "Aplicar los cambios",
+     "para": "Crea, cambia o borra para que la realidad coincida con los archivos.",
+     "partes": [
+      [
+       "terraform apply",
+       "Muestra el plan y pide que escribas `yes`."
+      ]
+     ],
+     "orden": "Va después de revisar el plan. Para limpiar todo está `terraform destroy`.",
+     "salida": "google_storage_bucket.fotos: Creating...\ngoogle_storage_bucket.fotos: Creation complete after 2s [id=fotos-tienda-4821]\n\nApply complete! Resources: 1 added, 0 changed, 0 destroyed.",
+     "errores": [
+      [
+       "`could not find default credentials`",
+       "Ejecuta `gcloud auth application-default login`."
+      ],
+      [
+       "`SERVICE_DISABLED`",
+       "Habilita la API del servicio."
+      ]
+     ],
+     "comprobar": "Ejecuta `terraform plan` otra vez: debe decir `No changes`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Dos comandos de ayuda",
+     "parrafos": [
+      "`terraform fmt` ordena el formato y `terraform validate` revisa que los archivos estén bien escritos, sin consultar la nube."
+     ],
+     "enfoque": "detalle"
+    }
+   ],
+   "fuentes": [
+    [
+     "Primeros pasos con Terraform",
+     "https://docs.cloud.google.com/docs/terraform/get-started-with-terraform"
+    ],
+    [
+     "Comandos de Terraform",
+     "https://docs.cloud.google.com/docs/terraform/basic-commands"
+    ],
+    [
+     "Referencia de la CLI",
+     "https://developer.hashicorp.com/terraform/cli/commands"
+    ]
+   ]
+  },
+  {
+   "id": "m08-l03",
+   "titulo": "Estado, módulos y trabajo en equipo",
+   "objetivo": "Guardar el estado en un lugar compartido y traer a Terraform lo que ya existe.",
+   "bloques": [
+    {
+     "tipo": "texto",
+     "titulo": "El estado",
+     "parrafos": [
+      "Terraform anota lo que creó en un archivo llamado **state** (`terraform.tfstate`). Así sabe que `google_storage_bucket.fotos` es tu bucket real. Si se pierde, Terraform cree que no existe nada e intenta crearlo otra vez."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "El estado es la lista del inventario en la bodega. Si la lista está en la libreta de una sola persona, los demás no saben qué hay. Si se quema, hay que contar todo otra vez."
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Guárdalo en Cloud Storage",
+     "parrafos": [
+      "En un equipo, el estado va en un **backend remoto**, normalmente un bucket. Ventajas: todos usan el mismo, se **bloquea** mientras alguien aplica cambios y puedes activar **versiones** para recuperar uno anterior."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "salida",
+     "texto": "terraform {\n  backend \"gcs\" {\n    bucket = \"tienda-4821-tfstate\"\n    prefix = \"produccion\"\n  }\n}",
+     "enfoque": "detalle"
+    },
+    {
+     "tipo": "aviso",
+     "nivel": "alerta",
+     "texto": "El estado puede contener **contraseñas en texto claro**. No lo subas a Git. Protege el bucket con IAM y sin acceso público."
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Módulos y variables",
+     "parrafos": [
+      "Un **módulo** es un grupo de recursos que se reutiliza, como una función. Las **variables** cambian lo que es distinto en cada ambiente, por ejemplo el proyecto o el tamaño. Un mismo módulo de red sirve para desarrollo y producción."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "tf-import",
+     "nombre": "Traer algo que ya existe",
+     "para": "Anota en el estado un recurso creado a mano, sin volver a crearlo.",
+     "partes": [
+      [
+       "terraform import",
+       "Relaciona un recurso real con uno de tus archivos."
+      ],
+      [
+       "google_storage_bucket.fotos",
+       "El nombre en tus archivos."
+      ],
+      [
+       "fotos-tienda-4821",
+       "El identificador real."
+      ]
+     ],
+     "orden": "Primero escribe el bloque `resource` y después importa.",
+     "salida": "Import successful!",
+     "errores": [
+      [
+       "El plan muestra cambios después de importar.",
+       "Tu archivo no describe lo mismo que existe. Ajusta el archivo, no el recurso."
+      ]
+     ],
+     "comprobar": "`terraform plan` debe decir `No changes`.",
+     "enfoque": "detalle"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Cambios hechos a mano",
+     "parrafos": [
+      "Si alguien cambia algo en la consola, la realidad deja de coincidir con los archivos (**drift**). En el siguiente `apply`, Terraform lo regresa a lo que dicen los archivos. La regla del equipo: los cambios se hacen en el código."
+     ],
+     "enfoque": "examen"
+    }
+   ],
+   "fuentes": [
+    [
+     "Guardar el estado en Cloud Storage",
+     "https://docs.cloud.google.com/docs/terraform/resource-management/store-state"
+    ],
+    [
+     "Prácticas recomendadas",
+     "https://docs.cloud.google.com/docs/terraform/best-practices/general-style-structure"
+    ],
+    [
+     "Importar recursos",
+     "https://docs.cloud.google.com/docs/terraform/resource-management/import"
+    ]
+   ]
+  },
+  {
+   "id": "m08-l04",
+   "titulo": "Herramientas de IA para planear e implementar",
+   "objetivo": "Saber qué hace cada asistente y cómo usarlo con cuidado.",
+   "bloques": [
+    {
+     "tipo": "tabla",
+     "titulo": "Quién es quién",
+     "encabezados": [
+      "Herramienta",
+      "Dónde vive",
+      "Para qué"
+     ],
+     "filas": [
+      [
+       "**Gemini Cloud Assist**",
+       "En la consola de Google Cloud",
+       "Preguntar por tus recursos, diseñar, encontrar fallas y ahorros"
+      ],
+      [
+       "**App Design Center**",
+       "En la consola",
+       "Diseñar una aplicación en un lienzo visual, con plantillas, y obtener Terraform"
+      ],
+      [
+       "**Gemini CLI**",
+       "En tu terminal",
+       "Pedir tareas en lenguaje normal: escribir código, comandos o archivos"
+      ],
+      [
+       "**Google Antigravity**",
+       "Un entorno de desarrollo en tu computadora",
+       "Agentes que planean, escriben y prueban código"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "Cloud Assist es el asesor que conoce tu edificio. App Design Center es la mesa de planos. Gemini CLI es un ayudante en tu terminal. Antigravity es un taller donde varios ayudantes construyen mientras tú supervisas."
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Permisos y límites",
+     "parrafos": [
+      "Un asistente trabaja con **los permisos de quien lo usa**. No ve lo que tú no puedes ver. Puede equivocarse: revisa cada comando antes de ejecutarlo, sobre todo si borra algo o cambia permisos."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "lista",
+     "items": [
+      "Pide con contexto: región, proyecto, restricciones y qué no debe tocar.",
+      "Pide Terraform o un plan antes de una acción directa.",
+      "Revisa roles demasiado amplios, IPs públicas y `0.0.0.0/0`.",
+      "Prueba primero en un proyecto de desarrollo.",
+      "No pegues contraseñas ni llaves en la conversación."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Un buen flujo",
+     "parrafos": [
+      "Diseñas en App Design Center o con Gemini Cloud Assist, obtienes Terraform, lo guardas en Git, alguien lo revisa y se aplica con `terraform plan` y `apply`. La IA acelera el inicio; la revisión sigue siendo tuya."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "aviso",
+     "nivel": "info",
+     "texto": "Estos productos cambian rápido. Para el examen, concéntrate en **qué hace cada uno**, no en sus menús."
+    }
+   ],
+   "fuentes": [
+    [
+     "Gemini Cloud Assist",
+     "https://docs.cloud.google.com/cloud-assist/overview"
+    ],
+    [
+     "Gemini CLI",
+     "https://docs.cloud.google.com/gemini/docs/codeassist/gemini-cli"
+    ],
+    [
+     "Google Antigravity",
+     "https://antigravity.google"
+    ],
+    [
+     "App Design Center",
+     "https://docs.cloud.google.com/application-design-center/docs/overview"
+    ]
+   ]
+  }
+ ]
+}

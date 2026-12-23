@@ -1,0 +1,706 @@
+{
+ "lecciones": [
+  {
+   "id": "m14-l01",
+   "titulo": "Leer una política de IAM",
+   "objetivo": "Entender la política de un recurso y cambiarla sin quitar accesos por error.",
+   "bloques": [
+    {
+     "tipo": "texto",
+     "titulo": "Las tres piezas",
+     "parrafos": [
+      "Una **política de permiso** (allow policy) es una lista de **vínculos** (bindings). Cada vínculo une un **rol** con uno o más **principales**: usuarios, grupos, cuentas de servicio o identidades federadas. Puede tener además una **condición**."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "La política es la lista en la puerta de un salón: junto a cada tipo de llave están los nombres de quienes la tienen."
+    },
+    {
+     "tipo": "comando",
+     "id": "ver",
+     "nombre": "Ver la política de un proyecto",
+     "para": "Muestra quién tiene qué rol.",
+     "partes": [
+      [
+       "gcloud projects get-iam-policy",
+       "Lee la política."
+      ],
+      [
+       "tienda-dev-4821",
+       "El proyecto."
+      ]
+     ],
+     "orden": "Mírala antes de cambiar algo. Solo muestra lo definido **en ese nivel**, no lo heredado.",
+     "salida": "bindings:\n- members:\n  - group:devs@example.com\n  role: roles/compute.viewer\n- members:\n  - user:ana@example.com\n  role: roles/owner\netag: BwXyZ123abc=\nversion: 1",
+     "errores": [
+      [
+       "Alguien tiene acceso y no aparece.",
+       "Lo recibe de un grupo, de una carpeta o de la organización."
+      ]
+     ],
+     "comprobar": "Para ver también lo heredado: `gcloud projects get-ancestors-iam-policy tienda-dev-4821`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Dos formas de cambiarla",
+     "encabezados": [
+      "",
+      "`add-iam-policy-binding`",
+      "`set-iam-policy`"
+     ],
+     "filas": [
+      [
+       "Qué hace",
+       "Agrega **un** vínculo",
+       "**Reemplaza toda** la política con un archivo"
+      ],
+      [
+       "Riesgo",
+       "Bajo",
+       "Alto: lo que falte en el archivo se pierde"
+      ],
+      [
+       "Cuándo",
+       "Casi siempre",
+       "Muchos cambios a la vez"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Para qué sirve el etag",
+     "parrafos": [
+      "Es la marca de la versión que leíste. Si otra persona cambió la política mientras tú la editabas, el etag ya no coincide y Google rechaza tu cambio. Así no borras su trabajo. No lo quites del archivo."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "cambio-seguro",
+     "nombre": "Cambiar con un archivo, sin sorpresas",
+     "para": "Aplica una política editada.",
+     "partes": [
+      [
+       "gcloud projects set-iam-policy",
+       "Reemplaza la política."
+      ],
+      [
+       "tienda-dev-4821",
+       "El proyecto."
+      ],
+      [
+       "politica.yaml",
+       "El archivo completo, con su `etag`."
+      ]
+     ],
+     "orden": "1. Guarda la actual: `gcloud projects get-iam-policy tienda-dev-4821 --format=yaml > politica.yaml`. 2. Edita. 3. Aplica.",
+     "salida": "Updated IAM policy for project [tienda-dev-4821].",
+     "errores": [
+      [
+       "`There were concurrent policy changes`",
+       "Alguien la cambió. Vuelve a leerla y repite."
+      ],
+      [
+       "Desaparecieron accesos.",
+       "El archivo no tenía todos los vínculos."
+      ]
+     ],
+     "comprobar": "Vuelve a leerla y compárala.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Principales especiales",
+     "encabezados": [
+      "Principal",
+      "Quién es"
+     ],
+     "filas": [
+      [
+       "`allUsers`",
+       "**Cualquiera** en internet, sin sesión"
+      ],
+      [
+       "`allAuthenticatedUsers`",
+       "Cualquiera con una cuenta de Google, **no solo tu empresa**"
+      ],
+      [
+       "`domain:example.com`",
+       "Todas las cuentas de tu dominio"
+      ],
+      [
+       "`principalSet://...`",
+       "Un grupo de identidades federadas"
+      ]
+     ],
+     "enfoque": "examen"
+    }
+   ],
+   "fuentes": [
+    [
+     "Políticas de permiso",
+     "https://docs.cloud.google.com/iam/docs/allow-policies"
+    ],
+    [
+     "Administrar el acceso",
+     "https://docs.cloud.google.com/iam/docs/granting-changing-revoking-access"
+    ],
+    [
+     "Principales",
+     "https://docs.cloud.google.com/iam/docs/principals-overview"
+    ]
+   ]
+  },
+  {
+   "id": "m14-l02",
+   "titulo": "Herencia y políticas de denegación",
+   "objetivo": "Predecir el acceso real y bloquear algo aunque un rol lo permita.",
+   "bloques": [
+    {
+     "tipo": "texto",
+     "titulo": "El acceso real es la suma",
+     "parrafos": [
+      "Lo que alguien puede hacer en un recurso es la **unión** de sus roles en la organización, las carpetas, el proyecto y el recurso. Un nivel inferior **no puede quitar** lo que dio uno superior."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "ruta",
+     "pasos": [
+      [
+       "Organización",
+       "Ana: Viewer"
+      ],
+      [
+       "Carpeta Tienda",
+       "Grupo devs (con Ana): Compute Admin"
+      ],
+      [
+       "Proyecto tienda-prod",
+       "Ana: Storage Admin"
+      ],
+      [
+       "Resultado",
+       "Ana tiene los tres roles en el proyecto"
+      ]
+     ]
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Cuando hay que decir “no”",
+     "parrafos": [
+      "Una **política de denegación** (deny policy) prohíbe permisos concretos a ciertos principales. Se revisa **antes** que los permisos: si una denegación coincide, se niega, aunque la persona sea Owner. También se hereda."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "Los roles son llaves que se van sumando a tu llavero. La denegación es un candado extra en la puerta: no importa cuántas llaves tengas."
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "En qué orden se decide",
+     "encabezados": [
+      "Paso",
+      "Pregunta"
+     ],
+     "filas": [
+      [
+       "1",
+       "¿Un límite de acceso para el principal lo impide?"
+      ],
+      [
+       "2",
+       "¿Una política de **denegación** lo prohíbe? → No"
+      ],
+      [
+       "3",
+       "¿Una política de **permiso** lo concede, aquí o arriba? → Sí"
+      ],
+      [
+       "4",
+       "Si nadie lo concede → **No**"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "deny",
+     "nombre": "Crear una denegación",
+     "para": "Impide borrar proyectos a todos, menos a un grupo.",
+     "partes": [
+      [
+       "gcloud iam policies create",
+       "Crea una política."
+      ],
+      [
+       "sin-borrar-proyectos",
+       "El nombre."
+      ],
+      [
+       "--attachment-point=cloudresourcemanager.googleapis.com/organizations/123456789012",
+       "Dónde se aplica. Las barras se escriben como `%2F` si tu terminal lo exige."
+      ],
+      [
+       "--kind=denypolicies",
+       "Que es de denegación."
+      ],
+      [
+       "--policy-file=denegar.json",
+       "Las reglas: a quién, qué permisos y qué excepciones."
+      ]
+     ],
+     "orden": "Pruébala primero en una carpeta de ensayo. Hace falta el rol **Deny Admin** en la organización.",
+     "salida": "Waiting for operation to finish...done.",
+     "errores": [
+      [
+       "El permiso no se bloquea.",
+       "No todos los permisos se pueden denegar. Revisa la lista oficial."
+      ],
+      [
+       "Te bloqueaste a ti.",
+       "Incluye siempre un grupo de excepción."
+      ]
+     ],
+     "comprobar": "Usa Policy Troubleshooter para confirmar el resultado.",
+     "enfoque": "detalle"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Dónde dar cada rol",
+     "parrafos": [
+      "Da los roles **amplios en alcance, pero pequeños en poder** (como Viewer para auditoría) en la organización o carpeta. Da los roles **con poder** (administrar, borrar) en el proyecto o en el recurso."
+     ],
+     "enfoque": "examen"
+    }
+   ],
+   "fuentes": [
+    [
+     "Herencia de políticas",
+     "https://docs.cloud.google.com/iam/docs/resource-hierarchy-access-control"
+    ],
+    [
+     "Políticas de denegación",
+     "https://docs.cloud.google.com/iam/docs/deny-overview"
+    ],
+    [
+     "Evaluación de políticas",
+     "https://docs.cloud.google.com/iam/docs/policy-types"
+    ]
+   ]
+  },
+  {
+   "id": "m14-l03",
+   "titulo": "Elegir el rol correcto",
+   "objetivo": "Comparar roles básicos, predefinidos y personalizados, y encontrar el más pequeño que sirva.",
+   "bloques": [
+    {
+     "tipo": "tabla",
+     "titulo": "Roles que aparecen mucho",
+     "encabezados": [
+      "Necesidad",
+      "Rol"
+     ],
+     "filas": [
+      [
+       "Administrar VMs",
+       "Compute Instance Admin (v1)"
+      ],
+      [
+       "Administrar redes, sin firewall ni certificados",
+       "Compute Network Admin"
+      ],
+      [
+       "Administrar firewall y certificados",
+       "Compute Security Admin"
+      ],
+      [
+       "Usar una subred compartida",
+       "Compute Network User"
+      ],
+      [
+       "Leer objetos",
+       "Storage Object Viewer"
+      ],
+      [
+       "Leer tablas de BigQuery",
+       "BigQuery Data Viewer"
+      ],
+      [
+       "**Ejecutar** consultas de BigQuery",
+       "BigQuery Job User"
+      ],
+      [
+       "Ver registros",
+       "Logs Viewer"
+      ],
+      [
+       "Desplegar en Cloud Run",
+       "Cloud Run Developer + Service Account User"
+      ],
+      [
+       "Administrar roles de un proyecto",
+       "Project IAM Admin"
+      ],
+      [
+       "Revisar seguridad sin cambiar nada",
+       "Security Reviewer"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Los básicos",
+     "parrafos": [
+      "**Viewer** lee, **Editor** cambia recursos y **Owner** administra además permisos y facturación. Son enormes: Editor incluye miles de permisos de todos los servicios. Google recomienda no usarlos en producción."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "Usar Editor para que alguien reinicie una VM es prestar tu casa entera porque alguien necesita el baño."
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Dos roles para una tarea",
+     "parrafos": [
+      "En BigQuery, **leer datos** y **ejecutar consultas** son permisos distintos. Con Data Viewer ves la tabla, pero sin Job User no puedes consultarla. Es una trampa frecuente."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "describir-rol",
+     "nombre": "Ver qué incluye un rol",
+     "para": "Muestra los permisos exactos.",
+     "partes": [
+      [
+       "gcloud iam roles describe",
+       "Describe un rol."
+      ],
+      [
+       "roles/compute.viewer",
+       "El rol."
+      ]
+     ],
+     "orden": "Úsalo para comparar dos roles antes de elegir.",
+     "salida": "description: Read-only access to get and list information about all Compute Engine resources.\nincludedPermissions:\n- compute.acceleratorTypes.get\n- compute.acceleratorTypes.list\n...\nname: roles/compute.viewer\nstage: GA",
+     "errores": [
+      [
+       "No encuentras el rol.",
+       "Los personalizados necesitan `--project` u `--organization`."
+      ]
+     ],
+     "comprobar": "Busca el permiso que necesitas en `includedPermissions`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Cómo se nombra un permiso",
+     "parrafos": [
+      "`servicio.recurso.verbo`: por ejemplo, `compute.instances.start`. Cuando un error dice “Required 'compute.instances.start' permission”, ya sabes qué permiso debe incluir el rol."
+     ],
+     "enfoque": "examen"
+    }
+   ],
+   "fuentes": [
+    [
+     "Roles y permisos",
+     "https://docs.cloud.google.com/iam/docs/roles-overview"
+    ],
+    [
+     "Referencia de roles",
+     "https://docs.cloud.google.com/iam/docs/roles-permissions"
+    ],
+    [
+     "Elegir roles predefinidos",
+     "https://docs.cloud.google.com/iam/docs/choose-predefined-roles"
+    ]
+   ]
+  },
+  {
+   "id": "m14-l04",
+   "titulo": "Roles personalizados",
+   "objetivo": "Crear un rol propio cuando ninguno predefinido se ajusta, y mantenerlo.",
+   "bloques": [
+    {
+     "tipo": "texto",
+     "titulo": "Cuándo sí y cuándo no",
+     "parrafos": [
+      "Primero busca un rol **predefinido**: Google lo actualiza solo. Crea uno **personalizado** solo si todos los predefinidos dan de más o de menos. Tú serás responsable de mantenerlo."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Reglas que se preguntan",
+     "encabezados": [
+      "Regla",
+      "Detalle"
+     ],
+     "filas": [
+      [
+       "¿Dónde se crea?",
+       "En un **proyecto** o en la **organización**. **No en una carpeta**"
+      ],
+      [
+       "¿Dónde se usa?",
+       "El de proyecto, solo en ese proyecto. El de organización, en toda ella"
+      ],
+      [
+       "¿Se actualiza solo?",
+       "No. Si Google agrega un permiso nuevo, tú decides"
+      ],
+      [
+       "¿Admite todos los permisos?",
+       "No: algunos no se pueden usar en roles personalizados"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "El predefinido es ropa de tienda: casi siempre queda bien. El personalizado es ropa a la medida: ajusta perfecto, pero si creces, la arreglas tú."
+    },
+    {
+     "tipo": "comando",
+     "id": "crear-rol",
+     "nombre": "Crear un rol personalizado",
+     "para": "Crea un rol que solo enciende, apaga y ve VMs.",
+     "partes": [
+      [
+       "gcloud iam roles create",
+       "Crea un rol."
+      ],
+      [
+       "operadorVM",
+       "El identificador. **Sin guiones**: solo letras, números, puntos y guion bajo."
+      ],
+      [
+       "--project=tienda-dev-4821",
+       "Vive en este proyecto. Para toda la empresa: `--organization`."
+      ],
+      [
+       "--title=\"Operador de VM\"",
+       "El nombre visible."
+      ],
+      [
+       "--permissions=compute.instances.get,compute.instances.list,compute.instances.start,compute.instances.stop",
+       "Los permisos, separados por comas y sin espacios."
+      ],
+      [
+       "--stage=GA",
+       "La etapa: `ALPHA`, `BETA` o `GA`."
+      ]
+     ],
+     "orden": "Después se da como cualquier rol, con su nombre completo: `projects/tienda-dev-4821/roles/operadorVM`.",
+     "salida": "Created role [operadorVM].\nincludedPermissions:\n- compute.instances.get\n- compute.instances.list\n- compute.instances.start\n- compute.instances.stop\nname: projects/tienda-dev-4821/roles/operadorVM\nstage: GA",
+     "errores": [
+      [
+       "`INVALID_ARGUMENT` en un permiso.",
+       "No existe o no se admite en roles personalizados."
+      ],
+      [
+       "Nadie puede usarlo en otro proyecto.",
+       "Es de proyecto. Créalo en la organización."
+      ]
+     ],
+     "comprobar": "Ejecuta `gcloud iam roles list --project=tienda-dev-4821`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Partir de uno que ya existe",
+     "parrafos": [
+      "`gcloud iam roles copy --source=roles/compute.viewer --destination=miRol --dest-project=tienda-dev-4821` copia un rol para que lo ajustes. Para cambiarlo después: `gcloud iam roles update operadorVM --project=tienda-dev-4821 --add-permissions=compute.instances.reset`."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Borrar un rol",
+     "parrafos": [
+      "`gcloud iam roles delete` lo deja inactivo y durante **7 días** se puede recuperar con `undelete`. Antes de borrar, márcalo como `DISABLED` para comprobar que nadie lo necesita."
+     ],
+     "enfoque": "detalle"
+    }
+   ],
+   "fuentes": [
+    [
+     "Roles personalizados",
+     "https://docs.cloud.google.com/iam/docs/creating-custom-roles"
+    ],
+    [
+     "Permisos admitidos",
+     "https://docs.cloud.google.com/iam/docs/custom-roles-permissions-support"
+    ]
+   ]
+  },
+  {
+   "id": "m14-l05",
+   "titulo": "Condiciones y solución de problemas",
+   "objetivo": "Dar acceso temporal, encontrar por qué se niega algo y quitar permisos de sobra.",
+   "bloques": [
+    {
+     "tipo": "texto",
+     "titulo": "Condiciones de IAM",
+     "parrafos": [
+      "Un vínculo puede valer **solo si** se cumple algo: hasta cierta fecha, en cierto horario o para recursos cuyo nombre empieza de cierta forma. Los roles básicos no admiten condiciones."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "Es un gafete de contratista: abre la puerta, pero solo hasta el viernes."
+    },
+    {
+     "tipo": "comando",
+     "id": "temporal",
+     "nombre": "Dar un rol que caduca solo",
+     "para": "Da acceso hasta el 1 de febrero.",
+     "partes": [
+      [
+       "gcloud projects add-iam-policy-binding",
+       "Agrega un vínculo."
+      ],
+      [
+       "tienda-dev-4821",
+       "El proyecto."
+      ],
+      [
+       "--member=user:consultor@example.com",
+       "A quién."
+      ],
+      [
+       "--role=roles/compute.viewer",
+       "El rol."
+      ],
+      [
+       "--condition='title=hasta-febrero,expression=request.time < timestamp(\"2027-02-01T00:00:00Z\")'",
+       "La condición: un título y una expresión."
+      ]
+     ],
+     "orden": "Al llegar la fecha deja de valer, aunque el vínculo siga escrito.",
+     "salida": "Updated IAM policy for project [tienda-dev-4821].\nbindings:\n- condition:\n    expression: request.time < timestamp(\"2027-02-01T00:00:00Z\")\n    title: hasta-febrero",
+     "errores": [
+      [
+       "Error de sintaxis.",
+       "Revisa las comillas: simples afuera, dobles adentro."
+      ],
+      [
+       "gcloud pregunta por una condición en otros comandos.",
+       "La política ya tiene alguna. Usa `--condition=None` para un vínculo normal."
+      ]
+     ],
+     "comprobar": "Mira la política y busca `condition`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Herramientas para entender el acceso",
+     "encabezados": [
+      "Pregunta",
+      "Herramienta"
+     ],
+     "filas": [
+      [
+       "¿**Por qué** Ana no puede hacer esto?",
+       "**Policy Troubleshooter**"
+      ],
+      [
+       "¿**Quién** puede leer este bucket?",
+       "**Policy Analyzer**"
+      ],
+      [
+       "¿**Qué pasaría** si quito este rol?",
+       "**Policy Simulator**"
+      ],
+      [
+       "¿Qué permisos **sobran**?",
+       "**IAM Recommender**"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "troubleshoot",
+     "nombre": "Preguntar por un permiso",
+     "para": "Dice si alguien tiene un permiso y por qué.",
+     "partes": [
+      [
+       "gcloud policy-intelligence troubleshoot-policy iam",
+       "Analiza el acceso."
+      ],
+      [
+       "//cloudresourcemanager.googleapis.com/projects/tienda-dev-4821",
+       "El recurso, con su nombre completo."
+      ],
+      [
+       "--principal-email=ana@example.com",
+       "Quién."
+      ],
+      [
+       "--permission=compute.instances.start",
+       "Qué permiso."
+      ]
+     ],
+     "orden": "Copia el permiso del mensaje de error. En la consola: **IAM → Solucionador de problemas de políticas**.",
+     "salida": "access: NOT_GRANTED\nexplainedPolicies:\n- access: NOT_GRANTED\n  ...",
+     "errores": [
+      [
+       "Muestra información incompleta.",
+       "Necesitas permiso para leer las políticas de arriba."
+      ]
+     ],
+     "comprobar": "`GRANTED` o `NOT_GRANTED` responde la pregunta.",
+     "enfoque": "detalle"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Permisos que sobran",
+     "parrafos": [
+      "**IAM Recommender** observa los últimos 90 días y propone cambiar un rol grande por uno más pequeño. Es la forma segura de reducir Editor sin adivinar."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Acceso solo cuando hace falta",
+     "parrafos": [
+      "Con **Privileged Access Manager** una persona pide un rol poderoso por unas horas, alguien lo aprueba y se quita solo. Queda registro de todo."
+     ],
+     "enfoque": "examen"
+    }
+   ],
+   "fuentes": [
+    [
+     "Condiciones de IAM",
+     "https://docs.cloud.google.com/iam/docs/conditions-overview"
+    ],
+    [
+     "Policy Troubleshooter",
+     "https://docs.cloud.google.com/policy-intelligence/docs/troubleshoot-access"
+    ],
+    [
+     "Policy Simulator",
+     "https://docs.cloud.google.com/policy-intelligence/docs/simulate-iam-policies"
+    ],
+    [
+     "Recomendaciones de roles",
+     "https://docs.cloud.google.com/policy-intelligence/docs/role-recommendations-overview"
+    ],
+    [
+     "Privileged Access Manager",
+     "https://docs.cloud.google.com/iam/docs/pam-overview"
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,599 @@
+{
+ "preguntas": [
+  {
+   "id": "m02-x01",
+   "leccion": "m02-l01",
+   "seccion": "s1",
+   "titulo": "Reglas iguales para un departamento",
+   "enunciado": "Una empresa tiene una organización con 40 proyectos. Los 12 de Finanzas deben tener los mismos permisos y las mismas restricciones, y cada mes se crean más proyectos de Finanzas.",
+   "pregunta": "¿Qué haces?",
+   "opciones": [
+    {
+     "texto": "Mover los 12 proyectos de Finanzas a una carpeta y aplicar en ella, una sola vez, los permisos y las políticas",
+     "porque": "Todo lo que esté en la carpeta los hereda, incluidos los proyectos futuros."
+    },
+    {
+     "texto": "Escribir un script que aplique los permisos y las políticas en cada uno de los 12 proyectos",
+     "porque": "Funciona hoy, pero hay que repetirlo con cada proyecto nuevo y es fácil olvidar uno."
+    },
+    {
+     "texto": "Aplicar los permisos y las políticas en la organización",
+     "porque": "Afectaría también a los otros 28 proyectos, que no son de Finanzas."
+    },
+    {
+     "texto": "Poner la label `area=finanzas` a los 12 proyectos y asignar los roles a esa label",
+     "porque": "Las labels sirven para organizar y ver costos. No reciben roles."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Un grupo de proyectos con las mismas reglas es justo para lo que existen las carpetas.",
+   "clave": "“Un departamento” o “un grupo de proyectos” + “las mismas reglas” → carpeta.",
+   "fuente": [
+    "Jerarquía de recursos",
+    "https://docs.cloud.google.com/resource-manager/docs/cloud-platform-resource-hierarchy"
+   ]
+  },
+  {
+   "id": "m02-x02",
+   "leccion": "m02-l01",
+   "seccion": "s1",
+   "titulo": "Un lugar para probar políticas",
+   "enunciado": "Tu equipo quiere ensayar políticas de organización muy restrictivas. No puede haber ningún riesgo de afectar los proyectos de producción.",
+   "pregunta": "¿Cuál es la opción más segura?",
+   "opciones": [
+    {
+     "texto": "Una organización de prueba, con su propia cuenta de Cloud Identity",
+     "porque": "Está separada por completo: nada de lo que hagas ahí se hereda en la real."
+    },
+    {
+     "texto": "Aplicarlas en la organización actual durante el fin de semana, cuando hay menos tráfico",
+     "porque": "Siguen afectando a producción mientras estén activas."
+    },
+    {
+     "texto": "Un proyecto sin organización creado con una cuenta personal",
+     "porque": "Sin organización no puedes probar la herencia de políticas, y mezclas una cuenta personal con el trabajo."
+    },
+    {
+     "texto": "Una VPC nueva dentro del proyecto de producción, sin conexión con las demás redes",
+     "porque": "Una VPC separa redes, no políticas de organización."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Las políticas se heredan dentro de una organización, pero no cruzan de una a otra.",
+   "clave": "“Aislamiento total” o “no arriesgar la organización real” → organización independiente."
+  },
+  {
+   "id": "m02-x03",
+   "leccion": "m02-l01",
+   "seccion": "s1",
+   "titulo": "Tres ambientes de una aplicación",
+   "enunciado": "Una aplicación tendrá desarrollo, pruebas y producción. Los desarrolladores deben poder crear y borrar recursos en desarrollo, pero solo mirar en producción. Quieres seguir las prácticas de Google.",
+   "pregunta": "¿Cómo la organizas?",
+   "opciones": [
+    {
+     "texto": "Un proyecto por ambiente, con roles distintos en cada uno",
+     "porque": "El proyecto es la frontera natural de permisos, cuotas y costos."
+    },
+    {
+     "texto": "Un solo proyecto con una VPC por ambiente y reglas de firewall entre ellas",
+     "porque": "Los roles del proyecto alcanzarían a los tres ambientes."
+    },
+    {
+     "texto": "Un solo proyecto y nombres como `dev-` o `prod-` en cada recurso",
+     "porque": "Un nombre no impide que alguien borre algo de producción."
+    },
+    {
+     "texto": "Una organización por ambiente, cada una con su propio dominio",
+     "porque": "Es demasiado: multiplica la administración sin necesidad."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Separar por proyecto da aislamiento de permisos sin complicar la administración.",
+   "clave": "“Dev, pruebas y producción con permisos distintos” → un proyecto por ambiente."
+  },
+  {
+   "id": "m02-x04",
+   "leccion": "m02-l02",
+   "seccion": "s1",
+   "titulo": "Dos clientes en la misma computadora",
+   "enunciado": "Una consultora trabaja todo el día con dos clientes. Cada uno tiene su propia cuenta, su proyecto y su región. Hoy cambia los tres datos a mano y ya se equivocó una vez.",
+   "pregunta": "¿Qué le recomiendas?",
+   "opciones": [
+    {
+     "texto": "Crear una configuración de gcloud para cada cliente y activar la que corresponda al cambiar de trabajo",
+     "porque": "Cada configuración guarda cuenta, proyecto y región juntos."
+    },
+    {
+     "texto": "Ejecutar `gcloud init` cada vez que cambie de cliente y contestar las preguntas",
+     "porque": "Funciona, pero repite todo el proceso manual que ya causó el error."
+    },
+    {
+     "texto": "Escribir siempre `--project`, `--account` y `--region`",
+     "porque": "Es posible, pero es fácil olvidar uno en algún comando."
+    },
+    {
+     "texto": "Instalar gcloud dos veces en carpetas distintas",
+     "porque": "No hace falta: una instalación admite varias configuraciones."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "`gcloud config configurations create` guarda cada grupo de valores y `activate` cambia entre ellos.",
+   "clave": "“Alternar entre varias cuentas o proyectos” → `gcloud config configurations`.",
+   "fuente": [
+    "Configuraciones de gcloud",
+    "https://docs.cloud.google.com/sdk/docs/configurations"
+   ]
+  },
+  {
+   "id": "m02-x05",
+   "leccion": "m02-l02",
+   "seccion": "s1",
+   "titulo": "Dejar de pagar un experimento",
+   "enunciado": "Terminaste una prueba con VMs, discos, IPs y buckets en un proyecto que solo usaste para eso. Quieres detener todos los cargos con el menor esfuerzo.",
+   "pregunta": "¿Qué haces?",
+   "opciones": [
+    {
+     "texto": "Borrar el proyecto",
+     "porque": "Elimina todo lo que contiene. Es lo más simple y no deja nada olvidado."
+    },
+    {
+     "texto": "Apagar todas las VMs desde la consola",
+     "porque": "Los discos, las IPs reservadas y los buckets siguen cobrando."
+    },
+    {
+     "texto": "Quitarte el rol Owner del proyecto",
+     "porque": "Pierdes el acceso, pero los recursos siguen encendidos y cobrando."
+    },
+    {
+     "texto": "Borrar los recursos de uno en uno con gcloud y revisar la factura al mes siguiente",
+     "porque": "Es más trabajo y es fácil dejar un disco o una IP sin borrar."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Cuando un proyecto existe solo para una prueba, borrarlo limpia todo de una vez. Tienes 30 días para recuperarlo.",
+   "clave": "“Eliminar todo” + “mínimo esfuerzo” + proyecto exclusivo → borrar el proyecto."
+  },
+  {
+   "id": "m02-x06",
+   "leccion": "m02-l03",
+   "seccion": "s1",
+   "titulo": "Funciona en un proyecto y en otro no",
+   "enunciado": "Un script de Terraform crea un clúster de GKE en `tienda-dev`. En el proyecto nuevo `tienda-prod` falla con `SERVICE_DISABLED`. La misma cuenta es Owner en ambos.",
+   "pregunta": "¿Cómo lo resuelves?",
+   "opciones": [
+    {
+     "texto": "Habilitar `container.googleapis.com` en `tienda-prod`",
+     "porque": "Las APIs se habilitan por proyecto. En el nuevo nadie lo ha hecho."
+    },
+    {
+     "texto": "Darle a la cuenta el rol Kubernetes Engine Admin en `tienda-prod`",
+     "porque": "Owner ya incluye esos permisos."
+    },
+    {
+     "texto": "Mover `tienda-prod` a la misma carpeta que `tienda-dev` para que herede las APIs",
+     "porque": "Se heredan roles y políticas, no las APIs habilitadas."
+    },
+    {
+     "texto": "Pedir un aumento de cuota de clústeres en `tienda-prod`",
+     "porque": "Una cuota agotada da un mensaje distinto, que menciona la cuota."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "`SERVICE_DISABLED` señala una API sin habilitar en ese proyecto.",
+   "clave": "“En un proyecto sí y en otro no” + `SERVICE_DISABLED` → `gcloud services enable`.",
+   "fuente": [
+    "Habilitar servicios",
+    "https://docs.cloud.google.com/service-usage/docs/enable-disable"
+   ]
+  },
+  {
+   "id": "m02-x07",
+   "leccion": "m02-l03",
+   "seccion": "s1",
+   "titulo": "Automatizar el alta de proyectos",
+   "enunciado": "Tu equipo automatiza la creación de proyectos. Cada uno debe terminar con una VM de Compute Engine funcionando.",
+   "pregunta": "¿Cuál es el orden correcto?",
+   "opciones": [
+    {
+     "texto": "Crear proyecto, vincular facturación, habilitar la API, crear la VM",
+     "porque": "Cada paso necesita el anterior. Compute Engine no se habilita sin facturación."
+    },
+    {
+     "texto": "Crear proyecto, habilitar la API, vincular facturación, crear la VM",
+     "porque": "Habilitar Compute Engine falla si todavía no hay facturación."
+    },
+    {
+     "texto": "Vincular facturación, crear proyecto, crear la VM, habilitar la API",
+     "porque": "No puedes vincular un proyecto que no existe, ni crear una VM sin la API."
+    },
+    {
+     "texto": "Crear proyecto, crear la VM, y dejar que Google habilite la API y vincule la facturación después",
+     "porque": "La VM no se puede crear sin esos dos pasos previos."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Proyecto, dinero, puerta y recurso: ese es el orden que siempre funciona.",
+   "clave": "Orden de alta: proyecto → facturación → APIs → recursos."
+  },
+  {
+   "id": "m02-x08",
+   "leccion": "m02-l04",
+   "seccion": "s1",
+   "titulo": "Un operador de VMs",
+   "enunciado": "Una persona nueva debe encender, apagar y crear VMs en un proyecto. No debe tocar bases de datos ni permisos. Sigues el principio de mínimo privilegio.",
+   "pregunta": "¿Qué rol le das?",
+   "opciones": [
+    {
+     "texto": "Compute Instance Admin (v1) en el proyecto",
+     "porque": "Permite administrar VMs y nada de otros servicios."
+    },
+    {
+     "texto": "Editor en el proyecto",
+     "porque": "También podría modificar bases de datos, buckets y casi todo lo demás."
+    },
+    {
+     "texto": "Compute Viewer en el proyecto y permiso para usar la consola",
+     "porque": "Solo puede mirar: no enciende ni crea VMs."
+    },
+    {
+     "texto": "Compute Instance Admin (v1) en la organización",
+     "porque": "El rol es correcto, pero alcanzaría a todos los proyectos de la empresa."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Se acierta en dos cosas: el rol más pequeño que sirve y el nivel más bajo que sirve.",
+   "clave": "“Mínimo privilegio” → rol predefinido del servicio, en el proyecto, no Editor.",
+   "fuente": [
+    "Roles de Compute Engine",
+    "https://docs.cloud.google.com/iam/docs/roles-permissions/compute"
+   ]
+  },
+  {
+   "id": "m02-x09",
+   "leccion": "m02-l04",
+   "seccion": "s1",
+   "titulo": "Entra y sale gente cada semana",
+   "enunciado": "Un equipo de 30 personas necesita los mismos roles en 8 proyectos. Cada semana entra o sale alguien y el administrador pierde horas actualizando permisos.",
+   "pregunta": "¿Qué propones?",
+   "opciones": [
+    {
+     "texto": "Crear un grupo, darle los roles una sola vez en los 8 proyectos y después administrar únicamente quién es miembro",
+     "porque": "Agregar o quitar a alguien del grupo cambia su acceso en los 8 proyectos."
+    },
+    {
+     "texto": "Una cuenta compartida cuya contraseña conozca todo el equipo",
+     "porque": "Es inseguro y no sabrías quién hizo cada cosa."
+    },
+    {
+     "texto": "Un script que ejecute `add-iam-policy-binding` por cada persona y cada proyecto cada semana",
+     "porque": "Son 240 vínculos que mantener, y alguien que se va puede quedarse con acceso."
+    },
+    {
+     "texto": "Dar a los 30 el rol Owner en la carpeta para no volver a tocarlo",
+     "porque": "Rompe el mínimo privilegio y no resuelve las bajas."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Con grupos, los permisos se definen una sola vez y las altas y bajas se vuelven un cambio de membresía.",
+   "clave": "“Muchas personas con los mismos permisos” o “cambian seguido” → grupo."
+  },
+  {
+   "id": "m02-x10",
+   "leccion": "m02-l05",
+   "seccion": "s1",
+   "titulo": "Datos solo en Europa",
+   "enunciado": "Por una ley, ningún equipo debe poder crear recursos fuera de la Unión Europea. Hay cientos de proyectos y muchas personas son Owner del suyo.",
+   "pregunta": "¿Qué haces?",
+   "opciones": [
+    {
+     "texto": "Aplicar la restricción `gcp.resourceLocations` en la organización",
+     "porque": "Limita las ubicaciones para todos los proyectos, incluso para quien es Owner."
+    },
+    {
+     "texto": "Quitar el rol Owner y dar roles personalizados sin acceso a otras regiones en cada uno de los proyectos",
+     "porque": "Un rol no decide regiones, y serían cientos de cambios."
+    },
+    {
+     "texto": "Enviar una guía a los equipos y revisar la factura cada mes",
+     "porque": "Detecta el problema tarde, no lo impide."
+    },
+    {
+     "texto": "Crear una alerta de Cloud Monitoring para recursos fuera de Europa",
+     "porque": "Avisa después de que el recurso ya existe."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "“Nadie debe poder”, aunque tenga permisos, es trabajo de una política de organización.",
+   "clave": "“Restringir **qué o dónde** se puede crear”, para todos → organization policy. “Restringir **quién**” → IAM.",
+   "fuente": [
+    "Restringir ubicaciones",
+    "https://docs.cloud.google.com/resource-manager/docs/organization-policy/defining-locations"
+   ]
+  },
+  {
+   "id": "m02-x11",
+   "leccion": "m02-l05",
+   "seccion": "s1",
+   "titulo": "La política no quitó las IPs",
+   "enunciado": "Ayer aplicaste `compute.vmExternalIpAccess` en la organización para prohibir IPs externas. Hoy encuentras 15 VMs antiguas que todavía tienen una.",
+   "pregunta": "¿Qué explica esto y qué haces?",
+   "opciones": [
+    {
+     "texto": "La política no es retroactiva; quita esas IPs a mano",
+     "porque": "Frena las nuevas asignaciones, pero no cambia lo que ya existía."
+    },
+    {
+     "texto": "Hay que esperar 24 horas para que la política borre las IPs de todas las VMs",
+     "porque": "No las borrará, aunque esperes."
+    },
+    {
+     "texto": "Hay que aplicar la política en cada proyecto",
+     "porque": "Los proyectos ya la heredan de la organización."
+    },
+    {
+     "texto": "Los dueños de las VMs tienen el rol Owner, y ese rol está por encima de la política",
+     "porque": "Ningún rol se salta la política mientras esté activa."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "La mayoría de las restricciones solo revisa las acciones nuevas. Así una política no apaga de golpe lo que ya funciona.",
+   "clave": "“Apliqué la política y lo antiguo sigue igual” → no es retroactiva, corrige a mano.",
+   "fuente": [
+    "Introducción a las políticas",
+    "https://docs.cloud.google.com/organization-policy/overview"
+   ]
+  },
+  {
+   "id": "m02-x12",
+   "leccion": "m02-l05",
+   "seccion": "s1",
+   "titulo": "Una sola excepción",
+   "enunciado": "La organización prohíbe crear llaves de cuentas de servicio. Un único proyecto necesita hacerlo temporalmente para conectar un sistema antiguo. Los demás deben seguir igual.",
+   "pregunta": "¿Cuál es la forma correcta?",
+   "opciones": [
+    {
+     "texto": "Definir en ese proyecto una política que desactive la restricción",
+     "porque": "La política más cercana cambia lo heredado solo ahí."
+    },
+    {
+     "texto": "Desactivar la restricción en la organización hasta que termine el trabajo",
+     "porque": "Durante ese tiempo, todos los proyectos quedarían sin protección."
+    },
+    {
+     "texto": "Dar a los desarrolladores el rol Owner en ese proyecto",
+     "porque": "Owner no se salta la política heredada."
+    },
+    {
+     "texto": "Mover el proyecto a una cuenta personal, sin organización, y regresarlo cuando termine",
+     "porque": "Pierde todos los controles de la empresa."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "La excepción se hace en el lugar más pequeño posible, y se quita cuando ya no hace falta.",
+   "clave": "“Todos menos uno” → política en la organización y excepción en ese proyecto."
+  },
+  {
+   "id": "m02-x13",
+   "leccion": "m02-l06",
+   "seccion": "s1",
+   "titulo": "Active Directory es la fuente",
+   "enunciado": "Una empresa con 3000 empleados administra usuarios y grupos en Active Directory. Quiere que existan como cuentas de Google, que se actualicen solos y que Active Directory siga siendo el único lugar donde se editan.",
+   "pregunta": "¿Qué usas?",
+   "opciones": [
+    {
+     "texto": "Google Cloud Directory Sync",
+     "porque": "Copia usuarios y grupos hacia Google en una sola dirección, de forma programada."
+    },
+    {
+     "texto": "Un CSV exportado de Active Directory y subido cada semana a la consola de administración",
+     "porque": "Es manual, y las bajas tardarían días en reflejarse."
+    },
+    {
+     "texto": "Cloud VPN entre la oficina y Google Cloud",
+     "porque": "Conecta redes, no crea ni sincroniza cuentas."
+    },
+    {
+     "texto": "Un rol personalizado para Active Directory",
+     "porque": "IAM da permisos, no importa usuarios."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "“Cuentas de Google” y “actualizadas desde Active Directory” describen exactamente a GCDS.",
+   "clave": "“Sincronizar Active Directory o LDAP con cuentas de Google” → Google Cloud Directory Sync."
+  },
+  {
+   "id": "m02-x14",
+   "leccion": "m02-l06",
+   "seccion": "s1",
+   "titulo": "Consultores con su propia cuenta",
+   "enunciado": "Un socio externo tiene 50 consultores en Microsoft Entra ID. Deben usar la consola de Google Cloud con su cuenta de siempre. No quieres crearles cuentas de Google ni darlos de baja a mano.",
+   "pregunta": "¿Qué configuras?",
+   "opciones": [
+    {
+     "texto": "Workforce Identity Federation con Entra ID",
+     "porque": "Entran con su proveedor. Si allá los dan de baja, aquí ya no pueden entrar."
+    },
+    {
+     "texto": "Workload Identity Federation con Entra ID",
+     "porque": "Está pensada para programas y servicios, no para personas."
+    },
+    {
+     "texto": "Una cuenta de servicio compartida y una llave JSON para cada consultor",
+     "porque": "Las llaves se filtran con facilidad y no se sabe quién hizo cada cosa."
+    },
+    {
+     "texto": "Google Cloud Directory Sync hacia tu dominio, con una regla que excluya a tus empleados",
+     "porque": "Crearía cuentas de Google para ellos, que es lo que quieres evitar."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "La federación de personal confía en el proveedor externo, sin copiar cuentas.",
+   "clave": "“Personas con su cuenta externa y sin crear cuentas de Google” → **Workforce** Identity Federation.",
+   "fuente": [
+    "Workforce Identity Federation",
+    "https://docs.cloud.google.com/iam/docs/workforce-identity-federation"
+   ]
+  },
+  {
+   "id": "m02-x15",
+   "leccion": "m02-l07",
+   "seccion": "s1",
+   "titulo": "Una venta especial en tres semanas",
+   "enunciado": "Tu tienda espera cinco veces más visitas dentro de tres semanas. El managed instance group puede crecer hasta 40 VMs de 4 CPUs, pero la cuota es de 72 CPUs en la región y no puedes cambiar de región.",
+   "pregunta": "¿Qué haces?",
+   "opciones": [
+    {
+     "texto": "Calcular las CPUs que harán falta y pedir desde ahora un aumento de la cuota en esa región",
+     "porque": "Harán falta 160 CPUs. Pedirlo con tiempo deja margen para la revisión."
+    },
+    {
+     "texto": "Esperar al evento y pedir el aumento si el autoscaler se detiene",
+     "porque": "La solicitud puede requerir revisión. En pleno evento ya sería tarde."
+    },
+    {
+     "texto": "Subir `--max-num-replicas` a 100 para que el autoscaler tenga más espacio de crecimiento",
+     "porque": "El tope lo pone la cuota: el grupo no pasaría de 18 VMs."
+    },
+    {
+     "texto": "Crear un segundo managed instance group en la misma región",
+     "porque": "Los dos comparten la misma cuota del proyecto y la región."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "40 VMs × 4 CPUs son 160, más que las 72 permitidas. La cuota se revisa y se pide antes del evento.",
+   "clave": "“Crecimiento esperado” → calcula, compara con la cuota y pide el aumento con anticipación.",
+   "fuente": [
+    "Administrar cuotas",
+    "https://docs.cloud.google.com/docs/quotas/view-manage"
+   ]
+  },
+  {
+   "id": "m02-x16",
+   "leccion": "m02-l07",
+   "seccion": "s1",
+   "titulo": "Errores 429 en un script",
+   "enunciado": "Un script que lee datos de una API de Google Cloud funciona con pocos registros. Con miles, empieza a recibir errores `429`. Quieres que termine sin fallar.",
+   "pregunta": "¿Qué cambias primero?",
+   "opciones": [
+    {
+     "texto": "Reintentar con esperas cada vez más largas",
+     "porque": "Es una cuota de tasa: se recupera sola en poco tiempo."
+    },
+    {
+     "texto": "Ejecutar varias copias del script a la vez para terminar antes",
+     "porque": "Harías todavía más solicitudes por minuto."
+    },
+    {
+     "texto": "Usar una VM con más CPU y memoria",
+     "porque": "El tope está en la API, no en la máquina."
+    },
+    {
+     "texto": "Dar al script el rol Owner para que no tenga límites",
+     "porque": "Las cuotas valen para todos los roles."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "429 significa “demasiadas solicitudes”. La respuesta recomendada es exponential backoff.",
+   "clave": "`429` o “rate limit” → exponential backoff."
+  },
+  {
+   "id": "m02-x17",
+   "leccion": "m02-l08",
+   "seccion": "s1",
+   "titulo": "¿Quién tiene qué en 200 proyectos?",
+   "enunciado": "Una persona dejó la empresa. Seguridad necesita saber hoy mismo en qué proyectos, de los 200 que hay, tiene roles asignados directamente.",
+   "pregunta": "¿Cuál es la forma más rápida?",
+   "opciones": [
+    {
+     "texto": "Buscar en las políticas de IAM con Cloud Asset Inventory",
+     "porque": "Una sola búsqueda con alcance de organización muestra cada lugar."
+    },
+    {
+     "texto": "Un script que ejecute `gcloud projects get-iam-policy` en los 200 proyectos y compare los resultados",
+     "porque": "Funciona, pero es más lento y no ve los roles dados dentro de los recursos."
+    },
+    {
+     "texto": "Abrir la página de IAM de cada proyecto en la consola",
+     "porque": "Serían 200 páginas, y es fácil saltarse una."
+    },
+    {
+     "texto": "Revisar los registros de auditoría de los últimos 30 días para ver qué recursos usó",
+     "porque": "Muestran lo que hizo, no todo lo que todavía puede hacer."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Cloud Asset Inventory reúne recursos y políticas de IAM de toda la organización.",
+   "clave": "“Buscar en **todos** los proyectos” → Cloud Asset Inventory.",
+   "fuente": [
+    "Cloud Asset Inventory",
+    "https://docs.cloud.google.com/asset-inventory/docs/overview"
+   ]
+  },
+  {
+   "id": "m02-x18",
+   "leccion": "m02-l08",
+   "seccion": "s1",
+   "titulo": "Un tablero para 12 proyectos",
+   "enunciado": "El equipo de operaciones quiere ver en un solo tablero las métricas de 12 proyectos y recibir ahí las alertas, con el menor trabajo de mantenimiento.",
+   "pregunta": "¿Qué configuras?",
+   "opciones": [
+    {
+     "texto": "Un proyecto de monitoreo con los 12 en su metrics scope",
+     "porque": "Ve las métricas de todos sin copiarlas, y guarda ahí tableros y alertas."
+    },
+    {
+     "texto": "Un tablero en cada proyecto y una página web con 12 enlaces",
+     "porque": "No es una sola vista, y mantendrías 12 tableros."
+    },
+    {
+     "texto": "Exportar las métricas de los 12 proyectos a BigQuery cada hora y crear un informe",
+     "porque": "Agrega trabajo y retraso para algo que ya existe."
+    },
+    {
+     "texto": "Mover todas las VMs a un solo proyecto",
+     "porque": "Rompe el aislamiento de permisos y cuotas solo para ver métricas."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "El metrics scope existe justo para mirar varios proyectos desde uno.",
+   "clave": "“Métricas de varios proyectos en un solo lugar” → metrics scope en un proyecto dedicado.",
+   "fuente": [
+    "Metrics scopes",
+    "https://docs.cloud.google.com/monitoring/settings"
+   ]
+  },
+  {
+   "id": "m02-x19",
+   "leccion": "m02-l08",
+   "seccion": "s1",
+   "titulo": "¿Qué regla lo bloquea?",
+   "enunciado": "Una VM no logra conectarse a una base de datos en otra subred. Hay más de 60 reglas de firewall y rutas. Quieres saber qué regla exacta bloquea la conexión.",
+   "pregunta": "¿Qué herramienta usas?",
+   "opciones": [
+    {
+     "texto": "Connectivity Tests",
+     "porque": "Simula el camino del paquete y señala dónde se detiene y por qué regla."
+    },
+    {
+     "texto": "Cloud Trace",
+     "porque": "Mide cuánto tarda cada parte de una solicitud dentro de tu aplicación."
+    },
+    {
+     "texto": "Cloud Asset Inventory",
+     "porque": "Lista las reglas, pero no dice cuál afecta a esa conexión."
+    },
+    {
+     "texto": "Cloud Profiler",
+     "porque": "Analiza el uso de CPU y memoria del código."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Connectivity Tests, parte de Network Intelligence Center, analiza rutas y firewall de extremo a extremo.",
+   "clave": "“¿Por qué A no llega a B?” → Connectivity Tests.",
+   "fuente": [
+    "Connectivity Tests",
+    "https://docs.cloud.google.com/network-intelligence-center/docs/connectivity-tests/concepts/overview"
+   ]
+  }
+ ]
+}

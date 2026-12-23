@@ -1,0 +1,284 @@
+{
+ "ejercicios": [
+  {
+   "id": "m07-e01",
+   "leccion": "m07-l01",
+   "tipo": "comando",
+   "titulo": "La red de la tienda",
+   "enunciado": "Crea una VPC en modo personalizado llamada `red-tienda`.",
+   "solucion": "gcloud compute networks create red-tienda --subnet-mode=custom",
+   "salida": "NAME        SUBNET_MODE  BGP_ROUTING_MODE\nred-tienda  CUSTOM       REGIONAL",
+   "pistas": [
+    "El grupo es `gcloud compute networks`.",
+    "El modo va en `--subnet-mode`.",
+    "Personalizado se dice `custom`."
+   ],
+   "explicacion": "En modo `custom` nace sin subredes: tú decides cuáles y dónde."
+  },
+  {
+   "id": "m07-e02",
+   "leccion": "m07-l01",
+   "tipo": "comando",
+   "titulo": "El primer barrio",
+   "enunciado": "Crea la subred dentro de `red-tienda`.",
+   "datos": [
+    "Nombre: `subred-web`",
+    "Red: `red-tienda`",
+    "Región: `us-central1`",
+    "Rango: `10.10.0.0/24`"
+   ],
+   "solucion": "gcloud compute networks subnets create subred-web --network=red-tienda --region=us-central1 --range=10.10.0.0/24",
+   "salida": "NAME        REGION       NETWORK     RANGE\nsubred-web  us-central1  red-tienda  10.10.0.0/24",
+   "pistas": [
+    "Es `gcloud compute networks subnets create`.",
+    "Necesita red, región y rango.",
+    "El rango va en `--range`."
+   ],
+   "explicacion": "La red es global y la subred, regional. Por eso solo la subred lleva región."
+  },
+  {
+   "id": "m07-e03",
+   "leccion": "m07-l02",
+   "tipo": "opcion",
+   "titulo": "¿Cuál regla gana?",
+   "enunciado": "Una red tiene dos reglas de entrada para `tcp:22` desde cualquier origen: `permitir-ssh` con prioridad 1000 y `negar-ssh` con prioridad 500.",
+   "pregunta": "¿Qué pasa con SSH?",
+   "opciones": [
+    {
+     "texto": "Se bloquea",
+     "porque": "La regla con prioridad 500 gana."
+    },
+    {
+     "texto": "Se permite, porque 1000 es mayor",
+     "porque": "Un número mayor significa menos prioridad."
+    },
+    {
+     "texto": "Se permite, porque permitir gana a negar",
+     "porque": "Solo con la **misma** prioridad importa la acción, y ahí gana negar."
+    },
+    {
+     "texto": "Las reglas dan error por contradecirse",
+     "porque": "Pueden convivir. Decide la prioridad."
+    }
+   ],
+   "correcta": 0,
+   "pistas": [
+    "El número menor se evalúa primero.",
+    "500 es menor que 1000.",
+    "La primera que coincide decide."
+   ],
+   "explicacion": "Prioridad 500 se evalúa antes que 1000 y ahí termina la decisión."
+  },
+  {
+   "id": "m07-e04",
+   "leccion": "m07-l02",
+   "tipo": "huecos",
+   "titulo": "Completa la regla de salida",
+   "enunciado": "Bloquea toda salida hacia internet, menos lo que otras reglas de número menor permitan.",
+   "plantilla": "gcloud compute firewall-rules create sin-salida --network=red-tienda --direction={{1}} --action={{2}} --rules=all {{3}}=0.0.0.0/0 --priority=2000",
+   "respuestas": [
+    [
+     "EGRESS",
+     "egress"
+    ],
+    [
+     "DENY",
+     "deny"
+    ],
+    [
+     "--destination-ranges"
+    ]
+   ],
+   "pistas": [
+    "Salida se dice `EGRESS`.",
+    "La acción contraria a permitir es `DENY`.",
+    "En las reglas de salida se indica el destino."
+   ],
+   "explicacion": "Las de entrada usan origen (`--source-ranges`) y las de salida, destino (`--destination-ranges`)."
+  },
+  {
+   "id": "m07-e05",
+   "leccion": "m07-l03",
+   "tipo": "diagnostico",
+   "titulo": "El peering no se activa",
+   "enunciado": "Creaste el peering desde `red-tienda` hacia `red-pagos` hace una hora.",
+   "error": "$ gcloud compute networks peerings list\nNAME            NETWORK     PEER_NETWORK  STATE     STATE_DETAILS\ntienda-a-pagos  red-tienda  red-pagos     INACTIVE  Waiting for peer network to connect.",
+   "pregunta": "¿Qué falta?",
+   "opciones": [
+    {
+     "texto": "Crear el peering desde `red-pagos` hacia `red-tienda`",
+     "porque": "Los dos lados deben configurarlo."
+    },
+    {
+     "texto": "Una regla de firewall",
+     "porque": "Hará falta después, pero no explica `INACTIVE`."
+    },
+    {
+     "texto": "Un túnel de Cloud VPN",
+     "porque": "Peering no usa VPN."
+    },
+    {
+     "texto": "Mover los proyectos a la misma organización",
+     "porque": "Peering funciona entre organizaciones distintas."
+    }
+   ],
+   "correcta": 0,
+   "pistas": [
+    "¿Qué dice la columna STATE?",
+    "Un puente necesita apoyo en los dos extremos.",
+    "¿Quién administra la otra red?"
+   ],
+   "explicacion": "El peering se declara en ambos lados. Es la forma de que los dos dueños estén de acuerdo."
+  },
+  {
+   "id": "m07-e06",
+   "leccion": "m07-l03",
+   "tipo": "fichas",
+   "titulo": "Crea tu lado",
+   "enunciado": "Crea el peering `tienda-a-pagos` desde `red-tienda` hacia `red-pagos`, del proyecto `pagos-prod-31`.",
+   "solucion": "gcloud compute networks peerings create tienda-a-pagos --network=red-tienda --peer-project=pagos-prod-31 --peer-network=red-pagos",
+   "distractores": [
+    "shared-vpc",
+    "--region=us-central1",
+    "--host-project=pagos-prod-31"
+   ],
+   "pistas": [
+    "Es `networks peerings create`.",
+    "Tu red va en `--network`.",
+    "La otra se indica con proyecto y red."
+   ],
+   "explicacion": "Falta repetirlo del otro lado, con los datos invertidos."
+  },
+  {
+   "id": "m07-e07",
+   "leccion": "m07-l04",
+   "tipo": "ordenar",
+   "titulo": "Levanta una HA VPN",
+   "enunciado": "Ordena los pasos principales.",
+   "pasos": [
+    {
+     "id": "a",
+     "texto": "Crear la HA VPN gateway y el Cloud Router"
+    },
+    {
+     "id": "b",
+     "texto": "Registrar el equipo de VPN de la oficina"
+    },
+    {
+     "id": "c",
+     "texto": "Crear los dos túneles"
+    },
+    {
+     "id": "d",
+     "texto": "Configurar las sesiones BGP"
+    },
+    {
+     "id": "e",
+     "texto": "Comprobar que las rutas llegaron"
+    }
+   ],
+   "pistas": [
+    "Primero las puertas de enlace y el router.",
+    "Los túneles unen puertas que ya existen.",
+    "BGP funciona sobre túneles."
+   ],
+   "explicacion": "Puertas y router, después túneles, y al final BGP para intercambiar rutas.",
+   "dependencias": [
+    [
+     "a",
+     "b"
+    ],
+    [
+     "b",
+     "c"
+    ],
+    [
+     "c",
+     "d"
+    ],
+    [
+     "d",
+     "e"
+    ]
+   ]
+  },
+  {
+   "id": "m07-e08",
+   "leccion": "m07-l04",
+   "tipo": "huecos",
+   "titulo": "¿Con qué te conectas?",
+   "enunciado": "Escribe `HA VPN`, `Partner Interconnect` o `Dedicated Interconnect`.",
+   "plantilla": "Hace falta mañana, con 500 Mbps y cifrado: {{1}}\n\n80 Gbps constantes, junto a un punto de Google: {{2}}\n\n2 Gbps privados, lejos de cualquier punto de Google: {{3}}",
+   "respuestas": [
+    [
+     "HA VPN",
+     "Cloud VPN"
+    ],
+    [
+     "Dedicated Interconnect"
+    ],
+    [
+     "Partner Interconnect"
+    ]
+   ],
+   "pistas": [
+    "Para mañana, solo una es rápida de montar.",
+    "10 Gbps constantes o más piden un enlace propio.",
+    "Si no llegas a un punto de Google, alguien más debe hacerlo."
+   ],
+   "explicacion": "Se decide por urgencia, velocidad y si llegas a un punto de Google."
+  },
+  {
+   "id": "m07-e09",
+   "leccion": "m07-l05",
+   "tipo": "comando",
+   "titulo": "Una IP más barata",
+   "enunciado": "Reserva una IP regional del nivel Standard.",
+   "datos": [
+    "Nombre: `ip-economica`",
+    "Región: `us-central1`"
+   ],
+   "solucion": "gcloud compute addresses create ip-economica --region=us-central1 --network-tier=STANDARD",
+   "salida": "Created [.../regions/us-central1/addresses/ip-economica].",
+   "pistas": [
+    "Es `gcloud compute addresses create`.",
+    "Standard solo existe por región.",
+    "El nivel va en `--network-tier`."
+   ],
+   "explicacion": "Sin `--network-tier=STANDARD` recibirías una Premium."
+  },
+  {
+   "id": "m07-e10",
+   "leccion": "m07-l05",
+   "tipo": "opcion",
+   "titulo": "Standard y balanceador global",
+   "enunciado": "Quieres un global external Application Load Balancer y el nivel de red más barato.",
+   "pregunta": "¿Se puede usar Standard?",
+   "opciones": [
+    {
+     "texto": "No, un balanceador global necesita Premium",
+     "porque": "Standard solo admite recursos regionales."
+    },
+    {
+     "texto": "Sí, con dos backends",
+     "porque": "El número de backends no cambia el nivel."
+    },
+    {
+     "texto": "Sí, si el público está en un solo país",
+     "porque": "El balanceador seguiría siendo global."
+    },
+    {
+     "texto": "Sí, con una IP reservada en cada región",
+     "porque": "Una IP regional no sirve para un balanceador global."
+    }
+   ],
+   "correcta": 0,
+   "pistas": [
+    "¿Dónde existe Standard?",
+    "Una IP global es de un solo nivel.",
+    "Global pide la red de Google."
+   ],
+   "explicacion": "Lo global depende de la red privada de Google, que es Premium."
+  }
+ ]
+}

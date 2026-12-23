@@ -1,0 +1,351 @@
+{
+ "preguntas": [
+  {
+   "id": "m06-x01",
+   "leccion": "m06-l01",
+   "seccion": "s2",
+   "titulo": "Copias para desastres",
+   "enunciado": "Una empresa guarda copias que espera leer, como mucho, una vez cada tres meses. Deben estar disponibles de inmediato cuando se necesiten y conservarse un año.",
+   "pregunta": "¿Qué clase cuesta menos en total?",
+   "opciones": [
+    {
+     "texto": "Coldline",
+     "porque": "Está pensada para una lectura por trimestre y tiene un mínimo de 90 días."
+    },
+    {
+     "texto": "Standard",
+     "porque": "Guardar cuesta más, sin ventaja para algo que casi no se lee."
+    },
+    {
+     "texto": "Archive, porque es la clase con el precio de almacenamiento más bajo de todas",
+     "porque": "Leerla cuatro veces al año sale caro. Es para menos de una lectura al año."
+    },
+    {
+     "texto": "Nearline",
+     "porque": "Está pensada para una lectura al mes. Guardar cuesta más que en Coldline."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Se elige por la frecuencia de lectura, no solo por el precio de guardar.",
+   "clave": "Mes → Nearline. Trimestre → Coldline. Año → Archive.",
+   "fuente": [
+    "Clases de almacenamiento",
+    "https://docs.cloud.google.com/storage/docs/storage-classes"
+   ]
+  },
+  {
+   "id": "m06-x02",
+   "leccion": "m06-l01",
+   "seccion": "s2",
+   "titulo": "Nadie sabe cuánto se leerán",
+   "enunciado": "Un equipo sube millones de archivos. Algunos se leen a diario y otros nunca, y el patrón cambia. Quieren gastar menos sin estudiar cada archivo.",
+   "pregunta": "¿Qué haces?",
+   "opciones": [
+    {
+     "texto": "Activar Autoclass en el bucket para que cada objeto cambie de clase según su uso",
+     "porque": "Observa cada objeto y lo mueve solo."
+    },
+    {
+     "texto": "Guardar todo en Archive",
+     "porque": "Los archivos que se leen a diario saldrían muy caros."
+    },
+    {
+     "texto": "Una regla que pase todo a Coldline a los 30 días",
+     "porque": "No distingue los archivos que se siguen usando."
+    },
+    {
+     "texto": "Pedir a cada persona que elija la clase al subir",
+     "porque": "Nadie sabe el patrón de antemano."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Cuando el patrón es desconocido, conviene que decida el sistema con datos reales.",
+   "clave": "“Patrón de acceso desconocido o variable” → Autoclass.",
+   "fuente": [
+    "Autoclass",
+    "https://docs.cloud.google.com/storage/docs/autoclass"
+   ]
+  },
+  {
+   "id": "m06-x03",
+   "leccion": "m06-l02",
+   "seccion": "s2",
+   "titulo": "Seguir si cae una región",
+   "enunciado": "Un sistema guarda facturas en Cloud Storage y procesa los datos en `us-central1` y `us-east1`. Si una región completa falla, debe seguir leyendo los archivos, y los nuevos deben copiarse en unos 15 minutos.",
+   "pregunta": "¿Qué bucket creas?",
+   "opciones": [
+    {
+     "texto": "Uno birregional con esas dos regiones y turbo replication",
+     "porque": "Guarda copias en ambas regiones, con un objetivo de copia de 15 minutos."
+    },
+    {
+     "texto": "Uno regional en `us-central1`",
+     "porque": "Si cae esa región, no hay acceso a los archivos."
+    },
+    {
+     "texto": "Uno multirregional en `US`, que reparte las copias en cualquier parte del continente",
+     "porque": "Sobrevive, pero no eliges las regiones ni admite turbo replication."
+    },
+    {
+     "texto": "Dos regionales y un script que copie cada noche",
+     "porque": "Podrías perder un día entero de facturas."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Regiones conocidas y un tiempo de copia definido: es birregión con turbo replication.",
+   "clave": "“Dos regiones concretas” + “15 minutos” → birregión con turbo replication.",
+   "fuente": [
+    "Ubicaciones",
+    "https://docs.cloud.google.com/storage/docs/locations"
+   ]
+  },
+  {
+   "id": "m06-x04",
+   "leccion": "m06-l02",
+   "seccion": "s2",
+   "titulo": "Muy cerca del cómputo",
+   "enunciado": "Un clúster en `europe-west1` lee terabytes de un bucket cada día. Los datos se pueden volver a generar. Quieres la mayor velocidad y el menor costo.",
+   "pregunta": "¿Qué ubicación eliges?",
+   "opciones": [
+    {
+     "texto": "La región `europe-west1`",
+     "porque": "Está junto al cómputo, sin cargos de red entre regiones, y es la más barata."
+    },
+    {
+     "texto": "La multirregión `EU`",
+     "porque": "Cuesta más y no garantiza que los datos estén junto al clúster."
+    },
+    {
+     "texto": "La región `us-central1`, por tener precios de almacenamiento más bajos",
+     "porque": "Pagarías tráfico entre continentes y sería lento."
+    },
+    {
+     "texto": "Una birregión europea",
+     "porque": "Paga una protección que no hace falta: los datos se pueden regenerar."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Cuando los datos son reemplazables, pagar por varias regiones no aporta nada.",
+   "clave": "“Junto al cómputo” + “más barato” → la misma región."
+  },
+  {
+   "id": "m06-x05",
+   "leccion": "m06-l03",
+   "seccion": "s2",
+   "titulo": "Un banco en tres continentes",
+   "enunciado": "Un sistema de pagos relacional escribirá desde América, Europa y Asia. Necesita transacciones con consistencia fuerte en todo el mundo y crecer sin reorganizar la base.",
+   "pregunta": "¿Qué eliges?",
+   "opciones": [
+    {
+     "texto": "Spanner",
+     "porque": "Es relacional, global y consistente, y crece agregando capacidad."
+    },
+    {
+     "texto": "Cloud SQL con réplicas de lectura en los otros dos continentes",
+     "porque": "Las réplicas leen, pero todas las escrituras van a una sola región."
+    },
+    {
+     "texto": "Bigtable con replicación en tres continentes",
+     "porque": "No es relacional, y su replicación es eventual."
+    },
+    {
+     "texto": "Firestore en una multirregión",
+     "porque": "Guarda documentos y su ubicación es un continente, no el mundo."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Relacional, global y con consistencia fuerte: solo Spanner cumple las tres.",
+   "clave": "“Global” + “relacional” + “consistencia fuerte” → Spanner.",
+   "fuente": [
+    "Spanner",
+    "https://docs.cloud.google.com/spanner/docs/overview"
+   ]
+  },
+  {
+   "id": "m06-x06",
+   "leccion": "m06-l03",
+   "seccion": "s2",
+   "titulo": "Migrar sin reescribir",
+   "enunciado": "Una empresa tiene una base PostgreSQL de 300 GB para su sistema interno, en una sola región. Quiere dejar de administrar el servidor cambiando lo menos posible.",
+   "pregunta": "¿Cuál es la opción más sencilla y económica?",
+   "opciones": [
+    {
+     "texto": "Cloud SQL para PostgreSQL",
+     "porque": "Es el mismo motor, con copias y actualizaciones administradas."
+    },
+    {
+     "texto": "Spanner",
+     "porque": "Está pensada para escala global, y habría que adaptar la aplicación."
+    },
+    {
+     "texto": "Una VM con PostgreSQL y discos regionales",
+     "porque": "Seguirías administrando el servidor."
+    },
+    {
+     "texto": "BigQuery",
+     "porque": "Es para análisis, no para las operaciones diarias."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Mismo motor, una región y tamaño moderado: no hace falta nada más grande.",
+   "clave": "“MySQL, PostgreSQL o SQL Server” + “pocos cambios” → Cloud SQL."
+  },
+  {
+   "id": "m06-x07",
+   "leccion": "m06-l03",
+   "seccion": "s2",
+   "titulo": "Datos de sensores en vivo",
+   "enunciado": "Miles de sensores envían datos cada segundo. Hay que limpiarlos en cuanto llegan y después analizarlos con SQL. El equipo no quiere administrar servidores.",
+   "pregunta": "¿Qué camino eliges?",
+   "opciones": [
+    {
+     "texto": "Pub/Sub para recibir, Dataflow para limpiar y BigQuery para analizar",
+     "porque": "Es la ruta típica de datos en vivo, y las tres piezas son administradas."
+    },
+    {
+     "texto": "Cloud SQL para recibir y un cron que limpie cada noche",
+     "porque": "No limpia al momento, y miles de escrituras por segundo la saturan."
+    },
+    {
+     "texto": "Cloud Storage y descargar los archivos para analizarlos",
+     "porque": "No es en vivo, y el análisis queda fuera."
+    },
+    {
+     "texto": "Memorystore para recibir y Filestore para analizar",
+     "porque": "Uno es caché y el otro, una carpeta compartida."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Cada pieza tiene un papel: recibir, transformar y analizar.",
+   "clave": "“Tiempo real” + “transformar” + “SQL” → Pub/Sub → Dataflow → BigQuery."
+  },
+  {
+   "id": "m06-x08",
+   "leccion": "m06-l04",
+   "seccion": "s2",
+   "titulo": "Informes que frenan la tienda",
+   "enunciado": "Una base de Cloud SQL atiende la tienda. Cada mañana, los informes de solo lectura la vuelven lenta para los clientes.",
+   "pregunta": "¿Qué haces?",
+   "opciones": [
+    {
+     "texto": "Crear una réplica de lectura y enviar ahí los informes",
+     "porque": "Separa la carga de lectura de la base principal."
+    },
+    {
+     "texto": "Activar la alta disponibilidad para usar la copia de reserva en los informes",
+     "porque": "La copia de reserva no acepta consultas."
+    },
+    {
+     "texto": "Hacer los informes con una copia de seguridad restaurada cada mañana",
+     "porque": "Es lento, manual y usa datos atrasados."
+    },
+    {
+     "texto": "Cambiar la instancia a otra región",
+     "porque": "La carga sería la misma."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "La réplica atiende lecturas. La reserva de HA solo espera.",
+   "clave": "“Repartir lecturas” → réplica. “Sobrevivir a una zona” → alta disponibilidad.",
+   "fuente": [
+    "Réplicas",
+    "https://docs.cloud.google.com/sql/docs/postgres/replication"
+   ]
+  },
+  {
+   "id": "m06-x09",
+   "leccion": "m06-l04",
+   "seccion": "s2",
+   "titulo": "La zona falló y todo se detuvo",
+   "enunciado": "Una instancia de Cloud SQL zonal quedó fuera de servicio cuando falló su zona. Quieres que la próxima vez cambie sola a otra zona, sin tocar la aplicación.",
+   "pregunta": "¿Qué configuras?",
+   "opciones": [
+    {
+     "texto": "Alta disponibilidad con `--availability-type=REGIONAL`",
+     "porque": "Mantiene una reserva en otra zona y cambia sola, con la misma IP."
+    },
+    {
+     "texto": "Una réplica de lectura en otra región que atienda a los clientes",
+     "porque": "Hay que promoverla a mano y cambiar la conexión."
+    },
+    {
+     "texto": "Copias de seguridad cada hora",
+     "porque": "Permiten recuperar datos, con una interrupción larga."
+    },
+    {
+     "texto": "Una instancia con el doble de CPU",
+     "porque": "También está en una sola zona."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "HA protege de la caída de una zona sin cambiar la aplicación.",
+   "clave": "“Automático” + “otra zona” → HA regional.",
+   "fuente": [
+    "Alta disponibilidad",
+    "https://docs.cloud.google.com/sql/docs/postgres/high-availability"
+   ]
+  },
+  {
+   "id": "m06-x10",
+   "leccion": "m06-l05",
+   "seccion": "s2",
+   "titulo": "Copiar de otra nube cada noche",
+   "enunciado": "Un equipo debe copiar cada noche los archivos nuevos de un bucket de Amazon S3 a Cloud Storage. Son varios terabytes. Quieres reintentos automáticos y no mantener servidores.",
+   "pregunta": "¿Qué usas?",
+   "opciones": [
+    {
+     "texto": "Storage Transfer Service con una tarea programada",
+     "porque": "Es administrado, copia solo lo nuevo, verifica y reintenta."
+    },
+    {
+     "texto": "Una VM con cron y `gcloud storage rsync`",
+     "porque": "Funciona, pero hay que mantener la VM y vigilar los errores."
+    },
+    {
+     "texto": "Transfer Appliance",
+     "porque": "Es un envío físico, no una tarea de cada noche."
+    },
+    {
+     "texto": "Descargar a tu computadora y subir a Cloud Storage con `gcloud storage cp`",
+     "porque": "Es manual y pasa dos veces por tu conexión."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Origen en otra nube, volumen grande y horario: es su caso típico.",
+   "clave": "“Desde S3 o Azure”, “programado” → Storage Transfer Service.",
+   "fuente": [
+    "Storage Transfer Service",
+    "https://docs.cloud.google.com/storage-transfer/docs/overview"
+   ]
+  },
+  {
+   "id": "m06-x11",
+   "leccion": "m06-l05",
+   "seccion": "s2",
+   "titulo": "La importación no puede leer el archivo",
+   "enunciado": "Eres Owner del proyecto. `gcloud sql import sql` falla porque no hay permiso para leer el bucket.",
+   "pregunta": "¿Qué corriges?",
+   "opciones": [
+    {
+     "texto": "Dar Storage Object Viewer a la cuenta de servicio de la instancia de Cloud SQL",
+     "porque": "Quien lee el archivo es la instancia, con su propia identidad."
+    },
+    {
+     "texto": "Darte a ti el rol Storage Admin",
+     "porque": "Ya eres Owner, y no eres tú quien lee el archivo."
+    },
+    {
+     "texto": "Hacer público el bucket mientras dura la importación",
+     "porque": "Expondría los datos de la empresa."
+    },
+    {
+     "texto": "Mover el archivo a Archive",
+     "porque": "La clase no cambia los permisos."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "En una importación actúa la cuenta de servicio de la instancia, no la persona.",
+   "clave": "“Soy Owner y el servicio no puede leer” → revisa la cuenta de servicio **del servicio**."
+  }
+ ]
+}

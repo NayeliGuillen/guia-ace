@@ -1,0 +1,686 @@
+{
+ "lecciones": [
+  {
+   "id": "m15-l01",
+   "titulo": "Qué es una cuenta de servicio",
+   "objetivo": "Distinguir una identidad de programa de la de una persona y crear una.",
+   "bloques": [
+    {
+     "tipo": "texto",
+     "titulo": "Una identidad para programas",
+     "parrafos": [
+      "Una **cuenta de servicio** (service account) es la identidad de un programa, no de una persona. Una VM, un servicio de Cloud Run o un script la usan para demostrar quiénes son ante las APIs de Google. No tiene contraseña."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "Es el uniforme de un robot en la fábrica. No importa quién lo encendió: las puertas se abren según el uniforme que lleva."
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Tres clases",
+     "encabezados": [
+      "Clase",
+      "Quién la crea",
+      "Ejemplo"
+     ],
+     "filas": [
+      [
+       "**Creada por ti**",
+       "Tú",
+       "`app-tienda@PROYECTO.iam.gserviceaccount.com`"
+      ],
+      [
+       "**Predeterminada**",
+       "Google, al habilitar algunas APIs",
+       "`NUMERO-compute@developer.gserviceaccount.com`"
+      ],
+      [
+       "**Agente de servicio**",
+       "Google. La usan sus propios servicios",
+       "`service-NUMERO@gcp-sa-pubsub.iam.gserviceaccount.com`"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "aviso",
+     "nivel": "alerta",
+     "texto": "En organizaciones antiguas, la cuenta **predeterminada** de Compute Engine recibe **Editor** automáticamente. Toda VM que la use puede cambiar casi cualquier cosa. En producción, crea una cuenta por aplicación con los roles justos. Y no quites roles a los **agentes de servicio**: los servicios dejan de funcionar."
+    },
+    {
+     "tipo": "comando",
+     "id": "crear-sa",
+     "nombre": "Crear una cuenta de servicio",
+     "para": "Crea una identidad para tu aplicación.",
+     "partes": [
+      [
+       "gcloud iam service-accounts create",
+       "Crea la cuenta."
+      ],
+      [
+       "app-tienda",
+       "El identificador. Será la primera parte de su correo."
+      ],
+      [
+       "--display-name=\"Aplicación de la tienda\"",
+       "El nombre visible. Es opcional."
+      ]
+     ],
+     "orden": "Después se le dan roles, y al final se asigna a un recurso. Al nacer **no tiene ningún permiso**.",
+     "salida": "Created service account [app-tienda].",
+     "errores": [
+      [
+       "`already exists`",
+       "El identificador no se puede repetir en el proyecto."
+      ],
+      [
+       "Le das un rol y dice que no existe.",
+       "Espera un minuto: tarda en propagarse."
+      ]
+     ],
+     "comprobar": "Ejecuta `gcloud iam service-accounts list`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Es identidad y también recurso",
+     "parrafos": [
+      "Tiene dos caras. Como **identidad**, recibe roles: “esta cuenta puede leer el bucket”. Como **recurso**, otros reciben roles **sobre ella**: “Ana puede usar esta cuenta”. Casi todas las preguntas difíciles de esta sección se resuelven sabiendo cuál de las dos se necesita."
+     ],
+     "enfoque": "examen"
+    }
+   ],
+   "fuentes": [
+    [
+     "Cuentas de servicio",
+     "https://docs.cloud.google.com/iam/docs/service-account-overview"
+    ],
+    [
+     "Tipos",
+     "https://docs.cloud.google.com/iam/docs/service-account-types"
+    ],
+    [
+     "Crear cuentas",
+     "https://docs.cloud.google.com/iam/docs/service-accounts-create"
+    ]
+   ]
+  },
+  {
+   "id": "m15-l02",
+   "titulo": "Dar permisos y asignarla a recursos",
+   "objetivo": "Darle los roles justos y conectarla a una VM o servicio.",
+   "bloques": [
+    {
+     "tipo": "comando",
+     "id": "rol-sa",
+     "nombre": "Darle un rol",
+     "para": "Permite que la aplicación lea un bucket, y solo ese.",
+     "partes": [
+      [
+       "gcloud storage buckets add-iam-policy-binding",
+       "Da un rol en **un bucket**, no en todo el proyecto."
+      ],
+      [
+       "gs://fotos-tienda-4821",
+       "El bucket."
+      ],
+      [
+       "--member=serviceAccount:app-tienda@tienda-dev-4821.iam.gserviceaccount.com",
+       "La cuenta. El prefijo es `serviceAccount:`, con A mayúscula."
+      ],
+      [
+       "--role=roles/storage.objectViewer",
+       "Solo lectura de objetos."
+      ]
+     ],
+     "orden": "Va después de crear la cuenta y antes de asignarla.",
+     "salida": "bindings:\n- members:\n  - serviceAccount:app-tienda@tienda-dev-4821.iam.gserviceaccount.com\n  role: roles/storage.objectViewer",
+     "errores": [
+      [
+       "Dar el rol en todo el proyecto.",
+       "Podría leer **todos** los buckets."
+      ],
+      [
+       "Usar el prefijo `user:`.",
+       "Es una cuenta de servicio."
+      ]
+     ],
+     "comprobar": "Ejecuta `gcloud storage buckets get-iam-policy gs://fotos-tienda-4821`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "asignar-vm",
+     "nombre": "Asignarla a una VM",
+     "para": "Los programas de la VM usarán esa identidad, sin llaves.",
+     "partes": [
+      [
+       "gcloud compute instances create",
+       "Crea la VM."
+      ],
+      [
+       "web-1",
+       "El nombre."
+      ],
+      [
+       "--zone=us-central1-a",
+       "La zona."
+      ],
+      [
+       "--service-account=app-tienda@tienda-dev-4821.iam.gserviceaccount.com",
+       "La identidad."
+      ],
+      [
+       "--scopes=cloud-platform",
+       "Deja que IAM decida todo. Ver la nota de abajo."
+      ]
+     ],
+     "orden": "Para una VM que ya existe: detenla y usa `gcloud compute instances set-service-account`. En Cloud Run se cambia con `gcloud run services update web --service-account=...`.",
+     "salida": "NAME   ZONE           STATUS\nweb-1  us-central1-a  RUNNING",
+     "errores": [
+      [
+       "`The user does not have access to service account`",
+       "Quien crea la VM necesita **Service Account User** (`roles/iam.serviceAccountUser`) **sobre esa cuenta**."
+      ]
+     ],
+     "comprobar": "Dentro de la VM: `gcloud auth list`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "aviso",
+     "nivel": "antiguo",
+     "texto": "Los **scopes** son un control antiguo de las VMs. El acceso real exige **las dos cosas**: que el scope lo permita y que el rol lo permita. Lo recomendado es `cloud-platform` y controlar con IAM. Si una VM tiene el rol correcto y recibe 403, revisa el scope."
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Tres roles sobre una cuenta",
+     "encabezados": [
+      "Rol",
+      "Permite"
+     ],
+     "filas": [
+      [
+       "**Service Account User**",
+       "Asignarla a un recurso (VM, Cloud Run)"
+      ],
+      [
+       "**Service Account Token Creator**",
+       "Actuar como ella: pedir credenciales de corta duración"
+      ],
+      [
+       "**Service Account Admin**",
+       "Crear, borrar y administrar cuentas"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "*User* es poder ponerle el uniforme a un robot. *Token Creator* es ponértelo tú un rato. *Admin* es dirigir la fábrica de uniformes."
+    },
+    {
+     "tipo": "aviso",
+     "nivel": "alerta",
+     "texto": "Quien puede **usar** una cuenta de servicio obtiene, en la práctica, **los permisos de esa cuenta**. No des Service Account User en todo el proyecto: dalo sobre cada cuenta."
+    }
+   ],
+   "fuentes": [
+    [
+     "Asignar a recursos",
+     "https://docs.cloud.google.com/iam/docs/attach-service-accounts"
+    ],
+    [
+     "Cuentas en Compute Engine",
+     "https://docs.cloud.google.com/compute/docs/access/service-accounts"
+    ],
+    [
+     "Roles de cuentas de servicio",
+     "https://docs.cloud.google.com/iam/docs/service-account-permissions"
+    ]
+   ]
+  },
+  {
+   "id": "m15-l03",
+   "titulo": "Actuar como una cuenta de servicio",
+   "objetivo": "Usar credenciales de corta duración en lugar de llaves.",
+   "bloques": [
+    {
+     "tipo": "texto",
+     "titulo": "El problema de las llaves",
+     "parrafos": [
+      "Una **llave** (un archivo JSON) sirve durante mucho tiempo y en cualquier lugar. Si se filtra, quien la tenga **es** la cuenta. Es una de las causas más comunes de ataques. Muchas organizaciones ya bloquean su creación."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "La alternativa: actuar como ella",
+     "parrafos": [
+      "Con la **suplantación autorizada** (impersonation), tú inicias sesión con tu cuenta y pides a Google una credencial temporal de la cuenta de servicio. Dura **una hora** por defecto. No hay archivo que perder, y los registros muestran **quién** la usó."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "La llave es una copia del llavero: si la pierdes, cualquiera entra. Actuar como la cuenta es pedir la llave en recepción: anotan tu nombre y la devuelves en una hora."
+    },
+    {
+     "tipo": "comando",
+     "id": "impersonar",
+     "nombre": "Ejecutar un comando como la cuenta",
+     "para": "Prueba qué puede hacer la aplicación.",
+     "partes": [
+      [
+       "gcloud storage ls",
+       "Cualquier comando de gcloud."
+      ],
+      [
+       "gs://fotos-tienda-4821",
+       "El bucket."
+      ],
+      [
+       "--impersonate-service-account=app-tienda@tienda-dev-4821.iam.gserviceaccount.com",
+       "Con qué identidad se ejecuta."
+      ]
+     ],
+     "orden": "Antes necesitas **Service Account Token Creator** (`roles/iam.serviceAccountTokenCreator`) sobre la cuenta.",
+     "salida": "WARNING: This command is using service account impersonation. All API calls will be executed as [app-tienda@tienda-dev-4821.iam.gserviceaccount.com].\ngs://fotos-tienda-4821/taza.jpg",
+     "errores": [
+      [
+       "`Failed to impersonate ... iam.serviceAccounts.getAccessToken`",
+       "Falta Token Creator. Ser Owner del proyecto no siempre basta."
+      ]
+     ],
+     "comprobar": "Si el comando funciona, la aplicación también podrá.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "dar-token-creator",
+     "nombre": "Permitir que alguien la use",
+     "para": "Da el rol **sobre la cuenta**, no sobre el proyecto.",
+     "partes": [
+      [
+       "gcloud iam service-accounts add-iam-policy-binding",
+       "Da un rol sobre una cuenta de servicio: aquí la cuenta es el **recurso**."
+      ],
+      [
+       "app-tienda@tienda-dev-4821.iam.gserviceaccount.com",
+       "La cuenta."
+      ],
+      [
+       "--member=user:ana@example.com",
+       "Quién podrá usarla."
+      ],
+      [
+       "--role=roles/iam.serviceAccountTokenCreator",
+       "El rol."
+      ]
+     ],
+     "orden": "Puede tardar un par de minutos en valer.",
+     "salida": "Updated IAM policy for serviceAccount [app-tienda@tienda-dev-4821.iam.gserviceaccount.com].",
+     "errores": [
+      [
+       "Usar `gcloud projects add-iam-policy-binding`.",
+       "Ana podría actuar como **todas** las cuentas del proyecto."
+      ]
+     ],
+     "comprobar": "Pide a Ana que ejecute un comando con `--impersonate-service-account`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Credenciales de corta duración",
+     "encabezados": [
+      "Tipo",
+      "Para qué"
+     ],
+     "filas": [
+      [
+       "**Token de acceso**",
+       "Llamar a las APIs de Google"
+      ],
+      [
+       "**Token de identidad (OIDC)**",
+       "Demostrar quién eres ante Cloud Run u otro servicio"
+      ],
+      [
+       "**JWT o datos firmados**",
+       "Firmar, por ejemplo, una signed URL"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Pedir un token a mano",
+     "parrafos": [
+      "`gcloud auth print-access-token --impersonate-service-account=CUENTA` entrega un token de acceso. `gcloud auth print-identity-token` entrega uno de identidad, útil para probar un servicio privado de Cloud Run."
+     ],
+     "enfoque": "detalle"
+    }
+   ],
+   "fuentes": [
+    [
+     "Suplantación de cuentas",
+     "https://docs.cloud.google.com/iam/docs/service-account-impersonation"
+    ],
+    [
+     "Credenciales de corta duración",
+     "https://docs.cloud.google.com/iam/docs/create-short-lived-credentials-direct"
+    ],
+    [
+     "Prácticas para llaves",
+     "https://docs.cloud.google.com/iam/docs/best-practices-for-managing-service-account-keys"
+    ]
+   ]
+  },
+  {
+   "id": "m15-l04",
+   "titulo": "Identidades en GKE",
+   "objetivo": "Dar permisos a los Pods sin usar llaves, con Workload Identity Federation for GKE.",
+   "bloques": [
+    {
+     "tipo": "texto",
+     "titulo": "El problema",
+     "parrafos": [
+      "Sin configurar nada, los Pods pueden terminar usando la cuenta de servicio **del nodo**. Entonces todas las aplicaciones comparten los mismos permisos. Guardar una llave JSON en un Secret tampoco es buena idea."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "La solución",
+     "parrafos": [
+      "**Workload Identity Federation for GKE** permite que la cuenta de servicio **de Kubernetes** (KSA) de un Pod reciba roles de IAM. Cada aplicación tiene los suyos y no hay llaves. En **Autopilot** ya está activa. En Standard se activa en el clúster y en los grupos de nodos."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "En lugar de que todos los inquilinos usen la llave del conserje, cada uno muestra su propia identificación y recepción la reconoce."
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Dos cuentas con nombre parecido",
+     "encabezados": [
+      "",
+      "KSA",
+      "GSA"
+     ],
+     "filas": [
+      [
+       "Qué es",
+       "Cuenta de servicio de **Kubernetes**",
+       "Cuenta de servicio de **Google Cloud** (IAM)"
+      ],
+      [
+       "Dónde vive",
+       "En un namespace del clúster",
+       "En un proyecto"
+      ],
+      [
+       "Se crea con",
+       "`kubectl create serviceaccount`",
+       "`gcloud iam service-accounts create`"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "lista",
+     "items": [
+      "Activar la función en el clúster (en Autopilot ya lo está): `gcloud container clusters update tienda-std --region=us-central1 --workload-pool=tienda-dev-4821.svc.id.goog`",
+      "Crear la cuenta de Kubernetes: `kubectl create serviceaccount web-ksa --namespace=default`",
+      "Darle un rol de IAM a esa cuenta (comando de abajo).",
+      "Usarla en el Pod, con `serviceAccountName: web-ksa` en el YAML."
+     ],
+     "ordenada": true,
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "wi",
+     "nombre": "Dar un rol a la cuenta de Kubernetes",
+     "para": "Permite que los Pods con esa KSA lean el bucket.",
+     "partes": [
+      [
+       "gcloud storage buckets add-iam-policy-binding",
+       "Da un rol en el bucket."
+      ],
+      [
+       "gs://fotos-tienda-4821",
+       "El bucket."
+      ],
+      [
+       "--role=roles/storage.objectViewer",
+       "Solo lectura."
+      ],
+      [
+       "--member=principal://iam.googleapis.com/projects/345678901234/locations/global/workloadIdentityPools/tienda-dev-4821.svc.id.goog/subject/ns/default/sa/web-ksa",
+       "La KSA: **número** de proyecto, **ID** en el pool, namespace y nombre."
+      ]
+     ],
+     "orden": "Va después de crear la KSA.",
+     "salida": "bindings:\n- members:\n  - principal://iam.googleapis.com/projects/345678901234/...\n  role: roles/storage.objectViewer",
+     "errores": [
+      [
+       "El Pod recibe 403.",
+       "Revisa `serviceAccountName`, el namespace y el número de proyecto."
+      ],
+      [
+       "El nodo no lo admite.",
+       "El grupo de nodos debe tener activado el servidor de metadatos de GKE."
+      ]
+     ],
+     "comprobar": "Desde el Pod, intenta leer el bucket.",
+     "enfoque": "detalle"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "La forma con dos cuentas",
+     "parrafos": [
+      "Muchas guías y preguntas usan una variante: la KSA **actúa como** una GSA. Se da `roles/iam.workloadIdentityUser` a la KSA sobre la GSA y se anota la KSA con `iam.gke.io/gcp-service-account=CORREO_DE_LA_GSA`. Sigue siendo válida, y a veces necesaria."
+     ],
+     "enfoque": "examen"
+    }
+   ],
+   "fuentes": [
+    [
+     "Workload Identity Federation for GKE",
+     "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/workload-identity"
+    ],
+    [
+     "Configurarla",
+     "https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-identity"
+    ]
+   ]
+  },
+  {
+   "id": "m15-l05",
+   "titulo": "Programas fuera de Google Cloud y llaves",
+   "objetivo": "Conectar GitHub, AWS u otros sin llaves, y cuidar las que no puedas evitar.",
+   "bloques": [
+    {
+     "tipo": "texto",
+     "titulo": "Workload Identity Federation",
+     "parrafos": [
+      "Un programa que corre en GitHub Actions, AWS, Azure o en tu oficina ya tiene una identidad **allá**. Con **Workload Identity Federation**, Google confía en esa identidad y la cambia por una credencial temporal. Sin llaves."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "ruta",
+     "pasos": [
+      [
+       "Programa externo",
+       "Muestra su identidad (un token)."
+      ],
+      [
+       "Pool y proveedor",
+       "Google comprueba quién lo emitió."
+      ],
+      [
+       "Security Token Service",
+       "Lo cambia por uno temporal."
+      ],
+      [
+       "API de Google",
+       "El programa trabaja con sus roles."
+      ]
+     ]
+    },
+    {
+     "tipo": "analogia",
+     "texto": "Es entrar a otro país con tu pasaporte. No te dan una nacionalidad nueva: confían en el documento de tu país y te sellan una entrada por un tiempo."
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "No los confundas",
+     "encabezados": [
+      "Nombre",
+      "Para quién"
+     ],
+     "filas": [
+      [
+       "**Workforce** Identity Federation",
+       "**Personas** con cuentas de otro proveedor"
+      ],
+      [
+       "**Workload** Identity Federation",
+       "**Programas** fuera de Google Cloud"
+      ],
+      [
+       "Workload Identity Federation **for GKE**",
+       "**Pods** de GKE"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "pool",
+     "nombre": "Crear el pool",
+     "para": "Crea el grupo de identidades externas.",
+     "partes": [
+      [
+       "gcloud iam workload-identity-pools create",
+       "Crea un pool."
+      ],
+      [
+       "github",
+       "El nombre."
+      ],
+      [
+       "--location=global",
+       "Siempre `global`."
+      ]
+     ],
+     "orden": "Después se agrega un **proveedor** con `gcloud iam workload-identity-pools providers create-oidc`, con una condición que limite qué repositorio puede entrar. Al final se dan roles a esas identidades.",
+     "salida": "Created workload identity pool [github].",
+     "errores": [
+      [
+       "Cualquier repositorio puede entrar.",
+       "Falta la condición de atributos (`--attribute-condition`). Es obligatorio pensarla con proveedores compartidos como GitHub."
+      ]
+     ],
+     "comprobar": "Ejecuta `gcloud iam workload-identity-pools list --location=global`.",
+     "enfoque": "detalle"
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Elegir la credencial",
+     "encabezados": [
+      "¿Dónde corre?",
+      "Usa"
+     ],
+     "filas": [
+      [
+       "En una VM, Cloud Run o función",
+       "La cuenta de servicio **asignada**"
+      ],
+      [
+       "En un Pod de GKE",
+       "Workload Identity Federation for GKE"
+      ],
+      [
+       "En otra nube, GitHub o tu oficina, con un proveedor de identidad",
+       "Workload Identity Federation"
+      ],
+      [
+       "En tu computadora",
+       "Tu cuenta e **impersonation**"
+      ],
+      [
+       "Ninguna de las anteriores funciona",
+       "Una llave, como **último recurso**"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "llave",
+     "nombre": "Crear una llave, si no hay otra opción",
+     "para": "Descarga una credencial permanente.",
+     "partes": [
+      [
+       "gcloud iam service-accounts keys create",
+       "Crea una llave."
+      ],
+      [
+       "llave.json",
+       "El archivo donde se guarda. **Solo se descarga una vez.**"
+      ],
+      [
+       "--iam-account=app-tienda@tienda-dev-4821.iam.gserviceaccount.com",
+       "La cuenta."
+      ]
+     ],
+     "orden": "Solo si ninguna alternativa sirve. Guárdala en un gestor de secretos y cámbiala con regularidad.",
+     "salida": "created key [a1b2c3d4e5f6] of type [json] as [llave.json] for [app-tienda@tienda-dev-4821.iam.gserviceaccount.com]",
+     "errores": [
+      [
+       "`Key creation is not allowed on this service account`",
+       "Una política de organización lo prohíbe. Usa una alternativa."
+      ],
+      [
+       "La llave llegó a Git.",
+       "Considérala robada: desactívala y bórrala de inmediato. Borrar el archivo no basta."
+      ]
+     ],
+     "comprobar": "Ejecuta `gcloud iam service-accounts keys list --iam-account=CUENTA`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Rotar una llave",
+     "parrafos": [
+      "1. Crea la nueva. 2. Actualiza la aplicación. 3. Comprueba que funciona. 4. **Desactiva** la vieja con `gcloud iam service-accounts keys disable`. 5. Si nada falla en unos días, bórrala."
+     ],
+     "enfoque": "examen"
+    }
+   ],
+   "fuentes": [
+    [
+     "Workload Identity Federation",
+     "https://docs.cloud.google.com/iam/docs/workload-identity-federation"
+    ],
+    [
+     "Federación con GitHub y otros",
+     "https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines"
+    ],
+    [
+     "Administrar llaves",
+     "https://docs.cloud.google.com/iam/docs/keys-create-delete"
+    ],
+    [
+     "Elegir cómo autenticarse",
+     "https://docs.cloud.google.com/docs/authentication"
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+{
+  "ejercicios": [
+    { "id": "f01", "leccion": "fichas", "tipo": "fichas", "titulo": "Clúster Autopilot", "enunciado": "Crea un clúster de GKE en modo Autopilot llamado `prod-cluster` en la región `us-central1`.",
+      "solucion": "gcloud container clusters create-auto prod-cluster --region=us-central1", "distractores": ["create", "compute", "--zone=us-central1-a"],
+      "pistas": ["Los clústeres de GKE están en el grupo `container`, no en `compute`.", "Autopilot tiene su propia acción.", "Un clúster Autopilot siempre es regional."], "explicacion": "`create-auto` crea un clúster Autopilot. `create` crea uno Standard, que puede ser zonal o regional." },
+    { "id": "f02", "leccion": "fichas", "tipo": "fichas", "titulo": "Permiso para una cuenta de servicio", "enunciado": "Permite que la cuenta de servicio `lector` lea objetos de Cloud Storage en el proyecto `mi-proyecto`, sin darle permisos de más.",
+      "solucion": "gcloud projects add-iam-policy-binding mi-proyecto --member=serviceAccount:lector@mi-proyecto.iam.gserviceaccount.com --role=roles/storage.objectViewer", "distractores": ["set-iam-policy", "--member=user:lector@mi-proyecto.iam.gserviceaccount.com", "--role=roles/viewer"],
+      "pistas": ["Quieres **agregar** un permiso, no reemplazar toda la política.", "El miembro debe decir que es una cuenta de servicio.", "Elige el rol más limitado que sirva para leer objetos."], "explicacion": "`add-iam-policy-binding` agrega un rol y conserva los demás. `set-iam-policy` reemplaza la política completa. `roles/viewer` da acceso de lectura a casi todo el proyecto." },
+    { "id": "f03", "leccion": "fichas", "tipo": "fichas", "titulo": "Bucket para copias mensuales", "enunciado": "Crea el bucket `gs://mis-copias` en `us-central1`, con una clase pensada para leer datos una vez al mes o menos.",
+      "solucion": "gcloud storage buckets create gs://mis-copias --location=us-central1 --default-storage-class=NEARLINE", "distractores": ["gsutil", "mb", "--default-storage-class=STANDARD", "--region=us-central1"],
+      "pistas": ["Usa `gcloud storage`, el comando actual.", "La ubicación de un bucket no se indica con `--region`.", "La clase para acceso mensual es Nearline."], "explicacion": "`gsutil mb` es la forma anterior. Hoy se usa `gcloud storage buckets create`, con `--location` para la ubicación." },
+    { "id": "f04", "leccion": "fichas", "tipo": "fichas", "titulo": "Conecta kubectl con tu clúster", "enunciado": "Configura `kubectl` para trabajar con el clúster regional `prod-cluster`, en `us-central1`.",
+      "solucion": "gcloud container clusters get-credentials prod-cluster --region=us-central1", "distractores": ["kubectl", "configure", "describe", "--zone=us-central1-a"],
+      "pistas": ["El comando es de `gcloud`, no de `kubectl`.", "Necesitas obtener las credenciales del clúster.", "La acción es `get-credentials`."], "explicacion": "Guarda los datos de conexión en tu archivo kubeconfig. Después, `kubectl` ya sabe a qué clúster hablarle." },
+    { "id": "f05", "leccion": "fichas", "tipo": "fichas", "titulo": "Entra a una VM", "enunciado": "Conéctate por SSH a la VM `base-datos`, que está en `us-east1-b`.",
+      "solucion": "gcloud compute ssh base-datos --zone=us-east1-b", "distractores": ["instances", "connect", "--region=us-east1"],
+      "pistas": ["Este comando no lleva la palabra `instances`.", "La acción es `ssh`.", "Una VM es zonal."], "explicacion": "`gcloud compute ssh` administra las llaves por ti y también funciona con OS Login." },
+    { "id": "f06", "leccion": "fichas", "tipo": "fichas", "titulo": "Amplía una subred", "enunciado": "La subred `subred-app`, en `us-central1`, se quedó sin direcciones. Amplíala de `/24` a `/22`.",
+      "solucion": "gcloud compute networks subnets expand-ip-range subred-app --region=us-central1 --prefix-length=22", "distractores": ["update", "--prefix-length=26", "--zone=us-central1-a"],
+      "pistas": ["Las subredes están dentro de `networks`.", "La acción significa “ampliar el rango de IP”.", "Un prefijo más pequeño contiene más direcciones."], "explicacion": "`/22` tiene cuatro veces más direcciones que `/24`. No se puede deshacer: una subred no se puede reducir." }
+  ]
+}

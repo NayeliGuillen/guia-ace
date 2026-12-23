@@ -1,0 +1,250 @@
+{
+ "ejercicios": [
+  {
+   "id": "m10-e01",
+   "leccion": "m10-l01",
+   "tipo": "comando",
+   "titulo": "Todos los Pods",
+   "enunciado": "Muestra los Pods de todos los namespaces.",
+   "solucion": "kubectl get pods --all-namespaces",
+   "salida": "NAMESPACE     NAME              READY  STATUS\ndefault       web-7d4b9c-x2x9z  1/1    Running",
+   "alternativas": [
+    "kubectl get pods -A"
+   ],
+   "pistas": [
+    "Es `kubectl get`.",
+    "Lo que se lista son `pods`.",
+    "`--all-namespaces` o `-A`."
+   ],
+   "explicacion": "Sin ese flag solo ves el namespace `default`."
+  },
+  {
+   "id": "m10-e02",
+   "leccion": "m10-l02",
+   "tipo": "ordenar",
+   "titulo": "Nodos más grandes, sin caída",
+   "enunciado": "Ordena los pasos para pasar de `e2-standard-2` a `e2-standard-8`.",
+   "pasos": [
+    {
+     "id": "a",
+     "texto": "Crear un grupo con `e2-standard-8`"
+    },
+    {
+     "id": "b",
+     "texto": "`kubectl cordon` en los nodos viejos"
+    },
+    {
+     "id": "c",
+     "texto": "`kubectl drain` en los nodos viejos"
+    },
+    {
+     "id": "d",
+     "texto": "Comprobar los Pods en los nodos nuevos"
+    },
+    {
+     "id": "e",
+     "texto": "Borrar el grupo viejo"
+    }
+   ],
+   "pistas": [
+    "Primero debe haber a dónde mover.",
+    "`cordon` va antes que `drain`.",
+    "El grupo viejo se borra al final."
+   ],
+   "explicacion": "Los Pods siempre tienen un lugar donde correr.",
+   "dependencias": [
+    [
+     "a",
+     "b"
+    ],
+    [
+     "b",
+     "c"
+    ],
+    [
+     "c",
+     "d"
+    ],
+    [
+     "d",
+     "e"
+    ]
+   ]
+  },
+  {
+   "id": "m10-e03",
+   "leccion": "m10-l02",
+   "tipo": "huecos",
+   "titulo": "Un grupo que crece solo",
+   "enunciado": "Completa los flags del autoscaling de nodos.",
+   "plantilla": "gcloud container node-pools create pool-2 --cluster=tienda-std --region=us-central1 {{1}} {{2}}=1 {{3}}=5",
+   "respuestas": [
+    [
+     "--enable-autoscaling"
+    ],
+    [
+     "--min-nodes"
+    ],
+    [
+     "--max-nodes"
+    ]
+   ],
+   "pistas": [
+    "Hay que activarlo.",
+    "Después, un mínimo y un máximo de **nodos**.",
+    "En los MIG se dice replicas; aquí, nodes."
+   ],
+   "explicacion": "Los límites se cuentan por zona."
+  },
+  {
+   "id": "m10-e04",
+   "leccion": "m10-l03",
+   "tipo": "comando",
+   "titulo": "Cinco copias",
+   "enunciado": "Cambia el Deployment `web` a 5 réplicas.",
+   "solucion": "kubectl scale deployment web --replicas=5",
+   "salida": "deployment.apps/web scaled",
+   "alternativas": [
+    "kubectl scale deployment/web --replicas=5"
+   ],
+   "pistas": [
+    "Es `kubectl scale`.",
+    "Indica qué escalas: `deployment web`.",
+    "El número va en `--replicas`."
+   ],
+   "explicacion": "Es un cambio inmediato, sin tocar la imagen."
+  },
+  {
+   "id": "m10-e05",
+   "leccion": "m10-l03",
+   "tipo": "diagnostico",
+   "titulo": "El HPA no sabe cuánto",
+   "enunciado": "El HPA lleva una hora activo y no escala, aunque hay tráfico.",
+   "error": "$ kubectl get hpa\nNAME  REFERENCE        TARGETS         MINPODS  MAXPODS  REPLICAS\nweb   Deployment/web   <unknown>/60%   2        10       2",
+   "pregunta": "¿Qué falta?",
+   "opciones": [
+    {
+     "texto": "Definir `requests` de CPU en los Pods",
+     "porque": "Sin ese valor no se puede calcular el 60 %."
+    },
+    {
+     "texto": "Subir `MAXPODS`",
+     "porque": "Todavía no ha llegado al máximo."
+    },
+    {
+     "texto": "Agregar nodos",
+     "porque": "No hay Pods en espera."
+    },
+    {
+     "texto": "Cambiar el Service a LoadBalancer",
+     "porque": "No tiene relación con el HPA."
+    }
+   ],
+   "correcta": 0,
+   "pistas": [
+    "Mira la columna TARGETS.",
+    "El porcentaje se calcula sobre algo.",
+    "¿Qué pide cada Pod?"
+   ],
+   "explicacion": "El HPA compara el uso con lo solicitado. Sin `requests`, no tiene con qué comparar."
+  },
+  {
+   "id": "m10-e06",
+   "leccion": "m10-l04",
+   "tipo": "comando",
+   "titulo": "Da marcha atrás",
+   "enunciado": "La versión nueva del Deployment `web` falla. Regresa a la anterior.",
+   "solucion": "kubectl rollout undo deployment/web",
+   "salida": "deployment.apps/web rolled back",
+   "alternativas": [
+    "kubectl rollout undo deployment web"
+   ],
+   "pistas": [
+    "Es `kubectl rollout`.",
+    "Quieres deshacer: `undo`.",
+    "El recurso es `deployment/web`."
+   ],
+   "explicacion": "Es más rápido y seguro que volver a construir la versión anterior."
+  },
+  {
+   "id": "m10-e07",
+   "leccion": "m10-l04",
+   "tipo": "opcion",
+   "titulo": "Errores al actualizar",
+   "enunciado": "Durante cada actualización, algunos visitantes reciben errores por unos segundos. La aplicación tarda 20 segundos en arrancar.",
+   "pregunta": "¿Qué agregas?",
+   "opciones": [
+    {
+     "texto": "Una readinessProbe",
+     "porque": "El Service espera a que el Pod esté listo."
+    },
+    {
+     "texto": "Una livenessProbe más estricta",
+     "porque": "Podría reiniciar Pods que apenas arrancan."
+    },
+    {
+     "texto": "Más memoria",
+     "porque": "No cambia cuándo empieza a recibir visitas."
+    },
+    {
+     "texto": "Un namespace nuevo",
+     "porque": "Solo separa recursos."
+    }
+   ],
+   "correcta": 0,
+   "pistas": [
+    "¿Cuándo empieza el Service a enviar visitas?",
+    "El Pod está encendido, pero no listo.",
+    "Una sonda responde “¿estás listo?”."
+   ],
+   "explicacion": "Con readiness, el Pod recibe tráfico solo cuando responde bien."
+  },
+  {
+   "id": "m10-e08",
+   "leccion": "m10-l05",
+   "tipo": "fichas",
+   "titulo": "Uno de cada diez",
+   "enunciado": "Envía 10 % a `web-00002-xyz` y 90 % a `web-00001-abc`, en `us-central1`.",
+   "solucion": "gcloud run services update-traffic web --to-revisions=web-00001-abc=90,web-00002-xyz=10 --region=us-central1",
+   "distractores": [
+    "deploy",
+    "--to-latest",
+    "--no-traffic"
+   ],
+   "pistas": [
+    "Se actualiza el tráfico del servicio.",
+    "El subcomando es `update-traffic`.",
+    "Los porcentajes van juntos, separados por coma."
+   ],
+   "explicacion": "Los porcentajes deben sumar 100."
+  },
+  {
+   "id": "m10-e09",
+   "leccion": "m10-l06",
+   "tipo": "huecos",
+   "titulo": "¿Qué le ofreces?",
+   "enunciado": "Escribe `Workbench`, `Cloud Workstations` o `Agent Runtime`.",
+   "plantilla": "Una científica necesita Jupyter con GPU: {{1}}\n\n50 programadores necesitan el mismo entorno, sin código en sus laptops: {{2}}\n\nUn equipo quiere publicar un agente de IA: {{3}}",
+   "respuestas": [
+    [
+     "Workbench",
+     "Vertex AI Workbench"
+    ],
+    [
+     "Cloud Workstations"
+    ],
+    [
+     "Agent Runtime",
+     "Agent Engine",
+     "Vertex AI Agent Engine"
+    ]
+   ],
+   "pistas": [
+    "El científico quiere un notebook.",
+    "Los programadores quieren el mismo entorno.",
+    "El tercero publica un agente."
+   ],
+   "explicacion": "Notebook → Workbench. Entorno de desarrollo → Cloud Workstations. Agente → Agent Runtime."
+  }
+ ]
+}

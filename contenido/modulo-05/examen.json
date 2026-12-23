@@ -1,0 +1,322 @@
+{
+ "preguntas": [
+  {
+   "id": "m05-x01",
+   "leccion": "m05-l01",
+   "seccion": "s2",
+   "titulo": "Direcciones que cambian",
+   "enunciado": "El frontend de un clúster llama al backend por la IP de un Pod. Cada vez que se actualiza el backend, el frontend deja de funcionar.",
+   "pregunta": "¿Cómo lo arreglas?",
+   "opciones": [
+    {
+     "texto": "Crear un Service para el backend y usar su nombre",
+     "porque": "El Service tiene una dirección estable y sigue a los Pods aunque cambien."
+    },
+    {
+     "texto": "Reservar una IP estática regional y asignarla a cada uno de los Pods del backend",
+     "porque": "Los Pods son temporales. No se les fija así una dirección."
+    },
+    {
+     "texto": "Actualizar la IP en el frontend después de cada versión",
+     "porque": "Es manual y deja caídas en cada cambio."
+    },
+    {
+     "texto": "Reducir el backend a un solo Pod",
+     "porque": "Su IP también cambia al reemplazarlo."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Los Pods van y vienen. El Service es la parte estable.",
+   "clave": "“La IP del Pod cambió” → Service.",
+   "fuente": [
+    "Services",
+    "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/service"
+   ]
+  },
+  {
+   "id": "m05-x02",
+   "leccion": "m05-l01",
+   "seccion": "s2",
+   "titulo": "Un agente en cada nodo",
+   "enunciado": "Un producto de seguridad debe correr exactamente una vez en cada nodo del clúster, también en los nodos que se agreguen después.",
+   "pregunta": "¿Qué objeto usas?",
+   "opciones": [
+    {
+     "texto": "DaemonSet",
+     "porque": "Pone un Pod en cada nodo y agrega uno cuando aparece un nodo nuevo."
+    },
+    {
+     "texto": "Deployment con tantas réplicas como nodos haya en este momento",
+     "porque": "Pueden quedar dos en un nodo, y no sigue a los nodos nuevos."
+    },
+    {
+     "texto": "StatefulSet",
+     "porque": "Da identidad y disco a cada copia, no una por nodo."
+    },
+    {
+     "texto": "CronJob",
+     "porque": "Ejecuta tareas con horario, no un agente permanente."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "“Uno por nodo” es la definición de DaemonSet.",
+   "clave": "“En **cada nodo**” → DaemonSet."
+  },
+  {
+   "id": "m05-x03",
+   "leccion": "m05-l02",
+   "seccion": "s2",
+   "titulo": "Poco equipo y poco tiempo",
+   "enunciado": "Una empresa pequeña ya tiene sus archivos YAML de Kubernetes. No tiene a nadie que administre nodos y quiere pagar según lo que piden sus Pods.",
+   "pregunta": "¿Qué creas?",
+   "opciones": [
+    {
+     "texto": "Un clúster GKE Autopilot",
+     "porque": "Google administra los nodos, y se paga por los recursos que piden los Pods."
+    },
+    {
+     "texto": "Un clúster GKE Standard zonal con nodos Spot y autoscaling",
+     "porque": "Alguien tendría que administrar los nodos, y Google puede quitárselos."
+    },
+    {
+     "texto": "Un managed instance group con Kubernetes instalado a mano",
+     "porque": "Es la opción con más trabajo de todas."
+    },
+    {
+     "texto": "Un clúster GKE Standard regional",
+     "porque": "Es más resistente, pero los nodos siguen siendo su responsabilidad."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Conservan sus archivos YAML y dejan de preocuparse por los nodos.",
+   "clave": "“Kubernetes” + “sin administrar nodos” → Autopilot.",
+   "fuente": [
+    "Autopilot y Standard",
+    "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/choose-cluster-mode"
+   ]
+  },
+  {
+   "id": "m05-x04",
+   "leccion": "m05-l02",
+   "seccion": "s2",
+   "titulo": "Que sobreviva a una zona",
+   "enunciado": "Un clúster de producción debe seguir atendiendo clientes y poder administrarse aunque falle una zona completa.",
+   "pregunta": "¿Qué eliges?",
+   "opciones": [
+    {
+     "texto": "Un clúster regional",
+     "porque": "Reparte el plano de control y los nodos entre varias zonas."
+    },
+    {
+     "texto": "Un clúster zonal con el triple de nodos",
+     "porque": "Todos están en la misma zona: caerían juntos."
+    },
+    {
+     "texto": "Un clúster zonal con nodos en varias zonas",
+     "porque": "Los nodos sobreviven, pero el plano de control está en una sola zona."
+    },
+    {
+     "texto": "Un clúster zonal y una copia de los archivos YAML en Cloud Storage",
+     "porque": "Permite reconstruirlo, con una interrupción larga."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "El detalle “y poder administrarse” descarta el clúster zonal con nodos en varias zonas.",
+   "clave": "“Fallo de una zona” + producción → clúster regional.",
+   "fuente": [
+    "Clústeres regionales",
+    "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/regional-clusters"
+   ]
+  },
+  {
+   "id": "m05-x05",
+   "leccion": "m05-l02",
+   "seccion": "s2",
+   "titulo": "Nodos sin internet",
+   "enunciado": "Creaste un clúster con nodos privados. Los Pods que usan una imagen pública de Docker Hub quedan en `ImagePullBackOff`. Los nodos no deben tener IP externa.",
+   "pregunta": "¿Qué agregas?",
+   "opciones": [
+    {
+     "texto": "Cloud NAT en la región del clúster",
+     "porque": "Da salida a internet a los nodos sin exponerlos."
+    },
+    {
+     "texto": "Una regla de firewall que permita la entrada desde internet al puerto 443",
+     "porque": "Abre la entrada. El problema es la salida."
+    },
+    {
+     "texto": "Una IP externa temporal en cada nodo",
+     "porque": "Contradice la condición de no tener IP externa."
+    },
+    {
+     "texto": "Redes autorizadas en el plano de control",
+     "porque": "Limita quién administra el clúster, no la salida de los nodos."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Un nodo sin IP externa no puede salir a internet por sí solo. Cloud NAT resuelve solo la salida.",
+   "clave": "“Sin IP externa” + “necesita descargar de internet” → Cloud NAT.",
+   "fuente": [
+    "Aislamiento de red",
+    "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/network-isolation"
+   ]
+  },
+  {
+   "id": "m05-x06",
+   "leccion": "m05-l03",
+   "seccion": "s2",
+   "titulo": "Cambios en el clúster equivocado",
+   "enunciado": "Trabajas con un clúster de desarrollo y otro de producción desde la misma terminal. Antes de aplicar un cambio, quieres confirmar a cuál se enviará.",
+   "pregunta": "¿Qué comando usas?",
+   "opciones": [
+    {
+     "texto": "`kubectl config current-context`",
+     "porque": "Muestra el clúster activo para kubectl."
+    },
+    {
+     "texto": "`gcloud container clusters list --format=\"value(name)\"`",
+     "porque": "Muestra los clústeres que existen, no el activo."
+    },
+    {
+     "texto": "`gcloud config list`",
+     "porque": "Muestra el proyecto y la cuenta de gcloud. El contexto de kubectl es independiente."
+    },
+    {
+     "texto": "`kubectl get pods`",
+     "porque": "Muestra Pods, sin decir de qué clúster son."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "gcloud y kubectl guardan su configuración por separado. Cambiar de proyecto en uno no cambia el otro.",
+   "clave": "“¿A qué clúster apunta kubectl?” → `kubectl config current-context`."
+  },
+  {
+   "id": "m05-x07",
+   "leccion": "m05-l04",
+   "seccion": "s2",
+   "titulo": "Un backend que nadie debe ver",
+   "enunciado": "En un clúster, la web llama a una API interna. La API no debe ser accesible desde fuera del clúster.",
+   "pregunta": "¿Cómo expones la API?",
+   "opciones": [
+    {
+     "texto": "Con un Service de tipo ClusterIP",
+     "porque": "Da una dirección estable solo dentro del clúster."
+    },
+    {
+     "texto": "Con un Service de tipo LoadBalancer y una contraseña",
+     "porque": "Crea una IP externa, que es lo que se quiere evitar."
+    },
+    {
+     "texto": "Con un Service de tipo NodePort y una regla de firewall que bloquee ese puerto desde internet",
+     "porque": "Abre un puerto en cada nodo sin necesidad."
+    },
+    {
+     "texto": "Con un Ingress y una ruta que nadie conozca",
+     "porque": "Un Ingress externo publica la API en internet."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "ClusterIP es el tipo por defecto y el correcto para comunicación interna.",
+   "clave": "“Solo dentro del clúster” → ClusterIP.",
+   "fuente": [
+    "Services",
+    "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/service"
+   ]
+  },
+  {
+   "id": "m05-x08",
+   "leccion": "m05-l04",
+   "seccion": "s2",
+   "titulo": "Tres servicios, una dirección",
+   "enunciado": "Un clúster tiene `tienda`, `blog` y `api`. Deben publicarse por HTTPS con un solo dominio e IP: `/`, `/blog` y `/api`.",
+   "pregunta": "¿Qué usas?",
+   "opciones": [
+    {
+     "texto": "Un Ingress con una regla por ruta",
+     "porque": "Crea un Application Load Balancer que lee la URL y admite certificados."
+    },
+    {
+     "texto": "Un Service LoadBalancer por cada aplicación",
+     "porque": "Tendrías tres IPs, y no distingue rutas."
+    },
+    {
+     "texto": "Un solo Service LoadBalancer que seleccione los Pods de las tres aplicaciones",
+     "porque": "Repartiría las visitas al azar entre aplicaciones distintas."
+    },
+    {
+     "texto": "Tres Services ClusterIP y Cloud NAT",
+     "porque": "Cloud NAT da salida a internet, no entrada."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Dirigir por ruta es capa 7. En GKE lo hacen Ingress o Gateway.",
+   "clave": "“Una IP, varias rutas, HTTPS” → Ingress o Gateway.",
+   "fuente": [
+    "Ingress",
+    "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/ingress"
+   ]
+  },
+  {
+   "id": "m05-x09",
+   "leccion": "m05-l05",
+   "seccion": "s2",
+   "titulo": "Se cae una y otra vez",
+   "enunciado": "Después de una actualización, los Pods muestran `CrashLoopBackOff`. La imagen se descarga bien y los nodos tienen espacio.",
+   "pregunta": "¿Qué revisas primero?",
+   "opciones": [
+    {
+     "texto": "Los registros del contenedor anterior con `kubectl logs --previous`",
+     "porque": "Muestran el error que hizo caer al programa."
+    },
+    {
+     "texto": "La cuota de CPU del proyecto en la región del clúster",
+     "porque": "Una falta de espacio daría `Pending`."
+    },
+    {
+     "texto": "Los permisos para leer Artifact Registry",
+     "porque": "La imagen se descarga bien."
+    },
+    {
+     "texto": "El tipo de Service",
+     "porque": "No influye en que el programa se caiga."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "El programa arranca y falla. La razón está en lo que él mismo escribió.",
+   "clave": "`CrashLoopBackOff` → `kubectl logs --previous`.",
+   "fuente": [
+    "CrashLoopBackOff",
+    "https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/crashloopbackoff-events"
+   ]
+  },
+  {
+   "id": "m05-x10",
+   "leccion": "m05-l05",
+   "seccion": "s2",
+   "titulo": "Todo en Running y nadie responde",
+   "enunciado": "Los 3 Pods están en `Running` y sus registros se ven bien. El Service tiene IP externa, pero no responde. `kubectl get endpoints web` no muestra ninguna dirección.",
+   "pregunta": "¿Cuál es la causa más probable?",
+   "opciones": [
+    {
+     "texto": "El selector del Service no coincide con las labels de los Pods",
+     "porque": "Sin coincidencias, el Service no tiene a quién enviar el tráfico."
+    },
+    {
+     "texto": "El clúster necesita más nodos para atender el tráfico que llega al Service",
+     "porque": "Los Pods ya están corriendo, así que hay espacio."
+    },
+    {
+     "texto": "La imagen del contenedor es incorrecta",
+     "porque": "Los Pods no estarían en `Running`."
+    },
+    {
+     "texto": "Falta ejecutar `get-credentials`",
+     "porque": "Entonces kubectl no habría respondido."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Una lista de endpoints vacía significa que el Service no encontró Pods con su selector.",
+   "clave": "“Endpoints vacío” → labels y selector no coinciden."
+  }
+ ]
+}

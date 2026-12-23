@@ -1,0 +1,24 @@
+{
+  "terminos": [
+    ["Anycast", "Una misma IP anunciada desde muchos lugares del mundo. Cada persona llega al punto más cercano. La usan los balanceadores globales."],
+    ["Autohealing", "Función de un managed instance group que recrea las VMs que no pasan su health check."],
+    ["Autoscaling", "Agrega o quita VMs según la demanda, dentro de un mínimo y un máximo."],
+    ["Backend service", "Pieza que reparte el tráfico entre grupos de servidores y usa los health checks."],
+    ["CIDR", "Forma de escribir un rango de direcciones, como `10.0.0.0/24`. Cuanto menor es el número final, más direcciones contiene."],
+    ["Firewall rule", "Regla que permite o bloquea tráfico hacia las VMs o desde ellas."],
+    ["Forwarding rule", "La puerta del balanceador: une una IP y un puerto con un destino."],
+    ["Health check", "Revisión repetida que confirma si un servidor puede atender."],
+    ["Instance template", "Receta para crear VMs iguales. No se puede modificar."],
+    ["Managed instance group (MIG)", "Grupo que crea VMs desde una plantilla y las mantiene funcionando."],
+    ["Named port", "Nombre para un puerto en un grupo, como `http:80`."],
+    ["Network tag", "Etiqueta de una VM que usan las reglas de firewall y las rutas."],
+    ["Passthrough", "Balanceador que entrega los paquetes sin cambiar la IP del cliente."],
+    ["Proxy", "Intermediario que recibe la conexión y abre otra hacia el servidor."],
+    ["Proxy-only subnet", "Subred reservada para los proxies de los balanceadores que usan Envoy. No admite VMs."],
+    ["Startup script", "Instrucciones que la VM ejecuta cada vez que arranca."],
+    ["Target HTTP proxy", "Pieza que recibe la solicitud HTTP y consulta el URL map."],
+    ["Target pool", "Lista de VMs para un Network Load Balancer. Es el método antiguo."],
+    ["URL map", "Reglas que eligen el backend según el dominio y la ruta."],
+    ["VPC", "Tu red privada dentro de Google Cloud. Es global, y sus subredes son regionales."]
+  ]
+}

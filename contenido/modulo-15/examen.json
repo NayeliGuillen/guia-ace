@@ -1,0 +1,334 @@
+{
+ "preguntas": [
+  {
+   "id": "m15-x01",
+   "leccion": "m15-l01",
+   "seccion": "s4",
+   "titulo": "Cada aplicación con lo suyo",
+   "enunciado": "Cinco aplicaciones corren en VMs del mismo proyecto, todas con la cuenta predeterminada de Compute Engine, que tiene Editor. Una fue atacada y el intruso borró datos de las otras.",
+   "pregunta": "¿Qué cambias?",
+   "opciones": [
+    {
+     "texto": "Una cuenta de servicio por aplicación, con solo los roles que necesita",
+     "porque": "Un ataque quedaría limitado a lo que esa aplicación puede hacer."
+    },
+    {
+     "texto": "Una sola cuenta nueva para las cinco, con Editor",
+     "porque": "El problema sería el mismo."
+    },
+    {
+     "texto": "La cuenta predeterminada con una llave distinta por aplicación",
+     "porque": "Los permisos seguirían siendo los mismos."
+    },
+    {
+     "texto": "IP interna en lugar de externa",
+     "porque": "Ayuda a la red, no limita los permisos."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Identidades separadas y permisos mínimos limitan el daño.",
+   "clave": "“Cuenta predeterminada con Editor” en producción → cuenta propia por aplicación.",
+   "fuente": [
+    "Cuentas de servicio",
+    "https://docs.cloud.google.com/iam/docs/service-account-overview"
+   ]
+  },
+  {
+   "id": "m15-x02",
+   "leccion": "m15-l01",
+   "seccion": "s4",
+   "titulo": "¿Persona o programa?",
+   "enunciado": "Un script que corre cada noche en una VM lee un bucket con la cuenta personal de un empleado. El empleado dejó la empresa y el script falló.",
+   "pregunta": "¿Cuál es la solución correcta?",
+   "opciones": [
+    {
+     "texto": "Una cuenta de servicio con lectura en el bucket, asignada a la VM",
+     "porque": "El script tendrá identidad propia, que no depende de una persona."
+    },
+    {
+     "texto": "Volver a activar la cuenta del empleado que se fue y guardar su contraseña en el script",
+     "porque": "Es un riesgo grave."
+    },
+    {
+     "texto": "Usar la cuenta de otro empleado",
+     "porque": "Fallará cuando esa persona se vaya."
+    },
+    {
+     "texto": "Hacer público el bucket",
+     "porque": "Expone los datos."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Los programas usan cuentas de servicio; las personas, su propia cuenta.",
+   "clave": "“Proceso automático” → cuenta de servicio, nunca una persona.",
+   "fuente": [
+    "Cuentas de servicio",
+    "https://docs.cloud.google.com/iam/docs/service-account-overview"
+   ]
+  },
+  {
+   "id": "m15-x03",
+   "leccion": "m15-l02",
+   "seccion": "s4",
+   "titulo": "El rol está bien, pero da 403",
+   "enunciado": "Una VM usa una cuenta con Storage Object Admin en un bucket. Leer funciona, pero escribir da 403. La VM se creó hace años con el scope `storage-ro`.",
+   "pregunta": "¿Qué corriges?",
+   "opciones": [
+    {
+     "texto": "El scope de la VM: detenerla y ponerle `cloud-platform`",
+     "porque": "El scope de solo lectura limita lo que el rol permite."
+    },
+    {
+     "texto": "El rol: darle Storage Admin en todo el proyecto",
+     "porque": "El rol ya permite escribir."
+    },
+    {
+     "texto": "La red: dar a la VM una IP externa",
+     "porque": "La lectura funciona, así que hay conexión."
+    },
+    {
+     "texto": "La llave: crear una nueva para la cuenta y copiarla dentro de la VM",
+     "porque": "Una VM no necesita llaves, y agregaría un riesgo."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Hacen falta los dos: rol y scope.",
+   "clave": "“Rol correcto” + 403 en una VM → scopes.",
+   "fuente": [
+    "Cuentas en Compute Engine",
+    "https://docs.cloud.google.com/compute/docs/access/service-accounts"
+   ]
+  },
+  {
+   "id": "m15-x04",
+   "leccion": "m15-l02",
+   "seccion": "s4",
+   "titulo": "Leer un bucket de otro proyecto",
+   "enunciado": "Una VM del proyecto A usa la cuenta `app@A`. Debe leer un bucket que está en el proyecto B.",
+   "pregunta": "¿Qué haces?",
+   "opciones": [
+    {
+     "texto": "Dar Storage Object Viewer a `app@A` en el bucket del proyecto B",
+     "porque": "El permiso se da donde está el recurso, a la cuenta que lo usará."
+    },
+    {
+     "texto": "Dar Storage Object Viewer a `app@A` en el proyecto A",
+     "porque": "Solo vale para los buckets de A."
+    },
+    {
+     "texto": "Crear una cuenta en B, descargar su llave y copiarla en la VM",
+     "porque": "Funciona, pero agrega una llave que cuidar."
+    },
+    {
+     "texto": "Unir las redes de A y B con peering",
+     "porque": "Conecta redes, no da permisos."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Una cuenta de servicio puede recibir roles en cualquier proyecto.",
+   "clave": "“Recurso en otro proyecto” → rol **allá**, para la cuenta de **aquí**.",
+   "fuente": [
+    "Asignar a recursos",
+    "https://docs.cloud.google.com/iam/docs/attach-service-accounts"
+   ]
+  },
+  {
+   "id": "m15-x05",
+   "leccion": "m15-l03",
+   "seccion": "s4",
+   "titulo": "Probar sin descargar llaves",
+   "enunciado": "Una desarrolladora necesita comprobar desde su computadora qué puede hacer una cuenta de servicio. La organización prohíbe crear llaves.",
+   "pregunta": "¿Qué haces?",
+   "opciones": [
+    {
+     "texto": "Darle Token Creator sobre esa cuenta y usar `--impersonate-service-account`",
+     "porque": "Recibe credenciales temporales y queda registro."
+    },
+    {
+     "texto": "Pedir una excepción a la política, crear una llave JSON y borrarla cuando termine la prueba",
+     "porque": "Rompe la regla y deja una credencial de larga duración."
+    },
+    {
+     "texto": "Darle a ella los mismos roles que tiene la cuenta",
+     "porque": "Prueba con otra identidad, y le da permisos permanentes."
+    },
+    {
+     "texto": "Enviarle la contraseña de la cuenta de servicio",
+     "porque": "Las cuentas de servicio no tienen contraseña."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Es la práctica recomendada para desarrollo y pruebas.",
+   "clave": "“Sin llaves” + “actuar como” → impersonation con Token Creator.",
+   "fuente": [
+    "Suplantación",
+    "https://docs.cloud.google.com/iam/docs/service-account-impersonation"
+   ]
+  },
+  {
+   "id": "m15-x06",
+   "leccion": "m15-l03",
+   "seccion": "s4",
+   "titulo": "Una sola cuenta, no todas",
+   "enunciado": "Un operador debe actuar como la cuenta `respaldos`, y ninguna otra. Hay 20 cuentas de servicio en el proyecto.",
+   "pregunta": "¿Dónde das Token Creator?",
+   "opciones": [
+    {
+     "texto": "Sobre la cuenta `respaldos`",
+     "porque": "La cuenta es el recurso: el permiso vale solo para ella."
+    },
+    {
+     "texto": "Sobre el proyecto",
+     "porque": "Podría actuar como las 20 cuentas."
+    },
+    {
+     "texto": "Sobre la organización",
+     "porque": "Alcanzaría a las cuentas de todos los proyectos."
+    },
+    {
+     "texto": "Sobre el bucket donde se guardan los respaldos",
+     "porque": "Un bucket no controla quién usa una cuenta."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Dar este rol en el proyecto es un error común y peligroso.",
+   "clave": "“Actuar como **una** cuenta” → rol sobre esa cuenta, no en el proyecto.",
+   "fuente": [
+    "Roles de cuentas de servicio",
+    "https://docs.cloud.google.com/iam/docs/service-account-permissions"
+   ]
+  },
+  {
+   "id": "m15-x07",
+   "leccion": "m15-l04",
+   "seccion": "s4",
+   "titulo": "Pods sin llaves",
+   "enunciado": "Una aplicación en GKE debe publicar en Pub/Sub. Hoy usa una llave JSON guardada en un Secret, y Seguridad pide quitarla.",
+   "pregunta": "¿Qué configuras?",
+   "opciones": [
+    {
+     "texto": "Workload Identity Federation for GKE",
+     "porque": "La cuenta de Kubernetes del Pod recibe el rol, sin llaves."
+    },
+    {
+     "texto": "La misma llave, pero dentro de la imagen del contenedor",
+     "porque": "Es todavía peor: cualquiera con la imagen la tiene."
+    },
+    {
+     "texto": "El rol Pub/Sub Publisher para la cuenta de los nodos, compartida por todos los Pods del clúster",
+     "porque": "Todos los Pods recibirían ese permiso."
+    },
+    {
+     "texto": "La llave en un ConfigMap",
+     "porque": "Un ConfigMap no está pensado para secretos."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Es la forma recomendada de llamar a Google Cloud desde GKE.",
+   "clave": "“Pod de GKE” + “API de Google” + “sin llaves” → Workload Identity Federation for GKE.",
+   "fuente": [
+    "Workload Identity Federation for GKE",
+    "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/workload-identity"
+   ]
+  },
+  {
+   "id": "m15-x08",
+   "leccion": "m15-l04",
+   "seccion": "s4",
+   "titulo": "Permisos distintos en el mismo nodo",
+   "enunciado": "Dos aplicaciones corren en los mismos nodos. Una debe leer un bucket y la otra no.",
+   "pregunta": "¿Cómo lo logras?",
+   "opciones": [
+    {
+     "texto": "Una cuenta de servicio de Kubernetes por aplicación, con el rol solo para una",
+     "porque": "El permiso va con el Pod, no con el nodo."
+    },
+    {
+     "texto": "Dar el rol a la cuenta de servicio de los nodos",
+     "porque": "Las dos aplicaciones podrían leer."
+    },
+    {
+     "texto": "Poner las aplicaciones en namespaces distintos, con la misma cuenta de nodo y sin más cambios",
+     "porque": "El namespace por sí solo no cambia los permisos de IAM."
+    },
+    {
+     "texto": "Una regla de firewall que bloquee Cloud Storage para una",
+     "porque": "No distingue Pods por identidad."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "La identidad por Pod permite mezclar aplicaciones con permisos distintos.",
+   "clave": "“Cada Pod con sus permisos” → una KSA por aplicación.",
+   "fuente": [
+    "Configurar identidades",
+    "https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-identity"
+   ]
+  },
+  {
+   "id": "m15-x09",
+   "leccion": "m15-l05",
+   "seccion": "s4",
+   "titulo": "Desplegar desde GitHub",
+   "enunciado": "Un flujo de GitHub Actions debe desplegar en Cloud Run. Seguridad no permite guardar llaves en GitHub.",
+   "pregunta": "¿Qué configuras?",
+   "opciones": [
+    {
+     "texto": "Workload Identity Federation, limitada a tu repositorio",
+     "porque": "GitHub demuestra su identidad y recibe una credencial temporal."
+    },
+    {
+     "texto": "Workforce Identity Federation con GitHub",
+     "porque": "Es para personas, no para procesos automáticos."
+    },
+    {
+     "texto": "Una llave de cuenta de servicio en los secretos de GitHub, renovada cada 90 días",
+     "porque": "Sigue siendo una llave guardada en GitHub."
+    },
+    {
+     "texto": "La cuenta personal de un desarrollador",
+     "porque": "Un proceso no debe depender de una persona."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "El proveedor acepta los tokens de GitHub, y la condición limita qué repositorio puede usarlos.",
+   "clave": "“GitHub, AWS o Azure” + “sin llaves” → **Workload** Identity Federation.",
+   "fuente": [
+    "Federación con GitHub",
+    "https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines"
+   ]
+  },
+  {
+   "id": "m15-x10",
+   "leccion": "m15-l05",
+   "seccion": "s4",
+   "titulo": "La credencial más segura",
+   "enunciado": "Un servicio de Cloud Run debe leer un secreto de Secret Manager.",
+   "pregunta": "¿Cómo le das acceso?",
+   "opciones": [
+    {
+     "texto": "Asignarle una cuenta de servicio con Secret Manager Secret Accessor en ese secreto",
+     "porque": "Usa la identidad del servicio, sin llaves, con el permiso justo."
+    },
+    {
+     "texto": "Copiar una llave JSON dentro de la imagen",
+     "porque": "Cualquiera con la imagen tendría la llave."
+    },
+    {
+     "texto": "Configurar Workload Identity Federation entre Cloud Run y Google Cloud, con un pool y un proveedor",
+     "porque": "Es para programas **fuera** de Google Cloud."
+    },
+    {
+     "texto": "Dar acceso al secreto a `allUsers`",
+     "porque": "Lo haría público."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Dentro de Google Cloud, la cuenta asignada es siempre la primera opción.",
+   "clave": "“Corre **dentro** de Google Cloud” → cuenta de servicio asignada, sin llaves.",
+   "fuente": [
+    "Elegir cómo autenticarse",
+    "https://docs.cloud.google.com/docs/authentication"
+   ]
+  }
+ ]
+}

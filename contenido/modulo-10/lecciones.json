@@ -1,0 +1,795 @@
+{
+ "lecciones": [
+  {
+   "id": "m10-l01",
+   "titulo": "Inventario de GKE y permisos de imágenes",
+   "objetivo": "Ver qué corre en un clúster y dejar que lea tus imágenes privadas.",
+   "bloques": [
+    {
+     "tipo": "tabla",
+     "titulo": "Preguntas de todos los días",
+     "encabezados": [
+      "Quiero ver…",
+      "Comando"
+     ],
+     "filas": [
+      [
+       "Los clústeres del proyecto",
+       "`gcloud container clusters list`"
+      ],
+      [
+       "Los nodos",
+       "`kubectl get nodes`"
+      ],
+      [
+       "Los Pods de todos los namespaces",
+       "`kubectl get pods --all-namespaces`"
+      ],
+      [
+       "En qué nodo está cada Pod",
+       "`kubectl get pods -o wide`"
+      ],
+      [
+       "Los Services y sus IPs",
+       "`kubectl get services`"
+      ],
+      [
+       "Cuánto usan los Pods",
+       "`kubectl top pods`"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "Es pasar lista: primero los salones (clústeres), luego las mesas (nodos) y luego los alumnos (Pods)."
+    },
+    {
+     "tipo": "comando",
+     "id": "ver-pods",
+     "nombre": "Listar Pods de todo el clúster",
+     "para": "Muestra los Pods de todos los namespaces.",
+     "partes": [
+      [
+       "kubectl get pods",
+       "Lista Pods."
+      ],
+      [
+       "--all-namespaces",
+       "Incluye todos los namespaces. También se escribe `-A`. Sin esto solo ves `default`."
+      ],
+      [
+       "-o wide",
+       "Agrega el nodo y la IP. Es opcional."
+      ]
+     ],
+     "orden": "Necesitas haber ejecutado `get-credentials`.",
+     "salida": "NAMESPACE     NAME                 READY  STATUS   RESTARTS  AGE  NODE\ndefault       web-7d4b9c-x2x9z     1/1    Running  0         3d   gke-tienda-pool-1-ab12\nkube-system   kube-dns-5f8c-kk2p   4/4    Running  0         9d   gke-tienda-pool-1-cd34",
+     "errores": [
+      [
+       "`No resources found in default namespace`",
+       "Tus Pods están en otro namespace."
+      ]
+     ],
+     "comprobar": "`READY 1/1` significa que el contenedor responde.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Leer imágenes de Artifact Registry",
+     "parrafos": [
+      "Los nodos descargan las imágenes con la **cuenta de servicio del nodo**, no con la tuya. Esa cuenta necesita el rol **Artifact Registry Reader** (`roles/artifactregistry.reader`) en el proyecto o repositorio donde están las imágenes.",
+      "El caso clásico: las imágenes están en un proyecto y el clúster en otro. El rol se da **en el proyecto de las imágenes** a la cuenta **del clúster**."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "permiso-imagen",
+     "nombre": "Dar permiso para leer un repositorio",
+     "para": "Permite que los nodos descarguen imágenes.",
+     "partes": [
+      [
+       "gcloud artifacts repositories add-iam-policy-binding",
+       "Da un rol en un solo repositorio."
+      ],
+      [
+       "apps",
+       "El repositorio."
+      ],
+      [
+       "--location=us-central1",
+       "Dónde está."
+      ],
+      [
+       "--member=serviceAccount:nodos@tienda-dev-4821.iam.gserviceaccount.com",
+       "La cuenta de los nodos."
+      ],
+      [
+       "--role=roles/artifactregistry.reader",
+       "Solo lectura."
+      ]
+     ],
+     "orden": "Resuélvelo antes de desplegar, o cuando veas `ImagePullBackOff` con `403`.",
+     "salida": "Updated IAM policy for repository [apps].",
+     "errores": [
+      [
+       "Diste el rol a tu usuario.",
+       "Quien descarga es el nodo."
+      ]
+     ],
+     "comprobar": "Borra el Pod con error y mira si el nuevo arranca.",
+     "enfoque": "examen"
+    }
+   ],
+   "fuentes": [
+    [
+     "Solucionar descargas de imágenes",
+     "https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/image-pulls"
+    ],
+    [
+     "Cuentas de servicio de los nodos",
+     "https://docs.cloud.google.com/kubernetes-engine/docs/how-to/service-accounts"
+    ],
+    [
+     "Permisos de Artifact Registry",
+     "https://docs.cloud.google.com/artifact-registry/docs/access-control"
+    ]
+   ]
+  },
+  {
+   "id": "m10-l02",
+   "titulo": "Grupos de nodos",
+   "objetivo": "Agregar, ampliar y quitar grupos de nodos, y activar su autoscaling.",
+   "bloques": [
+    {
+     "tipo": "texto",
+     "titulo": "Qué es un node pool",
+     "parrafos": [
+      "En un clúster **Standard**, un **node pool** es un grupo de nodos iguales. Puedes tener varios: uno normal, otro con GPU, otro con Spot. En **Autopilot** no existen para ti: Google los maneja."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "crear-pool",
+     "nombre": "Agregar un grupo de nodos",
+     "para": "Suma nodos con otra configuración.",
+     "partes": [
+      [
+       "gcloud container node-pools create",
+       "Crea un grupo de nodos."
+      ],
+      [
+       "pool-spot",
+       "El nombre."
+      ],
+      [
+       "--cluster=tienda-std",
+       "El clúster."
+      ],
+      [
+       "--region=us-central1",
+       "La región del clúster."
+      ],
+      [
+       "--machine-type=e2-standard-4",
+       "El tamaño."
+      ],
+      [
+       "--spot",
+       "Usa VMs Spot, más baratas. Es opcional."
+      ],
+      [
+       "--enable-autoscaling",
+       "Agrega y quita nodos solo."
+      ],
+      [
+       "--min-nodes=0",
+       "Mínimo por zona."
+      ],
+      [
+       "--max-nodes=5",
+       "Máximo por zona."
+      ]
+     ],
+     "orden": "Va después de crear el clúster. No interrumpe lo que ya corre.",
+     "salida": "Creating node pool pool-spot...done.\nNAME       MACHINE_TYPE   DISK_SIZE_GB\npool-spot  e2-standard-4  100",
+     "errores": [
+      [
+       "El clúster es Autopilot.",
+       "No se agregan grupos a mano."
+      ]
+     ],
+     "comprobar": "Ejecuta `gcloud container node-pools list --cluster=tienda-std --region=us-central1`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "cambiar-tamano",
+     "nombre": "Cambiar el número de nodos",
+     "para": "Fija cuántos nodos tiene un grupo.",
+     "partes": [
+      [
+       "gcloud container clusters resize",
+       "Cambia el tamaño."
+      ],
+      [
+       "tienda-std",
+       "El clúster."
+      ],
+      [
+       "--node-pool=pool-1",
+       "El grupo."
+      ],
+      [
+       "--num-nodes=3",
+       "Nodos **por zona**."
+      ],
+      [
+       "--region=us-central1",
+       "La región."
+      ]
+     ],
+     "orden": "Si el autoscaling está activo, él decidirá después otro número.",
+     "salida": "Resizing tienda-std...done.",
+     "errores": [
+      [
+       "El número vuelve a cambiar.",
+       "Lo ajustó el autoscaler. Cambia sus límites."
+      ]
+     ],
+     "comprobar": "Ejecuta `kubectl get nodes`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Cambiar el tipo de máquina",
+     "parrafos": [
+      "En general se hace así: **crear un grupo nuevo**, mover los Pods (`kubectl cordon` impide que entren nuevos y `kubectl drain` los saca del nodo viejo) y borrar el grupo antiguo."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "Es cambiar de oficina: primero abres la nueva, pasas a la gente y después cierras la vieja. Nadie se queda sin escritorio."
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Cluster autoscaler",
+     "parrafos": [
+      "Agrega nodos cuando hay Pods en `Pending` por falta de espacio. Quita nodos cuando sobran y sus Pods caben en otros. Mira lo que los Pods **piden** (`requests`), no lo que usan."
+     ],
+     "enfoque": "examen"
+    }
+   ],
+   "fuentes": [
+    [
+     "Agregar y administrar grupos de nodos",
+     "https://docs.cloud.google.com/kubernetes-engine/docs/how-to/node-pools"
+    ],
+    [
+     "Cluster autoscaler",
+     "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-autoscaler"
+    ]
+   ]
+  },
+  {
+   "id": "m10-l03",
+   "titulo": "Escalar Pods y pedir recursos",
+   "objetivo": "Distinguir HPA de VPA y definir bien requests y limits.",
+   "bloques": [
+    {
+     "tipo": "tabla",
+     "titulo": "Tres autoscalers, tres preguntas",
+     "encabezados": [
+      "Autoscaler",
+      "Pregunta",
+      "Cambia"
+     ],
+     "filas": [
+      [
+       "**HPA** (horizontal)",
+       "¿**Cuántos** Pods?",
+       "El número de réplicas"
+      ],
+      [
+       "**VPA** (vertical)",
+       "¿De qué **tamaño** es cada Pod?",
+       "CPU y memoria que pide"
+      ],
+      [
+       "**Cluster autoscaler**",
+       "¿Cuántos **nodos**?",
+       "Las máquinas"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "En un supermercado, HPA abre más cajas. VPA le da a cada cajero una caja más grande. El cluster autoscaler amplía el local."
+    },
+    {
+     "tipo": "comando",
+     "id": "hpa",
+     "nombre": "Activar el autoscaling horizontal",
+     "para": "Ajusta el número de Pods según la CPU.",
+     "partes": [
+      [
+       "kubectl autoscale deployment",
+       "Crea un HPA para un Deployment."
+      ],
+      [
+       "web",
+       "El Deployment."
+      ],
+      [
+       "--min=2",
+       "Mínimo de Pods."
+      ],
+      [
+       "--max=10",
+       "Máximo de Pods."
+      ],
+      [
+       "--cpu-percent=60",
+       "Busca que usen el 60 % de la CPU que **piden**. En versiones recientes de kubectl se escribe `--cpu=60%`."
+      ]
+     ],
+     "orden": "El Deployment debe tener `requests` de CPU: sin ese dato no hay porcentaje que calcular.",
+     "salida": "horizontalpodautoscaler.autoscaling/web autoscaled",
+     "errores": [
+      [
+       "`TARGETS` muestra `<unknown>/60%`.",
+       "Los Pods no definen `requests` de CPU."
+      ],
+      [
+       "Llega al máximo y sigue lento.",
+       "Sube `--max` o revisa la aplicación."
+      ]
+     ],
+     "comprobar": "Ejecuta `kubectl get hpa`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "VPA",
+     "parrafos": [
+      "Observa el uso real y ajusta `requests`. Con `updateMode: \"Off\"` solo recomienda, que es un buen inicio. No combines HPA y VPA con la **misma métrica** (CPU o memoria): se contradicen."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Recursos en Autopilot",
+     "parrafos": [
+      "En Autopilot, cada Pod recibe y **paga lo que pide**. Si no escribes `requests`, GKE pone valores por defecto. Si son muy bajos, los sube al mínimo. Pedir de más es dinero perdido; pedir de menos causa lentitud o reinicios."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "escalar-mano",
+     "nombre": "Escalar a mano",
+     "para": "Fija un número de Pods.",
+     "partes": [
+      [
+       "kubectl scale deployment",
+       "Cambia las réplicas."
+      ],
+      [
+       "web",
+       "El Deployment."
+      ],
+      [
+       "--replicas=5",
+       "Cuántas quieres."
+      ]
+     ],
+     "orden": "Útil para un ajuste puntual. Si hay un HPA, él volverá a decidir.",
+     "salida": "deployment.apps/web scaled",
+     "errores": [
+      [
+       "El número regresa solo.",
+       "Hay un HPA activo."
+      ]
+     ],
+     "comprobar": "Ejecuta `kubectl get deployment web`.",
+     "enfoque": "examen"
+    }
+   ],
+   "fuentes": [
+    [
+     "Horizontal Pod autoscaling",
+     "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/horizontalpodautoscaler"
+    ],
+    [
+     "Vertical Pod autoscaling",
+     "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/verticalpodautoscaler"
+    ],
+    [
+     "Solicitudes en Autopilot",
+     "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/autopilot-resource-requests"
+    ]
+   ]
+  },
+  {
+   "id": "m10-l04",
+   "titulo": "Actualizar aplicaciones en GKE",
+   "objetivo": "Cambiar de versión, volver atrás y manejar aplicaciones con datos.",
+   "bloques": [
+    {
+     "tipo": "comando",
+     "id": "set-image",
+     "nombre": "Publicar una versión nueva",
+     "para": "Cambia la imagen y reemplaza los Pods poco a poco.",
+     "partes": [
+      [
+       "kubectl set image",
+       "Cambia la imagen."
+      ],
+      [
+       "deployment/web",
+       "El Deployment."
+      ],
+      [
+       "web=us-central1-docker.pkg.dev/tienda-dev-4821/apps/web:v2",
+       "Contenedor = imagen nueva. El primer `web` es el nombre del **contenedor**."
+      ]
+     ],
+     "orden": "La imagen nueva ya debe estar en Artifact Registry. En equipo, es mejor cambiar el YAML y usar `kubectl apply`.",
+     "salida": "deployment.apps/web image updated",
+     "errores": [
+      [
+       "La actualización se detiene.",
+       "Los Pods nuevos no están listos. Mira `kubectl get pods`."
+      ],
+      [
+       "Usar el tag `latest`.",
+       "No sabes qué versión corre. Usa versiones claras."
+      ]
+     ],
+     "comprobar": "Ejecuta `kubectl rollout status deployment/web`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "rollback",
+     "nombre": "Volver a la versión anterior",
+     "para": "Deshace la última actualización.",
+     "partes": [
+      [
+       "kubectl rollout undo",
+       "Regresa a la revisión anterior."
+      ],
+      [
+       "deployment/web",
+       "El Deployment."
+      ]
+     ],
+     "orden": "Úsalo en cuanto notes un problema. Para ver las revisiones: `kubectl rollout history deployment/web`.",
+     "salida": "deployment.apps/web rolled back",
+     "errores": [
+      [
+       "Quieres una revisión específica.",
+       "Agrega `--to-revision=2`."
+      ]
+     ],
+     "comprobar": "Ejecuta `kubectl rollout status deployment/web`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "El Deployment guarda las versiones anteriores, como el botón “deshacer” de un documento."
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Pods sanos: las sondas",
+     "parrafos": [
+      "**readinessProbe**: ¿está listo para recibir visitas? Si no, el Service no le envía tráfico. **livenessProbe**: ¿sigue vivo? Si no, se reinicia. Sin readiness, una actualización puede mandar visitas a Pods que aún están arrancando."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Aplicaciones con datos",
+     "parrafos": [
+      "Un **StatefulSet** da a cada Pod un nombre fijo (`db-0`, `db-1`) y su propio disco, mediante un **PersistentVolumeClaim**. Los crea y actualiza en orden. Si `db-0` se reinicia, vuelve con el mismo nombre y disco."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Repartir tráfico entre versiones",
+     "parrafos": [
+      "Con lo básico, puedes tener dos Deployments (`estable` con 9 Pods y `nueva` con 1) detrás del mismo Service: cerca del 10 % llega a la nueva. Para porcentajes exactos se usa la **Gateway API** con pesos."
+     ],
+     "enfoque": "detalle"
+    }
+   ],
+   "fuentes": [
+    [
+     "Actualizar aplicaciones",
+     "https://docs.cloud.google.com/kubernetes-engine/docs/how-to/updating-apps"
+    ],
+    [
+     "StatefulSets",
+     "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/statefulset"
+    ],
+    [
+     "Volúmenes persistentes",
+     "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/persistent-volumes"
+    ]
+   ]
+  },
+  {
+   "id": "m10-l05",
+   "titulo": "Revisiones y tráfico en Cloud Run",
+   "objetivo": "Publicar una versión sin riesgo, repartir visitas y ajustar el escalado.",
+   "bloques": [
+    {
+     "tipo": "texto",
+     "titulo": "Cada despliegue es una revisión",
+     "parrafos": [
+      "Al desplegar, Cloud Run crea una **revisión**: una foto fija del código y la configuración. Las anteriores se conservan. Tú decides qué porcentaje de visitas recibe cada una. Una revisión **no se edita**: cualquier cambio crea otra."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "Son dos puertas de una misma tienda. Puedes mandar a 1 de cada 10 clientes por la puerta nueva y, si algo sale mal, cerrarla al instante."
+    },
+    {
+     "tipo": "comando",
+     "id": "sin-trafico",
+     "nombre": "Desplegar sin enviar visitas",
+     "para": "Publica la versión nueva, pero nadie la ve todavía.",
+     "partes": [
+      [
+       "gcloud run deploy",
+       "Despliega."
+      ],
+      [
+       "web",
+       "El servicio."
+      ],
+      [
+       "--image=us-central1-docker.pkg.dev/tienda-dev-4821/apps/web:v2",
+       "La imagen nueva."
+      ],
+      [
+       "--region=us-central1",
+       "La región."
+      ],
+      [
+       "--no-traffic",
+       "La revisión nueva recibe 0 %."
+      ],
+      [
+       "--tag=prueba",
+       "Le da una URL propia para probarla. Es opcional."
+      ]
+     ],
+     "orden": "Va antes de repartir el tráfico.",
+     "salida": "Service [web] revision [web-00002-xyz] has been deployed and is serving 0 percent of traffic.\nThe revision can be reached directly at https://prueba---web-345678901234.us-central1.run.app",
+     "errores": [
+      [
+       "Olvidar `--no-traffic`.",
+       "La revisión nueva recibe el 100 % de inmediato."
+      ]
+     ],
+     "comprobar": "Abre la URL de prueba.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "dividir",
+     "nombre": "Repartir el tráfico",
+     "para": "Envía el 10 % a la revisión nueva.",
+     "partes": [
+      [
+       "gcloud run services update-traffic",
+       "Cambia el reparto."
+      ],
+      [
+       "web",
+       "El servicio."
+      ],
+      [
+       "--to-revisions=web-00001-abc=90,web-00002-xyz=10",
+       "Cada revisión y su porcentaje. Deben sumar 100."
+      ],
+      [
+       "--region=us-central1",
+       "La región."
+      ]
+     ],
+     "orden": "Va después de probarla. Si todo sale bien: `--to-latest`, que le da el 100 % a la más reciente.",
+     "salida": "Traffic:\n  90% web-00001-abc\n  10% web-00002-xyz",
+     "errores": [
+      [
+       "No recuerdas los nombres.",
+       "Ejecuta `gcloud run revisions list --service=web --region=us-central1`."
+      ]
+     ],
+     "comprobar": "Ejecuta `gcloud run services describe web --region=us-central1`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Volver atrás",
+     "parrafos": [
+      "Es el mismo comando: `--to-revisions=web-00001-abc=100`. Tarda segundos, porque la revisión anterior sigue ahí. No hay que volver a construir nada."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Ajustar el escalado",
+     "encabezados": [
+      "Problema",
+      "Ajuste"
+     ],
+     "filas": [
+      [
+       "La primera visita es lenta",
+       "`--min-instances=1`"
+      ],
+      [
+       "La base de datos se satura",
+       "`--max-instances` más bajo"
+      ],
+      [
+       "Cada solicitud usa mucha CPU",
+       "`--concurrency` más bajo"
+      ],
+      [
+       "Solicitudes ligeras, muchas copias",
+       "`--concurrency` más alto (hasta 1000)"
+      ]
+     ],
+     "enfoque": "examen"
+    }
+   ],
+   "fuentes": [
+    [
+     "Revisiones y tráfico",
+     "https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration"
+    ],
+    [
+     "Escalado automático",
+     "https://docs.cloud.google.com/run/docs/about-instance-autoscaling"
+    ],
+    [
+     "Concurrencia",
+     "https://docs.cloud.google.com/run/docs/about-concurrency"
+    ]
+   ]
+  },
+  {
+   "id": "m10-l06",
+   "titulo": "Agentes, notebooks y entornos de desarrollo",
+   "objetivo": "Reconocer los servicios administrados para IA y para desarrolladores.",
+   "bloques": [
+    {
+     "tipo": "tabla",
+     "titulo": "Qué es cada uno",
+     "encabezados": [
+      "Servicio",
+      "Para qué",
+      "Pista"
+     ],
+     "filas": [
+      [
+       "**Agent Runtime**",
+       "Publicar un agente de IA sin administrar servidores",
+       "“Desplegar un agente”, sesiones y memoria"
+      ],
+      [
+       "**Workbench**",
+       "Notebooks de Jupyter administrados para ciencia de datos",
+       "“Notebook con GPU”, “instalar mis propias bibliotecas”"
+      ],
+      [
+       "**Notebooks de BigQuery**",
+       "Analizar datos de BigQuery con Python y SQL, sin servidor",
+       "“Explorar datos de BigQuery”"
+      ],
+      [
+       "**Cloud Workstations**",
+       "Entornos de desarrollo iguales para todo el equipo, en la nube",
+       "“El código no debe salir a las computadoras”"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "Workbench es un laboratorio con instrumentos para científicos. Cloud Workstations es una oficina ya amueblada para programadores: todos reciben el mismo escritorio y nada se queda en su casa."
+    },
+    {
+     "tipo": "aviso",
+     "nivel": "antiguo",
+     "texto": "Los nombres cambiaron. **Vertex AI** forma parte ahora de **Gemini Enterprise Agent Platform**: *Vertex AI Agent Engine* es **Agent Runtime** y *Vertex AI Workbench* es **Workbench**. El examen puede mostrar cualquiera de los dos nombres."
+    },
+    {
+     "tipo": "comando",
+     "id": "workbench",
+     "nombre": "Crear un notebook",
+     "para": "Crea una instancia de Workbench.",
+     "partes": [
+      [
+       "gcloud workbench instances create",
+       "Crea la instancia."
+      ],
+      [
+       "analisis-1",
+       "El nombre."
+      ],
+      [
+       "--location=us-central1-a",
+       "La zona."
+      ],
+      [
+       "--machine-type=e2-standard-4",
+       "El tamaño."
+      ]
+     ],
+     "orden": "Habilita `notebooks.googleapis.com`. **Detén** la instancia cuando no la uses: es una VM y cobra mientras está encendida.",
+     "salida": "Created notebook instance [analisis-1].",
+     "errores": [
+      [
+       "Sigue cobrando de noche.",
+       "Configura el apagado por inactividad."
+      ]
+     ],
+     "comprobar": "Ejecuta `gcloud workbench instances list --location=us-central1-a`.",
+     "enfoque": "detalle"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Cloud Workstations por dentro",
+     "parrafos": [
+      "Hay tres niveles: un **clúster** de estaciones en tu red, una **configuración** (la plantilla: máquina, imagen y tiempo de apagado) y las **estaciones** de cada persona. Cambias la plantilla y todos reciben el cambio."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Desplegar un agente",
+     "parrafos": [
+      "Se escribe con una biblioteca, por ejemplo Agent Development Kit (ADK), y se publica en Agent Runtime, que lo ejecuta, escala y guarda sus sesiones. Si el agente es solo un contenedor y quieres más control, Cloud Run también sirve."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "GPU y TPU en contenedores",
+     "parrafos": [
+      "En GKE Standard se conectan con un node pool que las tenga. En Autopilot, el Pod las pide en su YAML. Cloud Run también ofrece GPU (`--gpu=1 --gpu-type=nvidia-l4`), y puede bajar a cero cuando nadie la usa."
+     ],
+     "enfoque": "examen"
+    }
+   ],
+   "fuentes": [
+    [
+     "Cloud Workstations",
+     "https://docs.cloud.google.com/workstations/docs/overview"
+    ],
+    [
+     "GPUs en Cloud Run",
+     "https://docs.cloud.google.com/run/docs/configuring/services/gpu"
+    ],
+    [
+     "GPUs en GKE Autopilot",
+     "https://docs.cloud.google.com/kubernetes-engine/docs/how-to/autopilot-gpus"
+    ],
+    [
+     "Notebooks de BigQuery",
+     "https://docs.cloud.google.com/bigquery/docs/notebooks-introduction"
+    ]
+   ]
+  }
+ ]
+}

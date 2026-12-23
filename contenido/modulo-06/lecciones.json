@@ -1,0 +1,739 @@
+{
+ "lecciones": [
+  {
+   "id": "m06-l01",
+   "titulo": "Elegir dónde guardar archivos",
+   "objetivo": "Distinguir almacenamiento de objetos, de archivos y de bloques, y elegir el producto correcto.",
+   "bloques": [
+    {
+     "tipo": "texto",
+     "titulo": "Tres formas de guardar",
+     "parrafos": [
+      "**Objetos**: archivos completos que se piden por su nombre a través de internet. **Archivos** (file): una carpeta compartida que varias máquinas abren a la vez. **Bloques**: un disco conectado a una VM."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "Los objetos son un guardarropa: entregas tu abrigo, te dan una ficha y lo recuperas entero. Los archivos son un armario compartido que varias personas abren y ordenan. Los bloques son el cajón de tu propio escritorio."
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Los productos",
+     "encabezados": [
+      "Producto",
+      "Tipo",
+      "Elígelo cuando"
+     ],
+     "filas": [
+      [
+       "**Cloud Storage**",
+       "Objetos",
+       "Fotos, videos, copias de seguridad, sitios estáticos, datos para análisis. Crece sin límite."
+      ],
+      [
+       "**Filestore**",
+       "Archivos (NFS)",
+       "Varias VMs o Pods necesitan la misma carpeta, sin cambiar el programa."
+      ],
+      [
+       "**NetApp Volumes**",
+       "Archivos (NFS y SMB)",
+       "Carpetas compartidas de Windows (SMB), o ya usas NetApp."
+      ],
+      [
+       "**Managed Lustre**",
+       "Archivos en paralelo",
+       "Supercómputo o IA, donde muchas máquinas leen a enorme velocidad."
+      ],
+      [
+       "**Persistent Disk / Hyperdisk**",
+       "Bloques",
+       "El disco de una VM o de una base de datos."
+      ],
+      [
+       "**SSD local**",
+       "Bloques, temporal",
+       "Caché muy rápida. **Los datos se pierden** al detener la VM."
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Las cuatro clases de Cloud Storage",
+     "parrafos": [
+      "Todas entregan el archivo **al instante** y tienen la misma durabilidad. Cambia el precio: las clases frías cobran menos por guardar y más por leer, y tienen un tiempo mínimo."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "tabla",
+     "encabezados": [
+      "Clase",
+      "Se lee…",
+      "Tiempo mínimo",
+      "Ejemplo"
+     ],
+     "filas": [
+      [
+       "**Standard**",
+       "Seguido",
+       "Ninguno",
+       "Fotos de un sitio"
+      ],
+      [
+       "**Nearline**",
+       "Como mucho una vez al mes",
+       "30 días",
+       "Copias mensuales"
+      ],
+      [
+       "**Coldline**",
+       "Como mucho una vez por trimestre",
+       "90 días",
+       "Recuperación de desastres"
+      ],
+      [
+       "**Archive**",
+       "Menos de una vez al año",
+       "365 días",
+       "Documentos legales"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "aviso",
+     "nivel": "alerta",
+     "texto": "Borrar un objeto antes de su tiempo mínimo cuesta como si lo hubieras guardado completo. Y Archive **no** tarda horas en responder, como en otras nubes: entrega en milisegundos."
+    },
+    {
+     "tipo": "texto",
+     "titulo": "¿No sabes con qué frecuencia se leerá?",
+     "parrafos": [
+      "**Autoclass** mueve cada objeto a la clase que conviene según su uso real. Es la respuesta cuando el patrón es desconocido o cambia."
+     ],
+     "enfoque": "examen"
+    }
+   ],
+   "fuentes": [
+    [
+     "Clases de almacenamiento",
+     "https://docs.cloud.google.com/storage/docs/storage-classes"
+    ],
+    [
+     "Autoclass",
+     "https://docs.cloud.google.com/storage/docs/autoclass"
+    ],
+    [
+     "Filestore",
+     "https://docs.cloud.google.com/filestore/docs/overview"
+    ],
+    [
+     "Managed Lustre",
+     "https://docs.cloud.google.com/managed-lustre/docs/overview"
+    ]
+   ]
+  },
+  {
+   "id": "m06-l02",
+   "titulo": "Crear buckets y elegir ubicación",
+   "objetivo": "Crear un bucket seguro y decidir entre región, birregión y multirregión.",
+   "bloques": [
+    {
+     "tipo": "texto",
+     "titulo": "Bucket y objeto",
+     "parrafos": [
+      "Un **bucket** es el contenedor; un **objeto** es cada archivo. El nombre del bucket es único en **todo el mundo** y se escribe `gs://nombre`. Las “carpetas” son en realidad parte del nombre del objeto."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Dónde guardarlo",
+     "encabezados": [
+      "Ubicación",
+      "Ejemplo",
+      "Copias",
+      "Úsala para"
+     ],
+     "filas": [
+      [
+       "**Región**",
+       "`us-central1`",
+       "En varias zonas de una región",
+       "Datos junto al cómputo que los usa. Es la más barata"
+      ],
+      [
+       "**Birregión**",
+       "`NAM4`",
+       "En dos regiones que conoces",
+       "Continuidad si cae una región, con buena velocidad"
+      ],
+      [
+       "**Multirregión**",
+       "`US`, `EU`, `ASIA`",
+       "En regiones de un continente",
+       "Servir contenido a público muy repartido"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "aviso",
+     "nivel": "info",
+     "texto": "La ubicación **no se puede cambiar** después. Si te equivocas, creas otro bucket y copias los datos. En una birregión puedes activar **turbo replication**, que busca copiar todo a la otra región en 15 minutos."
+    },
+    {
+     "tipo": "comando",
+     "id": "crear-bucket",
+     "nombre": "Crear un bucket",
+     "para": "Crea un bucket privado en una región.",
+     "partes": [
+      [
+       "gcloud storage buckets create",
+       "Crea un bucket."
+      ],
+      [
+       "gs://fotos-tienda-4821",
+       "El nombre, con `gs://`. Debe ser único en el mundo."
+      ],
+      [
+       "--location=us-central1",
+       "Dónde vive. Si no lo escribes, usa la multirregión `US`."
+      ],
+      [
+       "--default-storage-class=STANDARD",
+       "La clase de los objetos que no indiquen otra. Es opcional."
+      ],
+      [
+       "--uniform-bucket-level-access",
+       "Los permisos se manejan solo con IAM, para todo el bucket. Es lo recomendado."
+      ],
+      [
+       "--public-access-prevention",
+       "Impide que alguien lo haga público por error."
+      ]
+     ],
+     "orden": "Va antes de subir archivos. Decide la ubicación con calma: es lo único que no podrás cambiar.",
+     "salida": "Creating gs://fotos-tienda-4821/...",
+     "errores": [
+      [
+       "`409: The requested bucket name is not available`",
+       "Alguien en el mundo ya usa ese nombre."
+      ],
+      [
+       "Datos personales en el nombre.",
+       "Los nombres son visibles públicamente. No pongas información privada."
+      ]
+     ],
+     "comprobar": "Ejecuta `gcloud storage buckets describe gs://fotos-tienda-4821`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "subir",
+     "nombre": "Subir archivos",
+     "para": "Copia una carpeta completa al bucket.",
+     "partes": [
+      [
+       "gcloud storage cp",
+       "Copia, igual que `cp` en Linux."
+      ],
+      [
+       "--recursive",
+       "Incluye las subcarpetas."
+      ],
+      [
+       "./fotos",
+       "De dónde."
+      ],
+      [
+       "gs://fotos-tienda-4821/",
+       "A dónde."
+      ]
+     ],
+     "orden": "El origen va primero y el destino, al final.",
+     "salida": "Copying file://./fotos/taza.jpg to gs://fotos-tienda-4821/fotos/taza.jpg\n  Completed files 128/128 | 64.0MiB/64.0MiB",
+     "errores": [
+      [
+       "Solo quieres los cambios.",
+       "Usa `gcloud storage rsync --recursive ./fotos gs://fotos-tienda-4821/fotos`."
+      ],
+      [
+       "`403`",
+       "Necesitas un rol como Storage Object User en el bucket."
+      ]
+     ],
+     "comprobar": "Ejecuta `gcloud storage ls gs://fotos-tienda-4821/fotos/`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "aviso",
+     "nivel": "antiguo",
+     "texto": "Muchas guías y preguntas usan **`gsutil`**: `gsutil mb` crea un bucket y `gsutil cp` copia. Reconócelo, pero hoy se recomienda `gcloud storage`."
+    }
+   ],
+   "fuentes": [
+    [
+     "Crear buckets",
+     "https://docs.cloud.google.com/storage/docs/creating-buckets"
+    ],
+    [
+     "Ubicaciones",
+     "https://docs.cloud.google.com/storage/docs/locations"
+    ],
+    [
+     "gcloud storage",
+     "https://docs.cloud.google.com/sdk/gcloud/reference/storage"
+    ]
+   ]
+  },
+  {
+   "id": "m06-l03",
+   "titulo": "Elegir una base de datos",
+   "objetivo": "Encontrar la base de datos correcta con cuatro preguntas.",
+   "bloques": [
+    {
+     "tipo": "texto",
+     "titulo": "Las preguntas que deciden",
+     "parrafos": [
+      "1. ¿Es para **operar** (guardar pedidos) o para **analizar** (informes de millones de filas)? 2. ¿Los datos tienen tablas con relaciones y **SQL**? 3. ¿Una sola región alcanza, o debe escribir en **todo el mundo**? 4. ¿Cuántas lecturas y escrituras por segundo?"
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Las opciones",
+     "encabezados": [
+      "Producto",
+      "Qué es",
+      "Palabras clave"
+     ],
+     "filas": [
+      [
+       "**Cloud SQL**",
+       "MySQL, PostgreSQL o SQL Server administrado",
+       "Relacional, regional, migrar una base que ya existe"
+      ],
+      [
+       "**AlloyDB**",
+       "PostgreSQL de alto rendimiento",
+       "PostgreSQL muy exigente, analizar sin mover los datos"
+      ],
+      [
+       "**Spanner**",
+       "Relacional que crece horizontalmente",
+       "**Global**, transacciones consistentes, crecimiento sin límite"
+      ],
+      [
+       "**Firestore**",
+       "Documentos",
+       "Aplicaciones móviles y web, sincronización en vivo, sin servidores"
+      ],
+      [
+       "**Bigtable**",
+       "Tabla enorme por clave",
+       "Sensores, series de tiempo, millones de operaciones por segundo, baja latencia"
+      ],
+      [
+       "**BigQuery**",
+       "Almacén para análisis",
+       "Informes, SQL sobre terabytes, sin servidores"
+      ],
+      [
+       "**Memorystore**",
+       "Datos en memoria (Redis, Valkey)",
+       "Caché, sesiones, respuesta en menos de un milisegundo"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "Cloud SQL es una libreta de cuentas bien ordenada. Spanner es la misma libreta, sincronizada en todas las sucursales del mundo. Firestore es un tablero con tarjetas. Bigtable es el registro de una caja que anota millones de cosas por segundo. BigQuery es el contador que revisa los libros de diez años."
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Mover y procesar datos",
+     "parrafos": [
+      "**Pub/Sub** recibe mensajes en tiempo real. **Dataflow** los transforma, por lotes o en vivo, con Apache Beam. **Managed Service for Apache Kafka** es para equipos que ya usan Kafka y no quieren cambiar su código. Una ruta típica: Pub/Sub → Dataflow → BigQuery."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "aviso",
+     "nivel": "info",
+     "texto": "No confundas **Bigtable** con **BigQuery**. Bigtable responde una fila en milisegundos y no es para hacer informes. BigQuery analiza millones de filas en segundos y no es para atender cada clic de una aplicación."
+    }
+   ],
+   "fuentes": [
+    [
+     "Bases de datos en Google Cloud",
+     "https://cloud.google.com/products/databases"
+    ],
+    [
+     "Spanner",
+     "https://docs.cloud.google.com/spanner/docs/overview"
+    ],
+    [
+     "Bigtable",
+     "https://docs.cloud.google.com/bigtable/docs/overview"
+    ],
+    [
+     "Firestore",
+     "https://docs.cloud.google.com/firestore/native/docs/overview"
+    ],
+    [
+     "Managed Service for Apache Kafka",
+     "https://docs.cloud.google.com/managed-service-for-apache-kafka/docs/overview"
+    ]
+   ]
+  },
+  {
+   "id": "m06-l04",
+   "titulo": "Crear bases de datos",
+   "objetivo": "Crear una instancia de Cloud SQL con alta disponibilidad y un dataset de BigQuery.",
+   "bloques": [
+    {
+     "tipo": "comando",
+     "id": "crear-sql",
+     "nombre": "Crear una instancia de Cloud SQL",
+     "para": "Crea un servidor PostgreSQL administrado.",
+     "partes": [
+      [
+       "gcloud sql instances create",
+       "Crea una instancia."
+      ],
+      [
+       "tienda-db",
+       "El nombre."
+      ],
+      [
+       "--database-version=POSTGRES_16",
+       "El motor y su versión."
+      ],
+      [
+       "--tier=db-custom-2-8192",
+       "El tamaño: 2 CPUs y 8192 MB de memoria."
+      ],
+      [
+       "--edition=ENTERPRISE",
+       "La edición. Algunos tamaños solo existen en una edición."
+      ],
+      [
+       "--region=us-central1",
+       "La región. No se puede cambiar después."
+      ],
+      [
+       "--availability-type=REGIONAL",
+       "Alta disponibilidad: una copia de reserva en otra zona. `ZONAL` es una sola zona."
+      ]
+     ],
+     "orden": "Va antes de crear la base (`gcloud sql databases create pedidos --instance=tienda-db`) y los usuarios. Habilita `sqladmin.googleapis.com`.",
+     "salida": "Creating Cloud SQL instance for POSTGRES_16...done.\nNAME       DATABASE_VERSION  LOCATION       TIER              STATUS\ntienda-db  POSTGRES_16       us-central1-c  db-custom-2-8192  RUNNABLE",
+     "errores": [
+      [
+       "Tarda varios minutos.",
+       "Es normal."
+      ],
+      [
+       "El tamaño no es válido para la edición.",
+       "Indica `--edition` o elige otro tamaño."
+      ]
+     ],
+     "comprobar": "Ejecuta `gcloud sql instances list`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Alta disponibilidad o réplica de lectura",
+     "encabezados": [
+      "",
+      "Alta disponibilidad (HA)",
+      "Réplica de lectura"
+     ],
+     "filas": [
+      [
+       "Para qué",
+       "Seguir funcionando si cae una **zona**",
+       "Repartir **lecturas**"
+      ],
+      [
+       "¿Atiende consultas?",
+       "La copia de reserva, no",
+       "Sí, solo de lectura"
+      ],
+      [
+       "¿Cambia sola?",
+       "Sí, automáticamente",
+       "No, hay que promoverla"
+      ],
+      [
+       "¿Otra región?",
+       "No, es otra zona",
+       "Sí, puede estarlo"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "La alta disponibilidad es la llanta de refacción: no la usas hasta que hace falta. La réplica de lectura es otra caja abierta en el supermercado: atiende gente todo el tiempo."
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Cómo se conecta una aplicación",
+     "parrafos": [
+      "Lo más seguro es la **IP privada**, dentro de tu VPC, o el **Cloud SQL Auth Proxy**, que cifra la conexión y verifica la identidad con IAM. Evita abrir la IP pública a `0.0.0.0/0`."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "crear-dataset-bq",
+     "nombre": "Crear un dataset de BigQuery",
+     "para": "Crea el contenedor de tus tablas de análisis. No hay servidor que elegir.",
+     "partes": [
+      [
+       "bq mk",
+       "Crea algo en BigQuery."
+      ],
+      [
+       "--dataset",
+       "Lo que creas es un dataset."
+      ],
+      [
+       "--location=US",
+       "Dónde viven los datos. No se cambia después."
+      ],
+      [
+       "tienda-dev-4821:ventas",
+       "Proyecto, dos puntos y dataset."
+      ]
+     ],
+     "orden": "Va antes de cargar tablas.",
+     "salida": "Dataset 'tienda-dev-4821:ventas' successfully created.",
+     "errores": [
+      [
+       "Consultas entre datasets de ubicaciones distintas fallan.",
+       "Crea en la misma ubicación los que vayas a combinar."
+      ]
+     ],
+     "comprobar": "Ejecuta `bq ls`.",
+     "enfoque": "detalle"
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Otras bases, en una línea",
+     "encabezados": [
+      "Base",
+      "Comando"
+     ],
+     "filas": [
+      [
+       "Spanner",
+       "`gcloud spanner instances create pagos --config=regional-us-central1 --description=Pagos --nodes=1`"
+      ],
+      [
+       "Bigtable",
+       "`gcloud bigtable instances create sensores --display-name=Sensores --cluster-config=id=sensores-c1,zone=us-central1-a`"
+      ],
+      [
+       "Firestore",
+       "`gcloud firestore databases create --location=nam5`"
+      ],
+      [
+       "Memorystore",
+       "`gcloud redis instances create cache --size=1 --region=us-central1`"
+      ]
+     ],
+     "enfoque": "detalle"
+    }
+   ],
+   "fuentes": [
+    [
+     "Crear instancias de Cloud SQL",
+     "https://docs.cloud.google.com/sql/docs/postgres/create-instance"
+    ],
+    [
+     "Alta disponibilidad",
+     "https://docs.cloud.google.com/sql/docs/postgres/high-availability"
+    ],
+    [
+     "Réplicas",
+     "https://docs.cloud.google.com/sql/docs/postgres/replication"
+    ],
+    [
+     "Conectarse a Cloud SQL",
+     "https://docs.cloud.google.com/sql/docs/postgres/connect-overview"
+    ]
+   ]
+  },
+  {
+   "id": "m06-l05",
+   "titulo": "Cargar y mover datos",
+   "objetivo": "Elegir la herramienta según el tamaño, el origen y la conexión.",
+   "bloques": [
+    {
+     "tipo": "tabla",
+     "titulo": "¿Con qué lo muevo?",
+     "encabezados": [
+      "Situación",
+      "Herramienta"
+     ],
+     "filas": [
+      [
+       "Pocos archivos desde tu computadora",
+       "`gcloud storage cp` o la consola"
+      ],
+      [
+       "Mantener dos lugares iguales",
+       "`gcloud storage rsync`"
+      ],
+      [
+       "Muchos datos desde otra nube o servidores propios, o de forma periódica",
+       "**Storage Transfer Service**"
+      ],
+      [
+       "Cientos de TB con una conexión lenta",
+       "**Transfer Appliance**: un equipo físico que llenas y envías"
+      ],
+      [
+       "Archivos de Cloud Storage a BigQuery",
+       "`bq load`"
+      ],
+      [
+       "Datos periódicos de otras aplicaciones a BigQuery",
+       "**BigQuery Data Transfer Service**"
+      ],
+      [
+       "Una base de datos que ya funciona",
+       "**Database Migration Service**"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "Mandar un mensaje, contratar un servicio de paquetería o alquilar un camión de mudanzas: depende de cuánto lleves y de qué tan buena sea la carretera."
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Calcula antes de decidir",
+     "parrafos": [
+      "Con una conexión de 100 Mbps, 1 TB tarda cerca de un día. Entonces 100 TB tardarían más de tres meses: ahí conviene Transfer Appliance. Con 10 Gbps, esos 100 TB pasan en más o menos un día por la red."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "cargar-bq",
+     "nombre": "Cargar un CSV en BigQuery",
+     "para": "Crea o llena una tabla con un archivo de Cloud Storage.",
+     "partes": [
+      [
+       "bq load",
+       "Carga datos."
+      ],
+      [
+       "--source_format=CSV",
+       "El formato. También acepta JSON, Avro o Parquet."
+      ],
+      [
+       "--autodetect",
+       "Deduce las columnas y sus tipos."
+      ],
+      [
+       "--skip_leading_rows=1",
+       "Salta la fila de títulos."
+      ],
+      [
+       "ventas.diciembre",
+       "El destino: dataset y tabla."
+      ],
+      [
+       "gs://datos-tienda-4821/diciembre.csv",
+       "El origen."
+      ]
+     ],
+     "orden": "Primero sube el archivo y crea el dataset. Aquí el **destino va antes que el origen**, al revés que en `cp`.",
+     "salida": "Waiting on bqjob_r1a2b3c_1 ... (2s) Current status: DONE",
+     "errores": [
+      [
+       "Errores de tipo en algunas filas.",
+       "`--autodetect` adivinó mal. Escribe el esquema a mano."
+      ],
+      [
+       "La ubicación no coincide.",
+       "El bucket y el dataset deben estar en ubicaciones compatibles."
+      ]
+     ],
+     "comprobar": "Ejecuta `bq show ventas.diciembre` o `bq head ventas.diciembre`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "importar-sql",
+     "nombre": "Importar un archivo en Cloud SQL",
+     "para": "Ejecuta un archivo SQL guardado en Cloud Storage.",
+     "partes": [
+      [
+       "gcloud sql import sql",
+       "Importa un archivo SQL. Para CSV es `import csv`."
+      ],
+      [
+       "tienda-db",
+       "La instancia."
+      ],
+      [
+       "gs://datos-tienda-4821/copia.sql",
+       "El archivo."
+      ],
+      [
+       "--database=pedidos",
+       "La base que lo recibe."
+      ]
+     ],
+     "orden": "Antes, da a la cuenta de servicio de la instancia permiso para leer el bucket.",
+     "salida": "Importing data into Cloud SQL instance...done.",
+     "errores": [
+      [
+       "`The service account does not have the required permissions for the bucket`",
+       "Da el rol Storage Object Viewer a la cuenta de servicio de **la instancia**, no a la tuya."
+      ]
+     ],
+     "comprobar": "Consulta la base y cuenta las filas.",
+     "enfoque": "detalle"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Transferencias programadas",
+     "parrafos": [
+      "`gcloud transfer jobs create s3://fotos-antiguas gs://fotos-tienda-4821 --schedule-repeats-every=1d` copia cada día lo nuevo desde Amazon S3. Verifica los archivos, reintenta y no usa tu computadora."
+     ],
+     "enfoque": "detalle"
+    }
+   ],
+   "fuentes": [
+    [
+     "Storage Transfer Service",
+     "https://docs.cloud.google.com/storage-transfer/docs/overview"
+    ],
+    [
+     "Transfer Appliance",
+     "https://docs.cloud.google.com/transfer-appliance/docs/4.0/overview"
+    ],
+    [
+     "Cargar CSV en BigQuery",
+     "https://docs.cloud.google.com/bigquery/docs/loading-data-cloud-storage-csv"
+    ],
+    [
+     "Importar en Cloud SQL",
+     "https://docs.cloud.google.com/sql/docs/postgres/import-export/import-export-sql"
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,364 @@
+{
+ "ejercicios": [
+  {
+   "id": "m03-e01",
+   "leccion": "m03-l01",
+   "tipo": "comando",
+   "titulo": "¿Con qué cuenta se paga?",
+   "enunciado": "Lista las cuentas de facturación a las que tienes acceso.",
+   "solucion": "gcloud billing accounts list",
+   "salida": "ACCOUNT_ID            NAME               OPEN  MASTER_ACCOUNT_ID\n0X0X0X-1A2B3C-4D5E6F  Tienda principal   True",
+   "opcionales": {
+    "--filter": [
+     "open=true"
+    ]
+   },
+   "pistas": [
+    "El grupo de comandos es `gcloud billing`.",
+    "Quieres ver cuentas: `accounts`.",
+    "El verbo es `list`."
+   ],
+   "explicacion": "La columna `ACCOUNT_ID` es el dato que piden los demás comandos de facturación."
+  },
+  {
+   "id": "m03-e02",
+   "leccion": "m03-l01",
+   "tipo": "huecos",
+   "titulo": "El rol justo",
+   "enunciado": "Escribe la última palabra de cada rol en inglés, como en `Billing Account ...`.",
+   "plantilla": "Contabilidad revisa gastos: Billing Account {{1}}\n\nUn equipo vincula sus proyectos: Billing Account {{2}}\n\nFinanzas cambia la forma de pago: Billing Account {{3}}",
+   "respuestas": [
+    [
+     "Viewer"
+    ],
+    [
+     "User"
+    ],
+    [
+     "Administrator",
+     "Admin"
+    ]
+   ],
+   "pistas": [
+    "Solo ver: quien mira.",
+    "Vincular proyectos: quien usa la cuenta.",
+    "Pagos, roles y todo lo demás: quien administra."
+   ],
+   "explicacion": "Viewer mira, User vincula y Administrator controla la cuenta completa."
+  },
+  {
+   "id": "m03-e03",
+   "leccion": "m03-l01",
+   "tipo": "opcion",
+   "titulo": "Dos empresas, dos monedas",
+   "enunciado": "Un grupo tiene una empresa en México y otra en España. Cada una recibe su propia factura en su moneda.",
+   "pregunta": "¿Cuántas cuentas de facturación necesitan?",
+   "opciones": [
+    {
+     "texto": "Dos: una por empresa",
+     "porque": "Cada cuenta tiene una sola moneda y genera su propia factura."
+    },
+    {
+     "texto": "Una, con una label por empresa",
+     "porque": "Las labels separan costos en los informes, pero la factura y la moneda son una sola."
+    },
+    {
+     "texto": "Una por cada proyecto",
+     "porque": "No hace falta: una cuenta paga muchos proyectos."
+    },
+    {
+     "texto": "Una, con dos presupuestos",
+     "porque": "Un presupuesto vigila el gasto, no emite facturas."
+    }
+   ],
+   "correcta": 0,
+   "pistas": [
+    "Una cuenta tiene una sola moneda.",
+    "La factura sale de la cuenta, no del proyecto.",
+    "Las labels separan costos, pero no facturas."
+   ],
+   "explicacion": "Moneda y factura son propiedades de la cuenta. Cuando deben ser distintas, hacen falta dos cuentas."
+  },
+  {
+   "id": "m03-e04",
+   "leccion": "m03-l02",
+   "tipo": "comando",
+   "titulo": "Que alguien pague",
+   "enunciado": "Vincula el proyecto con la cuenta de facturación.",
+   "datos": [
+    "Proyecto: `tienda-dev-4821`",
+    "Cuenta: `0X0X0X-1A2B3C-4D5E6F`"
+   ],
+   "solucion": "gcloud billing projects link tienda-dev-4821 --billing-account=0X0X0X-1A2B3C-4D5E6F",
+   "salida": "billingEnabled: true\nprojectId: tienda-dev-4821",
+   "pistas": [
+    "El grupo de comandos es `gcloud billing projects`.",
+    "El verbo es `link`, seguido del ID del proyecto.",
+    "La cuenta va en `--billing-account`."
+   ],
+   "explicacion": "El proyecto va suelto y la cuenta va en el flag."
+  },
+  {
+   "id": "m03-e05",
+   "leccion": "m03-l02",
+   "tipo": "ordenar",
+   "titulo": "Un proyecto listo para trabajar",
+   "enunciado": "Ordena los pasos para llegar a una VM en un proyecto nuevo.",
+   "pasos": [
+    {
+     "id": "a",
+     "texto": "Crear el proyecto"
+    },
+    {
+     "id": "b",
+     "texto": "Vincular la cuenta de facturación"
+    },
+    {
+     "id": "c",
+     "texto": "Habilitar la API de Compute Engine"
+    },
+    {
+     "id": "d",
+     "texto": "Crear la VM"
+    }
+   ],
+   "pistas": [
+    "No puedes vincular algo que no existe.",
+    "Compute Engine no se habilita sin facturación.",
+    "La VM es lo último."
+   ],
+   "explicacion": "Proyecto, facturación, API y recurso.",
+   "dependencias": [
+    [
+     "a",
+     "b"
+    ],
+    [
+     "b",
+     "c"
+    ],
+    [
+     "c",
+     "d"
+    ]
+   ]
+  },
+  {
+   "id": "m03-e06",
+   "leccion": "m03-l02",
+   "tipo": "diagnostico",
+   "titulo": "Eres Owner y no puedes vincular",
+   "enunciado": "Creaste el proyecto hace un momento, así que eres su Owner.",
+   "error": "$ gcloud billing projects link tienda-dev-4821 --billing-account=0X0X0X-1A2B3C-4D5E6F\nERROR: (gcloud.billing.projects.link) PERMISSION_DENIED: The caller does not have permission",
+   "pregunta": "¿Qué falta?",
+   "opciones": [
+    {
+     "texto": "El rol Billing Account User en la cuenta de facturación",
+     "porque": "Owner te autoriza en el proyecto, pero también necesitas permiso en la cuenta."
+    },
+    {
+     "texto": "El rol Project Billing Manager en el proyecto",
+     "porque": "Como Owner ya puedes vincularlo desde ese lado."
+    },
+    {
+     "texto": "Habilitar la API de Compute Engine",
+     "porque": "Se habilita después de vincular."
+    },
+    {
+     "texto": "El rol Billing Account Viewer en la cuenta",
+     "porque": "Permite ver costos, no vincular proyectos."
+    }
+   ],
+   "correcta": 0,
+   "pistas": [
+    "¿En cuántos lugares se revisan permisos?",
+    "Owner cubre solo uno de los dos.",
+    "Falta permiso en el lado de quien paga."
+   ],
+   "explicacion": "Vincular toca dos recursos: el proyecto y la cuenta. Owner cubre solo el primero."
+  },
+  {
+   "id": "m03-e07",
+   "leccion": "m03-l03",
+   "tipo": "comando",
+   "titulo": "Un aviso a la mitad",
+   "enunciado": "Crea un presupuesto que avise al llegar al 50 % del gasto real.",
+   "datos": [
+    "Cuenta: `0X0X0X-1A2B3C-4D5E6F`",
+    "Nombre: `presupuesto-dev`",
+    "Monto: `100USD`"
+   ],
+   "solucion": "gcloud billing budgets create --billing-account=0X0X0X-1A2B3C-4D5E6F --display-name=presupuesto-dev --budget-amount=100USD --threshold-rule=percent=0.5",
+   "salida": "Created budget [billingAccounts/0X0X0X-1A2B3C-4D5E6F/budgets/1a2b3c4d-5e6f-7a8b].",
+   "alternativas": [
+    "gcloud billing budgets create --billing-account=0X0X0X-1A2B3C-4D5E6F --display-name=presupuesto-dev --budget-amount=100USD --threshold-rule=percent=0.50",
+    "gcloud billing budgets create --billing-account=0X0X0X-1A2B3C-4D5E6F --display-name=presupuesto-dev --budget-amount=100USD --threshold-rule=percent=0.5,basis=current-spend"
+   ],
+   "pistas": [
+    "El grupo es `gcloud billing budgets` y el verbo es `create`.",
+    "Hacen falta la cuenta, el nombre visible, el monto y un umbral.",
+    "El 50 % se escribe `--threshold-rule=percent=0.5`."
+   ],
+   "explicacion": "El porcentaje va como decimal: `0.5` es 50 %. Si no escribes `basis`, usa el gasto real."
+  },
+  {
+   "id": "m03-e08",
+   "leccion": "m03-l03",
+   "tipo": "fichas",
+   "titulo": "Vigila un solo proyecto",
+   "enunciado": "Arma un presupuesto de 100 USD llamado `tope-dev`, que solo cuente el gasto de `tienda-dev-4821`.",
+   "solucion": "gcloud billing budgets create --billing-account=0X0X0X-1A2B3C-4D5E6F --display-name=tope-dev --budget-amount=100USD --filter-projects=projects/tienda-dev-4821",
+   "distractores": [
+    "projects",
+    "link",
+    "--project=tienda-dev-4821"
+   ],
+   "pistas": [
+    "El presupuesto se crea en la cuenta de facturación.",
+    "Un filtro limita qué gastos se cuentan.",
+    "El filtro lleva `projects/` antes del ID."
+   ],
+   "explicacion": "Sin `--filter-projects`, sumaría el gasto de todos los proyectos de la cuenta."
+  },
+  {
+   "id": "m03-e09",
+   "leccion": "m03-l03",
+   "tipo": "diagnostico",
+   "titulo": "El aviso que nunca llegó",
+   "enunciado": "El proyecto gastó 180 USD y nadie recibió un correo. Este es el presupuesto.",
+   "error": "$ gcloud billing budgets describe 1a2b3c4d-5e6f-7a8b --billing-account=0X0X0X-1A2B3C-4D5E6F\namount:\n  specifiedAmount:\n    currencyCode: USD\n    units: '100'\ndisplayName: presupuesto-dev\nthresholdRules:\n- spendBasis: CURRENT_SPEND\n  thresholdPercent: 90.0",
+   "pregunta": "¿Cuál es el error?",
+   "opciones": [
+    {
+     "texto": "El umbral está en 9000 %, no en 90 %",
+     "porque": "`90.0` significa 90 veces el presupuesto. Debió ser `0.9`."
+    },
+    {
+     "texto": "El presupuesto debió frenar el gasto",
+     "porque": "Un presupuesto de alertas nunca frena el gasto."
+    },
+    {
+     "texto": "Falta un tema de Pub/Sub",
+     "porque": "Los correos salen sin Pub/Sub."
+    },
+    {
+     "texto": "`CURRENT_SPEND` solo mide lo previsto",
+     "porque": "Es al revés: mide el gasto real."
+    }
+   ],
+   "correcta": 0,
+   "pistas": [
+    "El monto y el alcance están bien.",
+    "Lee con cuidado `thresholdPercent`.",
+    "¿Cuánto es 90 escrito como decimal?"
+   ],
+   "explicacion": "Los umbrales son decimales: 0.9 es 90 %. Con `90`, el aviso llegaría a los 9000 USD."
+  },
+  {
+   "id": "m03-e10",
+   "leccion": "m03-l04",
+   "tipo": "ordenar",
+   "titulo": "Activa la exportación",
+   "enunciado": "Ordena los pasos para analizar costos con SQL.",
+   "pasos": [
+    {
+     "id": "a",
+     "texto": "Crear un proyecto para los datos de costos"
+    },
+    {
+     "id": "b",
+     "texto": "Crear un dataset de BigQuery"
+    },
+    {
+     "id": "c",
+     "texto": "Activar la exportación en la consola"
+    },
+    {
+     "id": "d",
+     "texto": "Esperar a que lleguen datos"
+    },
+    {
+     "id": "e",
+     "texto": "Consultar la tabla con SQL"
+    }
+   ],
+   "pistas": [
+    "El dataset necesita un proyecto.",
+    "La consola pide elegir un dataset que ya existe.",
+    "Los datos tardan en llegar."
+   ],
+   "explicacion": "El dataset va antes de activar la exportación, y la consulta va al final.",
+   "dependencias": [
+    [
+     "a",
+     "b"
+    ],
+    [
+     "b",
+     "c"
+    ],
+    [
+     "c",
+     "d"
+    ],
+    [
+     "d",
+     "e"
+    ]
+   ]
+  },
+  {
+   "id": "m03-e11",
+   "leccion": "m03-l04",
+   "tipo": "comando",
+   "titulo": "Marca una VM",
+   "enunciado": "Agrega la label a la VM para saber qué equipo la paga.",
+   "datos": [
+    "VM: `web-1`",
+    "Zona: `us-central1-a`",
+    "Label: `equipo=ventas`"
+   ],
+   "solucion": "gcloud compute instances add-labels web-1 --labels=equipo=ventas --zone=us-central1-a",
+   "salida": "Updated [https://www.googleapis.com/compute/v1/projects/tienda-dev-4821/zones/us-central1-a/instances/web-1].",
+   "pistas": [
+    "Las labels se agregan al recurso: una VM de Compute Engine.",
+    "El comando es `gcloud compute instances add-labels`.",
+    "Lleva la VM, `--labels=clave=valor` y la zona."
+   ],
+   "explicacion": "`add-labels` agrega sin borrar las que ya tenía. Desde ahora, el costo de esa VM llega marcado."
+  },
+  {
+   "id": "m03-e12",
+   "leccion": "m03-l04",
+   "tipo": "opcion",
+   "titulo": "¿Qué exportación hace falta?",
+   "enunciado": "El gasto de Compute Engine subió. Quieres saber **qué VM** exacta lo causó.",
+   "pregunta": "¿Cuál usas?",
+   "opciones": [
+    {
+     "texto": "Costo de uso detallado",
+     "porque": "Incluye cada recurso, como una VM o un disco."
+    },
+    {
+     "texto": "Costo de uso estándar",
+     "porque": "Llega al servicio y al proyecto, no a la VM exacta."
+    },
+    {
+     "texto": "Precios",
+     "porque": "Es la lista de precios, sin tu consumo."
+    },
+    {
+     "texto": "Un presupuesto con filtro de proyecto",
+     "porque": "Avisa que el proyecto gastó de más, pero no dice qué recurso fue."
+    }
+   ],
+   "correcta": 0,
+   "pistas": [
+    "Necesitas llegar al nivel de recurso.",
+    "Una de las exportaciones trae cada recurso.",
+    "La estándar se queda en el servicio y el proyecto."
+   ],
+   "explicacion": "La detallada agrega cada recurso a lo que ya trae la estándar."
+  }
+ ]
+}

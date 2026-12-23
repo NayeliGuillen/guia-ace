@@ -1,0 +1,758 @@
+{
+ "lecciones": [
+  {
+   "id": "m07-l01",
+   "titulo": "Redes VPC y subredes",
+   "objetivo": "Crear una red propia y elegir bien los rangos de IP.",
+   "bloques": [
+    {
+     "tipo": "texto",
+     "titulo": "La red es global, la subred es regional",
+     "parrafos": [
+      "Una **VPC** (Virtual Private Cloud) es tu red privada en Google Cloud. Es **global**: una sola red abarca todas las regiones. Dentro creas **subredes**, que son **regionales** y tienen un rango de IPs. Una VM en Iowa y otra en Tokio, en la misma VPC, se hablan por IP interna sin configurar nada especial, si el firewall lo permite."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "La VPC es una ciudad y las subredes son barrios. Cada barrio está en un lugar y tiene su propia numeración de casas. Dos barrios no pueden repetir números."
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Tres formas de tener una red",
+     "encabezados": [
+      "Tipo",
+      "Subredes",
+      "Cuándo"
+     ],
+     "filas": [
+      [
+       "**default**",
+       "Ya creada en cada proyecto nuevo, en modo automático",
+       "Para aprender. En producción se borra"
+      ],
+      [
+       "**Modo automático**",
+       "Una por región, con rangos fijos",
+       "Pruebas rápidas"
+      ],
+      [
+       "**Modo personalizado**",
+       "Solo las que tú creas",
+       "**Producción**: tú controlas los rangos"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "aviso",
+     "nivel": "info",
+     "texto": "Dos redes en modo automático usan **los mismos rangos**. Por eso no se pueden conectar entre sí con peering ni VPN. Una red automática se puede convertir en personalizada, pero no al revés."
+    },
+    {
+     "tipo": "comando",
+     "id": "crear-vpc",
+     "nombre": "Crear una red personalizada",
+     "para": "Crea una red vacía, sin subredes.",
+     "partes": [
+      [
+       "gcloud compute networks create",
+       "Crea una VPC."
+      ],
+      [
+       "red-tienda",
+       "El nombre."
+      ],
+      [
+       "--subnet-mode=custom",
+       "Personalizada. Con `auto` crea una subred por región."
+      ]
+     ],
+     "orden": "Primero la red, luego las subredes, luego el firewall y al final las VMs.",
+     "salida": "Created [https://www.googleapis.com/compute/v1/projects/tienda-dev-4821/global/networks/red-tienda].\nNAME        SUBNET_MODE  BGP_ROUTING_MODE\nred-tienda  CUSTOM       REGIONAL",
+     "errores": [
+      [
+       "Las VMs nuevas no aceptan SSH.",
+       "Una red nueva **no trae reglas**: hay que crearlas."
+      ]
+     ],
+     "comprobar": "Ejecuta `gcloud compute networks list`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "crear-subred",
+     "nombre": "Crear una subred",
+     "para": "Agrega un rango de IPs en una región.",
+     "partes": [
+      [
+       "gcloud compute networks subnets create",
+       "Crea una subred."
+      ],
+      [
+       "subred-web",
+       "El nombre."
+      ],
+      [
+       "--network=red-tienda",
+       "La red a la que pertenece."
+      ],
+      [
+       "--region=us-central1",
+       "La región."
+      ],
+      [
+       "--range=10.10.0.0/24",
+       "El rango. `/24` son 256 direcciones, 252 utilizables."
+      ],
+      [
+       "--enable-private-ip-google-access",
+       "Permite que VMs **sin IP externa** lleguen a las APIs de Google, como Cloud Storage. Es opcional."
+      ]
+     ],
+     "orden": "Va después de la red. Planea los rangos para que no choquen con los de tu oficina ni con otras redes que vayas a conectar.",
+     "salida": "NAME        REGION       NETWORK     RANGE\nsubred-web  us-central1  red-tienda  10.10.0.0/24",
+     "errores": [
+      [
+       "El rango se superpone con otro.",
+       "Elige uno distinto en la misma VPC."
+      ]
+     ],
+     "comprobar": "Ejecuta `gcloud compute networks subnets list --network=red-tienda`.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Leer un rango",
+     "encabezados": [
+      "Rango",
+      "Direcciones",
+      "Utilizables"
+     ],
+     "filas": [
+      [
+       "`/29`",
+       "8 (el mínimo)",
+       "4"
+      ],
+      [
+       "`/28`",
+       "16",
+       "12"
+      ],
+      [
+       "`/24`",
+       "256",
+       "252"
+      ],
+      [
+       "`/20`",
+       "4096",
+       "4092"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "parrafos": [
+      "Google reserva **4 direcciones** en cada rango principal. Cuanto **menor** es el número después de la barra, **más grande** es el rango."
+     ]
+    }
+   ],
+   "fuentes": [
+    [
+     "Redes VPC",
+     "https://docs.cloud.google.com/vpc/docs/vpc"
+    ],
+    [
+     "Subredes",
+     "https://docs.cloud.google.com/vpc/docs/subnets"
+    ],
+    [
+     "Private Google Access",
+     "https://docs.cloud.google.com/vpc/docs/private-google-access"
+    ]
+   ]
+  },
+  {
+   "id": "m07-l02",
+   "titulo": "Firewall: reglas y políticas de Cloud NGFW",
+   "objetivo": "Escribir reglas precisas y saber cuándo usar políticas para muchas redes.",
+   "bloques": [
+    {
+     "tipo": "tabla",
+     "titulo": "Las partes de una regla",
+     "encabezados": [
+      "Parte",
+      "Pregunta que responde"
+     ],
+     "filas": [
+      [
+       "**Dirección**",
+       "¿Entrada (ingress) o salida (egress)?"
+      ],
+      [
+       "**Prioridad**",
+       "¿Cuál gana? De 0 a 65535: **el número menor gana**"
+      ],
+      [
+       "**Acción**",
+       "¿Permitir o denegar?"
+      ],
+      [
+       "**Origen o destino**",
+       "¿Desde dónde o hacia dónde?"
+      ],
+      [
+       "**Objetivo**",
+       "¿A qué VMs aplica?"
+      ],
+      [
+       "**Protocolo y puerto**",
+       "¿Qué tráfico?"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Dos reglas invisibles",
+     "parrafos": [
+      "Toda red trae dos reglas implícitas con la prioridad más baja: **negar toda entrada** y **permitir toda salida**. Además, el firewall **recuerda conexiones** (stateful): si permites la entrada, la respuesta sale sola, sin otra regla."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "Las reglas son una fila de guardias ordenados por rango. El de número menor habla primero, y en cuanto uno decide, los demás callan."
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Cómo señalar a las VMs",
+     "encabezados": [
+      "Método",
+      "Ventaja",
+      "Riesgo"
+     ],
+     "filas": [
+      [
+       "**Network tags** (`web`)",
+       "Fáciles de usar",
+       "Quien edita la VM puede ponerse el tag y saltarse la regla"
+      ],
+      [
+       "**Cuenta de servicio**",
+       "Ligada a la identidad y protegida por IAM",
+       "Cambiarla exige detener la VM"
+      ],
+      [
+       "**Secure tags**",
+       "Con permisos de IAM propios. Funcionan en políticas de Cloud NGFW",
+       "Requieren definirse antes"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "regla-sa",
+     "nombre": "Permitir solo de la web a la base de datos",
+     "para": "Abre el puerto de PostgreSQL solo para las VMs que usan cierta identidad.",
+     "partes": [
+      [
+       "gcloud compute firewall-rules create",
+       "Crea una regla de VPC."
+      ],
+      [
+       "web-a-db",
+       "El nombre."
+      ],
+      [
+       "--network=red-tienda",
+       "La red."
+      ],
+      [
+       "--direction=INGRESS",
+       "Tráfico que entra."
+      ],
+      [
+       "--priority=900",
+       "Va antes que las de 1000."
+      ],
+      [
+       "--allow=tcp:5432",
+       "El puerto de PostgreSQL."
+      ],
+      [
+       "--source-service-accounts=web@tienda-dev-4821.iam.gserviceaccount.com",
+       "Quién puede entrar: VMs con esa cuenta."
+      ],
+      [
+       "--target-service-accounts=db@tienda-dev-4821.iam.gserviceaccount.com",
+       "A quién protege: VMs con esa otra cuenta."
+      ]
+     ],
+     "orden": "Las cuentas deben estar asignadas a las VMs.",
+     "salida": "NAME      NETWORK     DIRECTION  PRIORITY  ALLOW\nweb-a-db  red-tienda  INGRESS    900       tcp:5432",
+     "errores": [
+      [
+       "Mezclar tags y cuentas de servicio en la misma regla.",
+       "No se permite. Elige un método."
+      ]
+     ],
+     "comprobar": "Prueba la conexión, o usa Connectivity Tests.",
+     "enfoque": "detalle"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Políticas de firewall",
+     "parrafos": [
+      "Las reglas anteriores se crean **una por una, en una red**. Una **política** de Cloud NGFW agrupa muchas reglas y se aplica a varios lugares:"
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "tabla",
+     "encabezados": [
+      "Política",
+      "Dónde se asocia"
+     ],
+     "filas": [
+      [
+       "**Jerárquica**",
+       "Organización o carpetas. La hereda todo lo de abajo"
+      ],
+      [
+       "**De red, global**",
+       "Una o varias VPC"
+      ],
+      [
+       "**De red, regional**",
+       "Una región de una VPC"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "El orden de evaluación",
+     "parrafos": [
+      "Por defecto: políticas jerárquicas → reglas de VPC → política de red global → política de red regional → reglas implícitas. En una política puedes usar la acción **`goto_next`**, que significa “que decida el siguiente nivel”. Así, Seguridad bloquea lo peligroso arriba y deja lo demás a cada equipo."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "politica-red",
+     "nombre": "Crear una política y una regla con secure tag",
+     "para": "Agrupa reglas y las asocia a una red.",
+     "partes": [
+      [
+       "gcloud compute network-firewall-policies rules create",
+       "Agrega una regla a una política de red."
+      ],
+      [
+       "1000",
+       "La prioridad va suelta, como nombre de la regla."
+      ],
+      [
+       "--firewall-policy=politica-web",
+       "La política, que ya debe existir."
+      ],
+      [
+       "--action=allow",
+       "Permitir."
+      ],
+      [
+       "--direction=INGRESS",
+       "Entrada."
+      ],
+      [
+       "--layer4-configs=tcp:443",
+       "Protocolo y puerto."
+      ],
+      [
+       "--src-ip-ranges=0.0.0.0/0",
+       "Desde dónde."
+      ],
+      [
+       "--target-secure-tags=tienda-dev-4821/funcion/web",
+       "A qué VMs: las que tienen ese secure tag."
+      ],
+      [
+       "--global-firewall-policy",
+       "La política es global."
+      ]
+     ],
+     "orden": "Antes: `gcloud compute network-firewall-policies create politica-web --global`. Después: `gcloud compute network-firewall-policies associations create --firewall-policy=politica-web --network=red-tienda --global-firewall-policy`.",
+     "salida": "Created.",
+     "errores": [
+      [
+       "Creas la política y nada cambia.",
+       "Falta **asociarla** a la red."
+      ]
+     ],
+     "comprobar": "Ejecuta `gcloud compute network-firewall-policies describe politica-web --global`.",
+     "enfoque": "detalle"
+    }
+   ],
+   "fuentes": [
+    [
+     "Reglas de firewall de VPC",
+     "https://docs.cloud.google.com/firewall/docs/firewalls"
+    ],
+    [
+     "Políticas de firewall",
+     "https://docs.cloud.google.com/firewall/docs/firewall-policies-overview"
+    ],
+    [
+     "Secure tags",
+     "https://docs.cloud.google.com/firewall/docs/tags-firewalls-overview"
+    ]
+   ]
+  },
+  {
+   "id": "m07-l03",
+   "titulo": "Unir redes: Shared VPC y peering",
+   "objetivo": "Elegir entre compartir una red y conectar dos.",
+   "bloques": [
+    {
+     "tipo": "tabla",
+     "titulo": "Dos ideas distintas",
+     "encabezados": [
+      "",
+      "Shared VPC",
+      "VPC Network Peering"
+     ],
+     "filas": [
+      [
+       "Qué hace",
+       "Varios proyectos usan **la misma** red",
+       "Conecta **dos redes** separadas"
+      ],
+      [
+       "Quién administra",
+       "Un equipo central",
+       "Cada quien su red"
+      ],
+      [
+       "¿Misma organización?",
+       "Sí",
+       "No hace falta"
+      ],
+      [
+       "Rangos",
+       "Los de la red compartida",
+       "**No pueden repetirse**"
+      ],
+      [
+       "¿Transitivo?",
+       "No aplica",
+       "**No**: si A–B y B–C, A no llega a C"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "Shared VPC es un edificio de oficinas con un solo sistema de pasillos, a cargo del administrador. Peering es construir un puente entre dos edificios: cada uno conserva a su dueño, y el puente solo une a esos dos."
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Shared VPC",
+     "parrafos": [
+      "El proyecto que tiene la red es el **host project**. Los que la usan son **service projects**. El equipo de redes controla subredes y firewall, y los equipos crean VMs en las subredes que se les prestan, con el rol **Compute Network User**."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "shared-vpc",
+     "nombre": "Preparar una Shared VPC",
+     "para": "Convierte un proyecto en host.",
+     "partes": [
+      [
+       "gcloud compute shared-vpc enable",
+       "Activa un proyecto como host."
+      ],
+      [
+       "red-central-55",
+       "El proyecto que tiene la red."
+      ]
+     ],
+     "orden": "Después une cada proyecto: `gcloud compute shared-vpc associated-projects add tienda-dev-4821 --host-project=red-central-55`. Al final, da Compute Network User en las subredes.",
+     "salida": "(sin salida si todo va bien)",
+     "errores": [
+      [
+       "`PERMISSION_DENIED`",
+       "Hace falta Shared VPC Admin (`roles/compute.xpnAdmin`) en la organización o carpeta."
+      ],
+      [
+       "El equipo no ve la subred.",
+       "Falta Compute Network User en esa subred."
+      ]
+     ],
+     "comprobar": "Ejecuta `gcloud compute shared-vpc associated-projects list red-central-55`.",
+     "enfoque": "detalle"
+    },
+    {
+     "tipo": "comando",
+     "id": "peering",
+     "nombre": "Conectar dos redes",
+     "para": "Crea **un lado** de la conexión.",
+     "partes": [
+      [
+       "gcloud compute networks peerings create",
+       "Crea el peering."
+      ],
+      [
+       "tienda-a-pagos",
+       "El nombre de este lado."
+      ],
+      [
+       "--network=red-tienda",
+       "Tu red."
+      ],
+      [
+       "--peer-project=pagos-prod-31",
+       "El proyecto de la otra red."
+      ],
+      [
+       "--peer-network=red-pagos",
+       "La otra red."
+      ]
+     ],
+     "orden": "Debe crearse **en los dos lados**. Mientras falte uno, queda `INACTIVE`.",
+     "salida": "NAME            NETWORK     PEER_PROJECT   PEER_NETWORK  STATE\ntienda-a-pagos  red-tienda  pagos-prod-31  red-pagos     INACTIVE",
+     "errores": [
+      [
+       "Se queda en `INACTIVE`.",
+       "Falta crear el otro lado."
+      ],
+      [
+       "Error por rangos superpuestos.",
+       "Las subredes no pueden repetir IPs."
+      ],
+      [
+       "Está `ACTIVE`, pero no hay conexión.",
+       "El firewall no se comparte: permite el tráfico en cada red."
+      ]
+     ],
+     "comprobar": "Ejecuta `gcloud compute networks peerings list`.",
+     "enfoque": "examen"
+    }
+   ],
+   "fuentes": [
+    [
+     "Shared VPC",
+     "https://docs.cloud.google.com/vpc/docs/shared-vpc"
+    ],
+    [
+     "VPC Network Peering",
+     "https://docs.cloud.google.com/vpc/docs/vpc-peering"
+    ]
+   ]
+  },
+  {
+   "id": "m07-l04",
+   "titulo": "Conectar tu oficina: VPN e Interconnect",
+   "objetivo": "Elegir la conexión entre tu centro de datos y Google Cloud.",
+   "bloques": [
+    {
+     "tipo": "tabla",
+     "titulo": "Las opciones",
+     "encabezados": [
+      "",
+      "HA VPN",
+      "Partner Interconnect",
+      "Dedicated Interconnect"
+     ],
+     "filas": [
+      [
+       "Viaja por",
+       "Internet, **cifrado**",
+       "La red de un proveedor",
+       "Un cable directo a Google"
+      ],
+      [
+       "Velocidad",
+       "Hasta 3 Gbps por túnel, según los paquetes",
+       "50 Mbps a 50 Gbps por conexión lógica",
+       "10 o 100 Gbps por enlace, y puedes sumar varios"
+      ],
+      [
+       "Tiempo para tenerlo",
+       "Horas",
+       "Días o semanas",
+       "Semanas o meses"
+      ],
+      [
+       "Elígelo cuando",
+       "Quieres rapidez y bajo costo",
+       "No llegas a un punto de Google, o necesitas menos de 10 Gbps",
+       "Mueves muchísimos datos"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "La VPN es ir a la oficina por la calle pública en un coche con vidrios polarizados. Partner Interconnect es un tren que comparten varias empresas. Dedicated Interconnect es tu propia vía de tren: rapidísima, pero hay que construirla."
+    },
+    {
+     "tipo": "aviso",
+     "nivel": "alerta",
+     "texto": "Interconnect es privado, pero **no cifra** por defecto. Si te piden cifrado, agrega MACsec o HA VPN sobre Interconnect."
+    },
+    {
+     "tipo": "texto",
+     "titulo": "HA VPN y Cloud Router",
+     "parrafos": [
+      "**HA VPN** usa dos interfaces y ofrece 99.99 % de disponibilidad si configuras túneles en ambas. Necesita **Cloud Router**, que intercambia rutas con tu oficina mediante **BGP**: si agregas una subred, tu oficina se entera sola."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "aviso",
+     "nivel": "antiguo",
+     "texto": "**Classic VPN** tiene una sola interfaz y 99.9 %. Para conexiones nuevas usa HA VPN."
+    },
+    {
+     "tipo": "lista",
+     "items": [
+      "Crear la puerta de enlace: `gcloud compute vpn-gateways create vpn-tienda --network=red-tienda --region=us-central1`",
+      "Crear el Cloud Router: `gcloud compute routers create router-tienda --network=red-tienda --region=us-central1 --asn=65001`",
+      "Registrar el equipo de tu oficina: `gcloud compute external-vpn-gateways create oficina --interfaces=0=203.0.113.20`",
+      "Crear dos túneles, uno por interfaz, con `gcloud compute vpn-tunnels create`",
+      "Agregar una sesión BGP por túnel en el Cloud Router"
+     ],
+     "ordenada": true,
+     "enfoque": "detalle"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "¿Y otra nube?",
+     "parrafos": [
+      "Para unir Google Cloud con AWS o Azure puedes usar HA VPN o **Cross-Cloud Interconnect**, un enlace dedicado entre nubes. Cuando hay muchas redes y oficinas que conectar entre sí, **Network Connectivity Center** las une con un modelo de centro y radios."
+     ],
+     "enfoque": "examen"
+    }
+   ],
+   "fuentes": [
+    [
+     "Elegir un producto de conectividad",
+     "https://docs.cloud.google.com/network-connectivity/docs/how-to/choose-product"
+    ],
+    [
+     "Cloud VPN",
+     "https://docs.cloud.google.com/network-connectivity/docs/vpn/concepts/overview"
+    ],
+    [
+     "Cloud Interconnect",
+     "https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/overview"
+    ],
+    [
+     "Cloud Router",
+     "https://docs.cloud.google.com/network-connectivity/docs/router/concepts/overview"
+    ]
+   ]
+  },
+  {
+   "id": "m07-l05",
+   "titulo": "Niveles de servicio de red",
+   "objetivo": "Decidir entre Premium y Standard según el público y el costo.",
+   "bloques": [
+    {
+     "tipo": "tabla",
+     "titulo": "Premium o Standard",
+     "encabezados": [
+      "",
+      "Premium Tier",
+      "Standard Tier"
+     ],
+     "filas": [
+      [
+       "Camino",
+       "La red privada de Google, casi hasta el usuario",
+       "Internet público la mayor parte del trayecto"
+      ],
+      [
+       "Velocidad",
+       "Mejor y más estable",
+       "Similar a otras nubes"
+      ],
+      [
+       "Alcance",
+       "Balanceadores globales y regionales",
+       "Solo recursos **regionales**"
+      ],
+      [
+       "Costo",
+       "Más alto",
+       "Más bajo"
+      ],
+      [
+       "¿Es el predeterminado?",
+       "**Sí**",
+       "No, hay que elegirlo"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "Premium es la autopista privada: entras cerca de tu casa y no hay semáforos. Standard es la calle común: llegas igual, más barato, pero con tráfico."
+    },
+    {
+     "tipo": "comando",
+     "id": "nivel-ip",
+     "nombre": "Reservar una IP en Standard",
+     "para": "Pide una dirección del nivel económico.",
+     "partes": [
+      [
+       "gcloud compute addresses create",
+       "Reserva una IP externa."
+      ],
+      [
+       "ip-economica",
+       "El nombre."
+      ],
+      [
+       "--region=us-central1",
+       "Obligatorio: Standard solo es regional."
+      ],
+      [
+       "--network-tier=STANDARD",
+       "El nivel. Sin este flag, usa Premium."
+      ]
+     ],
+     "orden": "Va antes de crear la VM o el balanceador que la usará. Los dos deben usar el mismo nivel.",
+     "salida": "Created [https://www.googleapis.com/compute/v1/projects/tienda-dev-4821/regions/us-central1/addresses/ip-economica].",
+     "errores": [
+      [
+       "Usar `--global` con Standard.",
+       "No existe: las IPs globales son Premium."
+      ]
+     ],
+     "comprobar": "Ejecuta `gcloud compute addresses describe ip-economica --region=us-central1`.",
+     "enfoque": "detalle"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Cómo decidir",
+     "parrafos": [
+      "Público en varios continentes o balanceador global: **Premium**. Público en una sola región y prioridad en el costo: **Standard**."
+     ],
+     "enfoque": "examen"
+    }
+   ],
+   "fuentes": [
+    [
+     "Niveles de servicio de red",
+     "https://docs.cloud.google.com/network-tiers/docs/overview"
+    ]
+   ]
+  }
+ ]
+}

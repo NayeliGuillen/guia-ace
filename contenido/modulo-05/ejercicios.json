@@ -1,0 +1,331 @@
+{
+ "ejercicios": [
+  {
+   "id": "m05-e01",
+   "leccion": "m05-l01",
+   "tipo": "huecos",
+   "titulo": "Nombra la pieza",
+   "enunciado": "Escribe `Pod`, `Deployment`, `Service` o `StatefulSet`.",
+   "plantilla": "Mantiene 3 copias iguales de la web: {{1}}\n\nDa una dirección fija para llegar a ellas: {{2}}\n\nUna base de datos, cada copia con su disco: {{3}}",
+   "respuestas": [
+    [
+     "Deployment"
+    ],
+    [
+     "Service"
+    ],
+    [
+     "StatefulSet"
+    ]
+   ],
+   "pistas": [
+    "Una da una dirección que no cambia.",
+    "Otra vigila que siempre haya cierto número de copias.",
+    "La que tiene disco propio y nombre fijo es para datos."
+   ],
+   "explicacion": "Deployment mantiene copias, Service las hace alcanzables y StatefulSet conserva identidad y disco."
+  },
+  {
+   "id": "m05-e02",
+   "leccion": "m05-l01",
+   "tipo": "opcion",
+   "titulo": "El Pod que no volvió",
+   "enunciado": "Creaste un Pod suelto. Su nodo falló y el Pod desapareció.",
+   "pregunta": "¿Cómo evitas que pase otra vez?",
+   "opciones": [
+    {
+     "texto": "Crear los Pods con un Deployment",
+     "porque": "Declara cuántas copias quieres y repone las que faltan."
+    },
+    {
+     "texto": "Crear un Service para el Pod",
+     "porque": "Da una dirección, pero no crea Pods."
+    },
+    {
+     "texto": "Usar un nodo más grande",
+     "porque": "También puede fallar."
+    },
+    {
+     "texto": "Crear el Pod en otro namespace",
+     "porque": "Solo cambia la separación lógica."
+    }
+   ],
+   "correcta": 0,
+   "pistas": [
+    "¿Quién vigilaba ese Pod?",
+    "Kubernetes solo repone lo que alguien le pidió mantener.",
+    "Un objeto mantiene un número de copias."
+   ],
+   "explicacion": "Kubernetes repone Pods cuando un controlador, como un Deployment, declara cuántos debe haber."
+  },
+  {
+   "id": "m05-e03",
+   "leccion": "m05-l02",
+   "tipo": "comando",
+   "titulo": "Un clúster sin administrar nodos",
+   "enunciado": "Crea un clúster Autopilot.",
+   "datos": [
+    "Nombre: `tienda`",
+    "Región: `us-central1`"
+   ],
+   "solucion": "gcloud container clusters create-auto tienda --region=us-central1",
+   "salida": "NAME    LOCATION     NUM_NODES  STATUS\ntienda  us-central1  3          RUNNING",
+   "pistas": [
+    "El grupo es `gcloud container clusters`.",
+    "El verbo tiene una terminación especial: `create-auto`.",
+    "Lleva región, no zona."
+   ],
+   "explicacion": "`create-auto` es la diferencia entre Autopilot y Standard."
+  },
+  {
+   "id": "m05-e04",
+   "leccion": "m05-l02",
+   "tipo": "opcion",
+   "titulo": "La cuenta de nodos",
+   "enunciado": "Ejecutas `gcloud container clusters create x --region=us-central1 --num-nodes=3`. GKE usa tres zonas.",
+   "pregunta": "¿Cuántos nodos se crean?",
+   "opciones": [
+    {
+     "texto": "9",
+     "porque": "Son 3 por zona, en 3 zonas."
+    },
+    {
+     "texto": "3",
+     "porque": "Sería así en un clúster zonal."
+    },
+    {
+     "texto": "1",
+     "porque": "`--num-nodes=3` pide tres por zona."
+    },
+    {
+     "texto": "12",
+     "porque": "No hay nodos adicionales para el plano de control: lo administra Google."
+    }
+   ],
+   "correcta": 0,
+   "pistas": [
+    "Mira si es zonal o regional.",
+    "`--num-nodes` se cuenta por zona.",
+    "3 nodos en 3 zonas."
+   ],
+   "explicacion": "En un clúster regional se multiplica por el número de zonas."
+  },
+  {
+   "id": "m05-e05",
+   "leccion": "m05-l03",
+   "tipo": "comando",
+   "titulo": "Conéctate al clúster",
+   "enunciado": "Prepara kubectl para trabajar con el clúster `tienda`, que es regional en `us-central1`.",
+   "solucion": "gcloud container clusters get-credentials tienda --region=us-central1",
+   "salida": "Fetching cluster endpoint and auth data.\nkubeconfig entry generated for tienda.",
+   "pistas": [
+    "Es un comando de gcloud, no de kubectl.",
+    "El verbo es `get-credentials`.",
+    "Indica la región del clúster."
+   ],
+   "explicacion": "Guarda la conexión en `~/.kube/config` y la deja activa."
+  },
+  {
+   "id": "m05-e06",
+   "leccion": "m05-l03",
+   "tipo": "diagnostico",
+   "titulo": "kubectl busca en tu computadora",
+   "enunciado": "Acabas de crear el clúster desde la consola web.",
+   "error": "$ kubectl get pods\nThe connection to the server localhost:8080 was refused - did you specify the right host or port?",
+   "pregunta": "¿Qué haces?",
+   "opciones": [
+    {
+     "texto": "Ejecutar `gcloud container clusters get-credentials`",
+     "porque": "kubectl todavía no tiene configurado ningún clúster."
+    },
+    {
+     "texto": "Abrir el puerto 8080 en el firewall",
+     "porque": "Está intentando con tu propia computadora."
+    },
+    {
+     "texto": "Crear el clúster otra vez",
+     "porque": "El clúster existe. Falta conectarte."
+    },
+    {
+     "texto": "Ejecutar `gcloud auth login`",
+     "porque": "Ayuda si no has iniciado sesión, pero no configura kubectl."
+    }
+   ],
+   "correcta": 0,
+   "pistas": [
+    "¿Por qué intenta con `localhost`?",
+    "kubectl no sabe que existe tu clúster.",
+    "Falta traer las credenciales."
+   ],
+   "explicacion": "`localhost:8080` es el valor que usa kubectl cuando no tiene ningún clúster configurado."
+  },
+  {
+   "id": "m05-e07",
+   "leccion": "m05-l04",
+   "tipo": "comando",
+   "titulo": "Tres copias de la web",
+   "enunciado": "Crea un Deployment con 3 réplicas.",
+   "datos": [
+    "Nombre: `web`",
+    "Imagen: `us-central1-docker.pkg.dev/tienda-dev-4821/apps/web:v1`",
+    "Réplicas: 3"
+   ],
+   "solucion": "kubectl create deployment web --image=us-central1-docker.pkg.dev/tienda-dev-4821/apps/web:v1 --replicas=3",
+   "salida": "deployment.apps/web created",
+   "pistas": [
+    "Ahora usas `kubectl`.",
+    "Es `kubectl create deployment` y el nombre.",
+    "Lleva `--image` y `--replicas`."
+   ],
+   "explicacion": "El Deployment mantiene 3 Pods aunque alguno falle."
+  },
+  {
+   "id": "m05-e08",
+   "leccion": "m05-l04",
+   "tipo": "comando",
+   "titulo": "Ábrela a internet",
+   "enunciado": "Expón el Deployment `web` con una IP externa. El Service escucha en el puerto 80 y el contenedor en el 8080.",
+   "solucion": "kubectl expose deployment web --type=LoadBalancer --port=80 --target-port=8080",
+   "salida": "service/web exposed",
+   "opcionales": {
+    "--name": [
+     "web"
+    ]
+   },
+   "pistas": [
+    "El verbo es `expose`.",
+    "El tipo que da IP externa es `LoadBalancer`.",
+    "`--port` es del Service y `--target-port` es del contenedor."
+   ],
+   "explicacion": "El visitante usa el 80 y el Service lo lleva al 8080 del contenedor."
+  },
+  {
+   "id": "m05-e09",
+   "leccion": "m05-l04",
+   "tipo": "fichas",
+   "titulo": "Aplica el archivo",
+   "enunciado": "Aplica al clúster lo que describe `web.yaml`.",
+   "solucion": "kubectl apply -f web.yaml",
+   "distractores": [
+    "get",
+    "expose",
+    "gcloud"
+   ],
+   "pistas": [
+    "El archivo describe lo que quieres.",
+    "El verbo sirve para crear y también para actualizar.",
+    "`-f` significa archivo (file)."
+   ],
+   "explicacion": "`apply` crea lo que falta y ajusta lo que cambió."
+  },
+  {
+   "id": "m05-e10",
+   "leccion": "m05-l04",
+   "tipo": "ordenar",
+   "titulo": "De cero a una web en GKE",
+   "enunciado": "Ordena los pasos.",
+   "pasos": [
+    {
+     "id": "a",
+     "texto": "Crear el clúster"
+    },
+    {
+     "id": "b",
+     "texto": "Obtener las credenciales para kubectl"
+    },
+    {
+     "id": "c",
+     "texto": "Crear el Deployment"
+    },
+    {
+     "id": "d",
+     "texto": "Exponerlo con un Service"
+    },
+    {
+     "id": "e",
+     "texto": "Abrir la IP externa"
+    }
+   ],
+   "pistas": [
+    "Sin clúster no hay a dónde conectarse.",
+    "kubectl necesita credenciales.",
+    "El Service expone un Deployment que ya existe."
+   ],
+   "explicacion": "gcloud prepara el clúster y kubectl trabaja dentro de él.",
+   "dependencias": [
+    [
+     "a",
+     "b"
+    ],
+    [
+     "b",
+     "c"
+    ],
+    [
+     "c",
+     "d"
+    ],
+    [
+     "d",
+     "e"
+    ]
+   ]
+  },
+  {
+   "id": "m05-e11",
+   "leccion": "m05-l05",
+   "tipo": "diagnostico",
+   "titulo": "El Pod no se coloca",
+   "enunciado": "El clúster es Standard, con 3 nodos y sin autoscaling.",
+   "error": "$ kubectl describe pod web-7d4b9c-x2x9z\nStatus:  Pending\nEvents:\n  Warning  FailedScheduling  0/3 nodes are available: 3 Insufficient cpu.",
+   "pregunta": "¿Qué lo resuelve?",
+   "opciones": [
+    {
+     "texto": "Agregar nodos, o reducir `requests` de CPU",
+     "porque": "Ningún nodo tiene libre la CPU que pide el Pod."
+    },
+    {
+     "texto": "Corregir el nombre de la imagen",
+     "porque": "Eso daría `ImagePullBackOff`."
+    },
+    {
+     "texto": "Leer `kubectl logs --previous`",
+     "porque": "El contenedor nunca arrancó: no hay registros."
+    },
+    {
+     "texto": "Crear un Service",
+     "porque": "No ayuda a colocar un Pod."
+    }
+   ],
+   "correcta": 0,
+   "pistas": [
+    "Está en `Pending`: todavía no arranca.",
+    "El mensaje menciona CPU.",
+    "Hace falta más espacio, o pedir menos."
+   ],
+   "explicacion": "`FailedScheduling` con `Insufficient cpu` significa que ningún nodo tiene libre lo que pide el Pod."
+  },
+  {
+   "id": "m05-e12",
+   "leccion": "m05-l05",
+   "tipo": "huecos",
+   "titulo": "¿Qué comando sigue?",
+   "enunciado": "Completa el verbo de kubectl.",
+   "plantilla": "El Pod está en ImagePullBackOff:\nkubectl {{1}} pod web-1\n\nEl Pod está en CrashLoopBackOff y quieres leer lo que dijo antes de caer:\nkubectl {{2}} web-1 --previous",
+   "respuestas": [
+    [
+     "describe"
+    ],
+    [
+     "logs"
+    ]
+   ],
+   "pistas": [
+    "Uno muestra los eventos.",
+    "El otro muestra lo que escribió el programa.",
+    "El primero sirve aunque el contenedor no haya arrancado."
+   ],
+   "explicacion": "Si no arrancó, mira los eventos. Si arrancó y se cayó, lee sus registros."
+  }
+ ]
+}

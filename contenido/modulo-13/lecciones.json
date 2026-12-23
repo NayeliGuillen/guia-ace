@@ -1,0 +1,930 @@
+{
+ "lecciones": [
+  {
+   "id": "m13-l01",
+   "titulo": "Métricas y alertas",
+   "objetivo": "Vigilar recursos con Cloud Monitoring y recibir un aviso cuando algo va mal.",
+   "bloques": [
+    {
+     "tipo": "tabla",
+     "titulo": "Métricas o registros",
+     "encabezados": [
+      "",
+      "Métrica",
+      "Registro (log)"
+     ],
+     "filas": [
+      [
+       "Qué es",
+       "Un **número** en el tiempo",
+       "Un **texto** sobre algo que pasó"
+      ],
+      [
+       "Ejemplo",
+       "CPU al 82 %",
+       "“Falló el pago 4821”"
+      ],
+      [
+       "Producto",
+       "Cloud Monitoring",
+       "Cloud Logging"
+      ],
+      [
+       "Sirve para",
+       "Saber **que** algo va mal",
+       "Saber **por qué**"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "La métrica es el termómetro: marca 39 grados. El registro es el relato del paciente: qué comió y cuándo empezó."
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Partes de una alerta",
+     "encabezados": [
+      "Parte",
+      "Pregunta"
+     ],
+     "filas": [
+      [
+       "**Condición**",
+       "¿Qué se mide y cuál es el límite?"
+      ],
+      [
+       "**Duración**",
+       "¿Cuánto tiempo debe pasar el límite?"
+      ],
+      [
+       "**Canal de notificación**",
+       "¿A quién se avisa? Correo, SMS, Slack, PagerDuty, Pub/Sub"
+      ],
+      [
+       "**Documentación**",
+       "¿Qué debe hacer quien la recibe?"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Evita las falsas alarmas",
+     "parrafos": [
+      "La CPU puede subir unos segundos sin que pase nada. Si la condición exige **5 minutos** por encima del límite, solo avisa cuando es un problema real."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "canal",
+     "nombre": "Crear un canal de correo",
+     "para": "Registra a quién avisar.",
+     "partes": [
+      [
+       "gcloud beta monitoring channels create",
+       "Crea un canal de notificación."
+      ],
+      [
+       "--display-name=Operaciones",
+       "El nombre visible."
+      ],
+      [
+       "--type=email",
+       "El tipo."
+      ],
+      [
+       "--channel-labels=email_address=ops@example.com",
+       "El dato del canal."
+      ]
+     ],
+     "orden": "Va antes de la política, que lo menciona.",
+     "salida": "Created notification channel [projects/tienda-dev-4821/notificationChannels/1234567890].",
+     "errores": [
+      [
+       "No llegan correos.",
+       "Revisa la dirección y el correo no deseado."
+      ]
+     ],
+     "comprobar": "Ejecuta `gcloud beta monitoring channels list`.",
+     "enfoque": "detalle"
+    },
+    {
+     "tipo": "comando",
+     "id": "alerta",
+     "nombre": "Crear la política",
+     "para": "Crea la alerta a partir de un archivo.",
+     "partes": [
+      [
+       "gcloud monitoring policies create",
+       "Crea una política de alertas."
+      ],
+      [
+       "--policy-from-file=cpu-alta.json",
+       "La condición, escrita en JSON o YAML."
+      ],
+      [
+       "--notification-channels=projects/tienda-dev-4821/notificationChannels/1234567890",
+       "A quién avisa."
+      ]
+     ],
+     "orden": "En la práctica se diseña en la consola y se copia su JSON para repetirla.",
+     "salida": "Created alert policy [projects/tienda-dev-4821/alertPolicies/9876543210].",
+     "errores": [
+      [
+       "Avisa todo el tiempo.",
+       "Sube el límite o la duración."
+      ],
+      [
+       "Nunca avisa.",
+       "La métrica no tiene datos. Compruébala en Metrics Explorer."
+      ]
+     ],
+     "comprobar": "Ejecuta `gcloud monitoring policies list`.",
+     "enfoque": "detalle"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Uptime checks",
+     "parrafos": [
+      "Un **uptime check** visita tu página desde varios lugares del mundo cada cierto tiempo. Si falla, dispara una alerta. Es la forma de saber que el sitio cayó **antes** que tus clientes."
+     ],
+     "enfoque": "examen"
+    }
+   ],
+   "fuentes": [
+    [
+     "Alertas",
+     "https://docs.cloud.google.com/monitoring/alerts"
+    ],
+    [
+     "Uptime checks",
+     "https://docs.cloud.google.com/monitoring/uptime-checks"
+    ],
+    [
+     "Canales de notificación",
+     "https://docs.cloud.google.com/monitoring/support/notification-options"
+    ]
+   ]
+  },
+  {
+   "id": "m13-l02",
+   "titulo": "Ops Agent, métricas propias y Prometheus",
+   "objetivo": "Ver la memoria de una VM y medir lo que le importa a tu negocio.",
+   "bloques": [
+    {
+     "tipo": "texto",
+     "titulo": "Lo que Google no ve",
+     "parrafos": [
+      "Compute Engine informa CPU, red y disco desde fuera. **No sabe cuánta memoria** usa el sistema por dentro, ni qué escriben tus programas. Para eso se instala el **Ops Agent**, que envía métricas del sistema **y** registros."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "Google ve la casa desde la calle: si hay luz y si entra gente. El Ops Agent es alguien adentro que te cuenta cuánto queda en el refrigerador."
+    },
+    {
+     "tipo": "lista",
+     "items": [
+      "Entrar a la VM por SSH.",
+      "Descargar el instalador: `curl -sSO https://dl.google.com/cloudagents/add-google-cloud-ops-agent-repo.sh`",
+      "Instalar: `sudo bash add-google-cloud-ops-agent-repo.sh --also-install`",
+      "Comprobar: `sudo systemctl status google-cloud-ops-agent`",
+      "Para muchas VMs, usa una política de VM Manager o la opción de la consola."
+     ],
+     "ordenada": true,
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "aviso",
+     "nivel": "alerta",
+     "texto": "La cuenta de servicio de la VM necesita **Monitoring Metric Writer** y **Logs Writer**. Sin ellos, el agente corre, pero no llega nada."
+    },
+    {
+     "tipo": "aviso",
+     "nivel": "antiguo",
+     "texto": "Los agentes separados de *Monitoring* y *Logging* son antiguos. El **Ops Agent** los reemplaza."
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Métricas propias",
+     "encabezados": [
+      "Origen",
+      "Cómo"
+     ],
+     "filas": [
+      [
+       "Tu aplicación (carritos abiertos, ventas)",
+       "Envía la métrica con OpenTelemetry o la API de Monitoring. Su nombre empieza con `custom.googleapis.com/` o `workload.googleapis.com/`"
+      ],
+      [
+       "Un texto que se repite en los registros",
+       "Una **métrica basada en registros** (log-based metric)"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "log-metric",
+     "nombre": "Contar errores a partir de registros",
+     "para": "Convierte cada registro que coincide en un número.",
+     "partes": [
+      [
+       "gcloud logging metrics create",
+       "Crea una métrica basada en registros."
+      ],
+      [
+       "pagos-fallidos",
+       "El nombre."
+      ],
+      [
+       "--description=\"Pagos rechazados\"",
+       "Una nota."
+      ],
+      [
+       "--log-filter='severity=ERROR AND textPayload:\"pago rechazado\"'",
+       "Qué registros cuenta."
+      ]
+     ],
+     "orden": "Después puedes crear una alerta sobre ella. Solo cuenta desde que se crea.",
+     "salida": "Created [pagos-fallidos].",
+     "errores": [
+      [
+       "Siempre está en cero.",
+       "Prueba el filtro en Logs Explorer."
+      ]
+     ],
+     "comprobar": "Busca `logging.googleapis.com/user/pagos-fallidos` en Metrics Explorer.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Managed Service for Prometheus",
+     "parrafos": [
+      "**Prometheus** es una herramienta abierta muy usada en Kubernetes. Google ofrece una versión administrada: conservas tus consultas (**PromQL**) y tableros, y Google guarda los datos. En GKE Autopilot ya viene activado. En Standard se activa con `--enable-managed-prometheus`."
+     ],
+     "enfoque": "examen"
+    }
+   ],
+   "fuentes": [
+    [
+     "Ops Agent",
+     "https://docs.cloud.google.com/stackdriver/docs/solutions/agents/ops-agent"
+    ],
+    [
+     "Métricas definidas por el usuario",
+     "https://docs.cloud.google.com/monitoring/custom-metrics"
+    ],
+    [
+     "Métricas basadas en registros",
+     "https://docs.cloud.google.com/logging/docs/logs-based-metrics"
+    ],
+    [
+     "Managed Service for Prometheus",
+     "https://docs.cloud.google.com/stackdriver/docs/managed-prometheus"
+    ]
+   ]
+  },
+  {
+   "id": "m13-l03",
+   "titulo": "Buscar en los registros",
+   "objetivo": "Escribir filtros en Cloud Logging y leer el detalle de una entrada.",
+   "bloques": [
+    {
+     "tipo": "tabla",
+     "titulo": "Partes de un filtro",
+     "encabezados": [
+      "Campo",
+      "Ejemplo"
+     ],
+     "filas": [
+      [
+       "Tipo de recurso",
+       "`resource.type=\"gce_instance\"`"
+      ],
+      [
+       "Gravedad",
+       "`severity>=ERROR`"
+      ],
+      [
+       "Texto",
+       "`textPayload:\"timeout\"`"
+      ],
+      [
+       "Dato estructurado",
+       "`jsonPayload.usuario=\"ana\"`"
+      ],
+      [
+       "Nombre del registro",
+       "`logName:\"cloudaudit.googleapis.com\"`"
+      ],
+      [
+       "Tiempo",
+       "`timestamp>=\"2026-12-23T00:00:00Z\"`"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Dos signos que cambian todo",
+     "parrafos": [
+      "`=` pide que sea **exactamente** igual. `:` pide que **contenga**. Se combinan con `AND`, `OR` y `NOT`, en mayúsculas. Un salto de línea equivale a `AND`."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "Es buscar en tu correo: de quién, con qué palabra y desde qué fecha. Cuantas más pistas das, menos tienes que leer."
+    },
+    {
+     "tipo": "comando",
+     "id": "leer",
+     "nombre": "Leer registros desde la terminal",
+     "para": "Muestra los últimos errores de VMs.",
+     "partes": [
+      [
+       "gcloud logging read",
+       "Busca registros."
+      ],
+      [
+       "'resource.type=\"gce_instance\" AND severity>=ERROR'",
+       "El filtro, entre comillas simples para que la terminal no cambie las de adentro."
+      ],
+      [
+       "--limit=20",
+       "Máximo 20 resultados."
+      ],
+      [
+       "--freshness=2h",
+       "De las últimas 2 horas. Por defecto busca 1 día."
+      ]
+     ],
+     "orden": "Escribe primero un filtro amplio y luego agrega condiciones.",
+     "salida": "---\ninsertId: abc123\nseverity: ERROR\nresource:\n  type: gce_instance\ntextPayload: 'timeout al conectar con la base'\ntimestamp: '2026-12-23T15:04:05Z'",
+     "errores": [
+      [
+       "No devuelve nada.",
+       "Amplía `--freshness` y revisa el proyecto."
+      ],
+      [
+       "Error de sintaxis por el `>`.",
+       "Faltan las comillas simples alrededor del filtro."
+      ]
+     ],
+     "comprobar": "Prueba el mismo filtro en Logs Explorer.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Leer una entrada",
+     "parrafos": [
+      "Al abrirla en **Logs Explorer** ves: **cuándo** (`timestamp`), **qué recurso** (`resource`), **qué tan grave** (`severity`) y **el contenido** (`textPayload`, `jsonPayload` o `protoPayload`). `protoPayload` indica un registro de auditoría. El campo `trace` une los registros de una misma solicitud."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Gravedad, de menor a mayor",
+     "encabezados": [
+      "Nivel",
+      "Uso"
+     ],
+     "filas": [
+      [
+       "DEBUG, INFO, NOTICE",
+       "Funcionamiento normal"
+      ],
+      [
+       "WARNING",
+       "Algo raro, todavía funciona"
+      ],
+      [
+       "ERROR",
+       "Algo falló"
+      ],
+      [
+       "CRITICAL, ALERT, EMERGENCY",
+       "Atención inmediata"
+      ]
+     ]
+    }
+   ],
+   "fuentes": [
+    [
+     "Lenguaje de consulta",
+     "https://docs.cloud.google.com/logging/docs/view/logging-query-language"
+    ],
+    [
+     "Logs Explorer",
+     "https://docs.cloud.google.com/logging/docs/view/logs-explorer-interface"
+    ],
+    [
+     "gcloud logging read",
+     "https://docs.cloud.google.com/sdk/gcloud/reference/logging/read"
+    ]
+   ]
+  },
+  {
+   "id": "m13-l04",
+   "titulo": "Guardar y exportar registros",
+   "objetivo": "Usar el Log Router, buckets de registros y sinks.",
+   "bloques": [
+    {
+     "tipo": "texto",
+     "titulo": "El camino de un registro",
+     "parrafos": [
+      "Todo registro pasa por el **Log Router**, que lo compara con los **sinks**. Cada sink tiene un filtro y un destino. Un registro puede ir a varios destinos a la vez."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "ruta",
+     "pasos": [
+      [
+       "Registro",
+       "Un servicio escribe algo."
+      ],
+      [
+       "Log Router",
+       "Lo compara con cada sink."
+      ],
+      [
+       "Sink",
+       "Filtro + destino."
+      ],
+      [
+       "Destino",
+       "Bucket de registros, BigQuery, Cloud Storage o Pub/Sub."
+      ]
+     ]
+    },
+    {
+     "tipo": "analogia",
+     "texto": "El Log Router es la sala de clasificación del correo. Cada sink es una instrucción: “lo que diga *facturas*, una copia a Contabilidad”."
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Buckets que ya existen",
+     "encabezados": [
+      "Bucket",
+      "Qué guarda",
+      "Cuánto"
+     ],
+     "filas": [
+      [
+       "`_Required`",
+       "Auditoría de administración y eventos del sistema",
+       "**400 días**. No se puede cambiar ni desactivar"
+      ],
+      [
+       "`_Default`",
+       "Casi todo lo demás",
+       "**30 días**. Se puede ampliar hasta 3650"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "¿A dónde exporto?",
+     "encabezados": [
+      "Necesito…",
+      "Destino"
+     ],
+     "filas": [
+      [
+       "Analizar con SQL",
+       "**BigQuery**, o Log Analytics en el propio bucket de registros"
+      ],
+      [
+       "Guardar años al menor costo",
+       "**Cloud Storage**"
+      ],
+      [
+       "Enviar a un sistema externo (Splunk, tu oficina)",
+       "**Pub/Sub**"
+      ],
+      [
+       "Reunir registros de muchos proyectos",
+       "**Otro bucket de registros**, con un sink agregado"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "sink",
+     "nombre": "Crear un sink",
+     "para": "Envía copias de los errores a BigQuery.",
+     "partes": [
+      [
+       "gcloud logging sinks create",
+       "Crea un sink."
+      ],
+      [
+       "errores-a-bq",
+       "El nombre."
+      ],
+      [
+       "bigquery.googleapis.com/projects/tienda-dev-4821/datasets/registros",
+       "El destino. Para Cloud Storage: `storage.googleapis.com/BUCKET`."
+      ],
+      [
+       "--log-filter=\"severity>=ERROR\"",
+       "Qué envía."
+      ]
+     ],
+     "orden": "El destino debe existir. Al crearlo, gcloud muestra una **cuenta de servicio** (writer identity): dale permiso de escribir en el destino.",
+     "salida": "Created [https://logging.googleapis.com/v2/projects/tienda-dev-4821/sinks/errores-a-bq].\nPlease remember to grant `serviceAccount:service-345678901234@gcp-sa-logging.iam.gserviceaccount.com` the BigQuery Data Editor role on the dataset.",
+     "errores": [
+      [
+       "El destino sigue vacío.",
+       "Falta el permiso para la writer identity."
+      ],
+      [
+       "No están los registros de ayer.",
+       "Un sink **solo envía lo nuevo**."
+      ]
+     ],
+     "comprobar": "Genera un error y busca en el destino.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Toda la organización",
+     "parrafos": [
+      "Un **sink agregado** se crea en una organización o carpeta con `--include-children`, y recoge los registros de todos los proyectos de abajo."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "retencion",
+     "nombre": "Cambiar cuánto se guardan",
+     "para": "Amplía el bucket `_Default` a un año.",
+     "partes": [
+      [
+       "gcloud logging buckets update",
+       "Cambia un bucket de registros."
+      ],
+      [
+       "_Default",
+       "El bucket."
+      ],
+      [
+       "--location=global",
+       "Su ubicación."
+      ],
+      [
+       "--retention-days=365",
+       "Días que se guardan."
+      ]
+     ],
+     "orden": "Guardar más de 30 días tiene costo.",
+     "salida": "Updated bucket [_Default].",
+     "errores": [
+      [
+       "Con `_Required` da error.",
+       "Su retención no se cambia."
+      ]
+     ],
+     "comprobar": "Ejecuta `gcloud logging buckets list`.",
+     "enfoque": "detalle"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Gastar menos",
+     "parrafos": [
+      "Un **filtro de exclusión** evita guardar registros que no sirven, como cada visita correcta de un balanceador. Los de auditoría de `_Required` no se pueden excluir."
+     ],
+     "enfoque": "examen"
+    }
+   ],
+   "fuentes": [
+    [
+     "Enrutamiento",
+     "https://docs.cloud.google.com/logging/docs/routing/overview"
+    ],
+    [
+     "Configurar sinks",
+     "https://docs.cloud.google.com/logging/docs/export/configure_export_v2"
+    ],
+    [
+     "Buckets de registros",
+     "https://docs.cloud.google.com/logging/docs/buckets"
+    ],
+    [
+     "Log Analytics",
+     "https://docs.cloud.google.com/logging/docs/log-analytics"
+    ]
+   ]
+  },
+  {
+   "id": "m13-l05",
+   "titulo": "Registros de auditoría y de red",
+   "objetivo": "Saber quién hizo qué, y ver el tráfico de la red.",
+   "bloques": [
+    {
+     "tipo": "tabla",
+     "titulo": "Cuatro registros de auditoría",
+     "encabezados": [
+      "Tipo",
+      "Responde",
+      "¿Activo?",
+      "¿Cuesta?"
+     ],
+     "filas": [
+      [
+       "**Actividad del administrador**",
+       "¿Quién creó, cambió o borró algo?",
+       "Siempre",
+       "No"
+      ],
+      [
+       "**Acceso a los datos**",
+       "¿Quién **leyó** o escribió datos?",
+       "**No**, hay que activarlo (BigQuery sí lo trae)",
+       "Sí"
+      ],
+      [
+       "**Eventos del sistema**",
+       "¿Qué cambió Google por su cuenta?",
+       "Siempre",
+       "No"
+      ],
+      [
+       "**Política denegada**",
+       "¿A quién se le negó por una política de seguridad?",
+       "Siempre",
+       "Sí"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "El primero es el registro de quién movió los muebles. El segundo, de quién abrió los cajones para leer. El segundo produce muchísimas hojas, por eso viene apagado."
+    },
+    {
+     "tipo": "comando",
+     "id": "quien-borro",
+     "nombre": "¿Quién borró la VM?",
+     "para": "Busca en la actividad del administrador.",
+     "partes": [
+      [
+       "gcloud logging read",
+       "Lee registros."
+      ],
+      [
+       "'logName:\"cloudaudit.googleapis.com%2Factivity\" AND protoPayload.methodName:\"instances.delete\"'",
+       "El filtro: actividad del administrador y el método de borrar VMs."
+      ],
+      [
+       "--limit=5",
+       "Los 5 más recientes."
+      ],
+      [
+       "--freshness=7d",
+       "De la última semana."
+      ]
+     ],
+     "orden": "No hay que activar nada antes: este registro existe siempre.",
+     "salida": "protoPayload:\n  authenticationInfo:\n    principalEmail: luis@example.com\n  methodName: v1.compute.instances.delete\n  resourceName: projects/tienda-dev-4821/zones/us-central1-a/instances/web-1",
+     "errores": [
+      [
+       "`PERMISSION_DENIED`",
+       "Necesitas Logs Viewer. Para acceso a datos: **Private Logs Viewer**."
+      ]
+     ],
+     "comprobar": "`principalEmail` dice quién y `timestamp`, cuándo.",
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Activar el acceso a los datos",
+     "parrafos": [
+      "En **IAM y administración → Registros de auditoría** eliges el servicio y marcas lectura, escritura o ambas. Hazlo solo en los servicios que lo necesitan: el volumen puede ser enorme."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "tabla",
+     "titulo": "Registros de red",
+     "encabezados": [
+      "Registro",
+      "Qué muestra",
+      "Dónde se activa"
+     ],
+     "filas": [
+      [
+       "**VPC Flow Logs**",
+       "Una muestra de las conexiones: IPs, puertos y bytes",
+       "En la **subred**"
+      ],
+      [
+       "**Reglas de firewall**",
+       "Conexiones que una regla permitió o negó",
+       "En la **regla**"
+      ],
+      [
+       "**Cloud NAT**",
+       "Conexiones de salida y errores",
+       "En el **NAT**"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "flow",
+     "nombre": "Activar VPC Flow Logs",
+     "para": "Registra el tráfico de una subred.",
+     "partes": [
+      [
+       "gcloud compute networks subnets update",
+       "Cambia la subred."
+      ],
+      [
+       "subred-web",
+       "La subred."
+      ],
+      [
+       "--region=us-central1",
+       "Su región."
+      ],
+      [
+       "--enable-flow-logs",
+       "Activa el registro."
+      ],
+      [
+       "--logging-flow-sampling=0.5",
+       "Guarda la mitad de los flujos registrados. Baja el costo."
+      ]
+     ],
+     "orden": "Útil para saber quién habla con quién o qué causa el tráfico.",
+     "salida": "Updated [.../subnetworks/subred-web].",
+     "errores": [
+      [
+       "Buscas el contenido de los mensajes.",
+       "Solo guarda datos de la conexión. Para el contenido está Packet Mirroring."
+      ]
+     ],
+     "comprobar": "Busca `vpc_flows` en Logs Explorer.",
+     "enfoque": "examen"
+    }
+   ],
+   "fuentes": [
+    [
+     "Registros de auditoría",
+     "https://docs.cloud.google.com/logging/docs/audit"
+    ],
+    [
+     "Acceso a los datos",
+     "https://docs.cloud.google.com/logging/docs/audit/configure-data-access"
+    ],
+    [
+     "VPC Flow Logs",
+     "https://docs.cloud.google.com/vpc/docs/flow-logs"
+    ]
+   ]
+  },
+  {
+   "id": "m13-l06",
+   "titulo": "Diagnosticar y optimizar",
+   "objetivo": "Elegir la herramienta correcta para cada síntoma.",
+   "bloques": [
+    {
+     "tipo": "tabla",
+     "titulo": "¿Qué abro?",
+     "encabezados": [
+      "Síntoma o pregunta",
+      "Herramienta"
+     ],
+     "filas": [
+      [
+       "Una solicitud tarda y pasa por varios servicios",
+       "**Cloud Trace**: cuánto tardó cada parte"
+      ],
+      [
+       "El programa gasta mucha CPU o memoria",
+       "**Cloud Profiler**: qué función la usa"
+      ],
+      [
+       "Una consulta SQL es lenta",
+       "**Query Insights**: qué consulta y su plan"
+      ],
+      [
+       "¿Qué índice me falta?",
+       "**Index Advisor**: recomienda índices"
+      ],
+      [
+       "¿La falla es mía o de Google?",
+       "**Personalized Service Health**: incidentes que afectan a tus proyectos"
+      ],
+      [
+       "¿Qué pasa hoy en mis aplicaciones?",
+       "**Cloud Hub**: incidentes, estado, mantenimientos y cuotas en un lugar"
+      ],
+      [
+       "¿En qué gasto de más?",
+       "**Active Assist** y sus recomendadores"
+      ]
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "analogia",
+     "texto": "Trace es el seguimiento de un paquete: cuánto estuvo en cada sucursal. Profiler es un estudio médico: qué órgano trabaja de más. Service Health es el parte meteorológico: dice si llueve en toda la ciudad o solo gotea tu techo."
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Active Assist",
+     "parrafos": [
+      "Revisa tu uso y recomienda: apagar VMs inactivas, reducir las que son demasiado grandes, quitar roles que nadie usa o borrar discos sin conectar. Las ves en **Recomendaciones** o con gcloud."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "comando",
+     "id": "recomendaciones",
+     "nombre": "Ver recomendaciones de tamaño",
+     "para": "Lista VMs que conviene reducir.",
+     "partes": [
+      [
+       "gcloud recommender recommendations list",
+       "Lista recomendaciones."
+      ],
+      [
+       "--recommender=google.compute.instance.MachineTypeRecommender",
+       "Qué recomendador: tamaño de VMs."
+      ],
+      [
+       "--location=us-central1-a",
+       "La zona."
+      ],
+      [
+       "--project=tienda-dev-4821",
+       "El proyecto."
+      ]
+     ],
+     "orden": "Las VMs necesitan varios días de uso para tener recomendaciones.",
+     "salida": "RECOMMENDATION_ID  PRIMARY_IMPACT_CATEGORY  RECOMMENDATION_STATE  DESCRIPTION\n1a2b3c...          COST                     ACTIVE                Save cost by changing machine type from e2-standard-8 to e2-standard-2.",
+     "errores": [
+      [
+       "La lista sale vacía.",
+       "No hay datos suficientes, o las VMs ya tienen buen tamaño."
+      ]
+     ],
+     "comprobar": "Compara con la gráfica de CPU antes de aceptar.",
+     "enfoque": "detalle"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Gemini Cloud Assist en Monitoring",
+     "parrafos": [
+      "Puedes pedir en lenguaje normal una gráfica o una consulta, y pedir ayuda para investigar una alerta. Resume registros y métricas y propone causas. Confirma siempre la conclusión con los datos."
+     ],
+     "enfoque": "examen"
+    },
+    {
+     "tipo": "texto",
+     "titulo": "Un orden que funciona",
+     "parrafos": [
+      "1. ¿Hay un incidente de Google? (**Service Health**). 2. ¿Qué cambió? (**registros de auditoría**). 3. ¿Qué dicen las métricas? 4. ¿Qué dicen los registros? 5. Trace o Profiler para el detalle."
+     ],
+     "enfoque": "examen"
+    }
+   ],
+   "fuentes": [
+    [
+     "Cloud Trace",
+     "https://docs.cloud.google.com/trace/docs/overview"
+    ],
+    [
+     "Cloud Profiler",
+     "https://docs.cloud.google.com/profiler/docs/about-profiler"
+    ],
+    [
+     "Query Insights",
+     "https://docs.cloud.google.com/sql/docs/postgres/using-query-insights"
+    ],
+    [
+     "Personalized Service Health",
+     "https://docs.cloud.google.com/service-health/docs/overview"
+    ],
+    [
+     "Active Assist",
+     "https://docs.cloud.google.com/recommender/docs/whatis-activeassist"
+    ],
+    [
+     "Cloud Hub",
+     "https://docs.cloud.google.com/hub/docs/overview"
+    ]
+   ]
+  }
+ ]
+}

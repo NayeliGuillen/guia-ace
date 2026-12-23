@@ -1,0 +1,334 @@
+{
+ "preguntas": [
+  {
+   "id": "m11-x01",
+   "leccion": "m11-l01",
+   "seccion": "s3",
+   "titulo": "Un cliente sin cuenta de Google",
+   "enunciado": "Un cliente debe descargar un PDF privado durante los próximos 15 minutos. No tiene cuenta de Google y nadie más debe tener acceso general al bucket.",
+   "pregunta": "¿Qué haces?",
+   "opciones": [
+    {
+     "texto": "Crear una signed URL que dure 15 minutos",
+     "porque": "Da acceso temporal a ese archivo, sin cuenta."
+    },
+    {
+     "texto": "Dar a `allUsers` el rol de lectura en el bucket y quitarlo después de 15 minutos",
+     "porque": "Todo el bucket sería público durante ese tiempo."
+    },
+    {
+     "texto": "Crearle una cuenta de servicio y enviarle la llave",
+     "porque": "Es una credencial permanente en manos ajenas."
+    },
+    {
+     "texto": "Pasar el archivo a la clase Archive",
+     "porque": "La clase no cambia el acceso."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Temporal, un solo archivo y sin cuenta: son las tres señas de una signed URL.",
+   "clave": "“Acceso temporal” + “sin cuenta de Google” → signed URL.",
+   "fuente": [
+    "Signed URLs",
+    "https://docs.cloud.google.com/storage/docs/access-control/signed-urls"
+   ]
+  },
+  {
+   "id": "m11-x02",
+   "leccion": "m11-l01",
+   "seccion": "s3",
+   "titulo": "Registros que la ley protege",
+   "enunciado": "Una ley exige conservar ciertos archivos 7 años. Nadie, ni siquiera un administrador, debe poder borrarlos o acortar ese plazo.",
+   "pregunta": "¿Qué configuras?",
+   "opciones": [
+    {
+     "texto": "Una política de retención de 7 años y Bucket Lock",
+     "porque": "La retención impide borrar, y el bloqueo impide quitar o acortar la política."
+    },
+    {
+     "texto": "Una política de retención de 7 años",
+     "porque": "Un administrador todavía podría quitarla."
+    },
+    {
+     "texto": "Object Versioning en el bucket y una copia diaria en otra región",
+     "porque": "Conserva versiones, pero un administrador puede borrarlas."
+    },
+    {
+     "texto": "La clase Archive",
+     "porque": "Cobra por borrar antes de tiempo, pero no lo impide."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "La palabra clave es “ni siquiera un administrador”: ahí entra el bloqueo.",
+   "clave": "“Cumplimiento legal” + “nadie puede borrarlo” → retención + Bucket Lock.",
+   "fuente": [
+    "Bucket Lock",
+    "https://docs.cloud.google.com/storage/docs/bucket-lock"
+   ]
+  },
+  {
+   "id": "m11-x03",
+   "leccion": "m11-l02",
+   "seccion": "s3",
+   "titulo": "Registros que envejecen",
+   "enunciado": "Unos registros se leen seguido durante 30 días. Después casi nunca, y al cumplir 3 años deben borrarse. Quieres el menor costo sin trabajo manual.",
+   "pregunta": "¿Qué configuras?",
+   "opciones": [
+    {
+     "texto": "Ciclo de vida: a una clase más fría a los 30 días y borrar a los 1095 días",
+     "porque": "Sigue el uso real y borra solo."
+    },
+    {
+     "texto": "Guardarlos en Archive desde el primer día y borrarlos a los 3 años con un script",
+     "porque": "Leerlos seguido el primer mes saldría caro, y el script requiere trabajo."
+    },
+    {
+     "texto": "Object Versioning con 3 versiones",
+     "porque": "Cuenta versiones, no edad."
+    },
+    {
+     "texto": "Una política de retención de 3 años",
+     "porque": "Impide borrar antes, pero no borra ni cambia de clase."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "El ciclo de vida cambia de clase y borra por edad.",
+   "clave": "“Después de X días mover o borrar” → ciclo de vida.",
+   "fuente": [
+    "Ciclo de vida",
+    "https://docs.cloud.google.com/storage/docs/lifecycle"
+   ]
+  },
+  {
+   "id": "m11-x04",
+   "leccion": "m11-l02",
+   "seccion": "s3",
+   "titulo": "Demasiadas versiones",
+   "enunciado": "Un bucket con Object Versioning crece sin control. Quieres conservar solo las 3 versiones anteriores más recientes de cada archivo.",
+   "pregunta": "¿Qué agregas?",
+   "opciones": [
+    {
+     "texto": "Una regla `Delete` con la condición `numNewerVersions`",
+     "porque": "Borra las versiones que ya tienen suficientes más nuevas."
+    },
+    {
+     "texto": "Una regla `Delete` con `age: 3`",
+     "porque": "Borraría por días, también versiones que quieres conservar."
+    },
+    {
+     "texto": "Desactivar las versiones",
+     "porque": "Deja de guardar nuevas, pero no borra las que ya existen."
+    },
+    {
+     "texto": "Bucket Lock con una retención de 3 días para todo el bucket",
+     "porque": "Impide borrar durante ese tiempo. No limpia."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Hay una condición hecha para contar versiones.",
+   "clave": "“Conservar solo N versiones” → `numNewerVersions`.",
+   "fuente": [
+    "Ciclo de vida",
+    "https://docs.cloud.google.com/storage/docs/lifecycle"
+   ]
+  },
+  {
+   "id": "m11-x05",
+   "leccion": "m11-l03",
+   "seccion": "s3",
+   "titulo": "Una consulta sin sorpresas",
+   "enunciado": "Un analista escribió una consulta sobre tablas de varios terabytes. Quiere saber cuánto costará **antes** de ejecutarla.",
+   "pregunta": "¿Qué hace?",
+   "opciones": [
+    {
+     "texto": "Ejecutarla con `--dry_run` y calcular el costo con los bytes que informa",
+     "porque": "No ejecuta la consulta ni la cobra."
+    },
+    {
+     "texto": "Agregar `LIMIT 100` y ver cuánto cobra",
+     "porque": "No reduce lo que se lee, y ya habría pagado."
+    },
+    {
+     "texto": "Revisar la factura al día siguiente",
+     "porque": "Es después de gastar."
+    },
+    {
+     "texto": "Crear un presupuesto de 10 USD para el proyecto y esperar el aviso",
+     "porque": "Avisa tarde y no estima la consulta."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "La estimación usa bytes procesados, que es lo que se cobra a pedido.",
+   "clave": "“¿Cuánto costará esta consulta?” → dry run.",
+   "fuente": [
+    "Estimar costos",
+    "https://docs.cloud.google.com/bigquery/docs/best-practices-costs"
+   ]
+  },
+  {
+   "id": "m11-x06",
+   "leccion": "m11-l03",
+   "seccion": "s3",
+   "titulo": "Solo la última semana",
+   "enunciado": "Cada consulta sobre una tabla de 3 años lee todo, aunque solo interesa la última semana. El costo es alto.",
+   "pregunta": "¿Qué cambias?",
+   "opciones": [
+    {
+     "texto": "Particionar la tabla por fecha y filtrar por esa columna",
+     "porque": "BigQuery lee solo las particiones necesarias."
+    },
+    {
+     "texto": "Agregar `ORDER BY fecha DESC LIMIT 1000`",
+     "porque": "Tiene que leer todo para poder ordenar."
+    },
+    {
+     "texto": "Exportar la tabla a Cloud SQL",
+     "porque": "Una base operativa no está hecha para esto."
+    },
+    {
+     "texto": "Dar más memoria a BigQuery",
+     "porque": "No tiene servidores que ajustar."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "La partición permite saltarse lo que no hace falta.",
+   "clave": "“Consultas por fecha” + “leer menos” → partición por fecha.",
+   "fuente": [
+    "Tablas con particiones",
+    "https://docs.cloud.google.com/bigquery/docs/partitioned-tables"
+   ]
+  },
+  {
+   "id": "m11-x07",
+   "leccion": "m11-l04",
+   "seccion": "s3",
+   "titulo": "Un UPDATE sin WHERE",
+   "enunciado": "A las 10:42 alguien cambió por error todos los precios en Cloud SQL. Las copias automáticas son a las 3:00 y PITR está activo. Quieres perder lo menos posible.",
+   "pregunta": "¿Qué haces?",
+   "opciones": [
+    {
+     "texto": "Clonar la instancia al punto en el tiempo de las 10:41",
+     "porque": "Recupera todo lo anterior al error, menos un minuto."
+    },
+    {
+     "texto": "Restaurar la copia de las 3:00",
+     "porque": "Perderías casi ocho horas de cambios."
+    },
+    {
+     "texto": "Promover la réplica de lectura",
+     "porque": "El error ya se copió a la réplica."
+    },
+    {
+     "texto": "Cambiar a la zona de reserva de alta disponibilidad con un failover manual",
+     "porque": "La reserva tiene los mismos datos, con el error."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Réplicas y alta disponibilidad copian también los errores. Solo PITR regresa en el tiempo.",
+   "clave": "“Error humano” + “momento exacto” → PITR.",
+   "fuente": [
+    "PITR en Cloud SQL",
+    "https://docs.cloud.google.com/sql/docs/postgres/backup-recovery/pitr"
+   ]
+  },
+  {
+   "id": "m11-x08",
+   "leccion": "m11-l04",
+   "seccion": "s3",
+   "titulo": "Se borraron filas en BigQuery",
+   "enunciado": "Ayer alguien borró filas de una tabla de BigQuery. No hay copia ni exportación.",
+   "pregunta": "¿Cómo las recuperas?",
+   "opciones": [
+    {
+     "texto": "Consultar la tabla como estaba antes con `FOR SYSTEM_TIME AS OF`",
+     "porque": "El viaje en el tiempo guarda hasta 7 días por defecto."
+    },
+    {
+     "texto": "Pedir a soporte una copia de los discos",
+     "porque": "BigQuery no funciona con discos tuyos."
+    },
+    {
+     "texto": "Usar Object Versioning en el dataset para volver a la versión de ayer",
+     "porque": "Es de Cloud Storage."
+    },
+    {
+     "texto": "No se puede, porque no hay copia",
+     "porque": "El viaje en el tiempo está activo por defecto."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "Puedes guardar el resultado de esa consulta en una tabla nueva.",
+   "clave": "“BigQuery” + “hace pocos días” → viaje en el tiempo.",
+   "fuente": [
+    "Viaje en el tiempo",
+    "https://docs.cloud.google.com/bigquery/docs/time-travel"
+   ]
+  },
+  {
+   "id": "m11-x09",
+   "leccion": "m11-l05",
+   "seccion": "s3",
+   "titulo": "Controlar la llave",
+   "enunciado": "Una norma exige que la empresa pueda **rotar y desactivar** las llaves que cifran sus datos en Cloud Storage y BigQuery, sin escribir su propio cifrado.",
+   "pregunta": "¿Qué usas?",
+   "opciones": [
+    {
+     "texto": "CMEK, con llaves en Cloud KMS",
+     "porque": "Tú controlas la llave, y los servicios cifran con ella."
+    },
+    {
+     "texto": "El cifrado predeterminado",
+     "porque": "Google administra las llaves y no puedes desactivarlas."
+    },
+    {
+     "texto": "Cifrar cada archivo en tu computadora antes de subirlo a Cloud Storage",
+     "porque": "Es tu propio cifrado, lo que se quería evitar."
+    },
+    {
+     "texto": "Un bucket privado",
+     "porque": "Controla el acceso, no las llaves."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "CMEK es el punto medio: control de la llave sin hacer el trabajo de cifrar.",
+   "clave": "“Controlar o rotar la llave” → CMEK con Cloud KMS.",
+   "fuente": [
+    "CMEK",
+    "https://docs.cloud.google.com/kms/docs/cmek"
+   ]
+  },
+  {
+   "id": "m11-x10",
+   "leccion": "m11-l05",
+   "seccion": "s3",
+   "titulo": "¿Qué bases no tienen copia?",
+   "enunciado": "Una empresa tiene 60 bases de Cloud SQL, Spanner y AlloyDB en 12 proyectos. Quiere ver en un solo lugar cuáles no tienen copias de seguridad.",
+   "pregunta": "¿Qué usas?",
+   "opciones": [
+    {
+     "texto": "Database Center",
+     "porque": "Reúne la flota y señala problemas de protección y seguridad."
+    },
+    {
+     "texto": "Cloud Trace",
+     "porque": "Sigue solicitudes de una aplicación."
+    },
+    {
+     "texto": "La página de Cloud SQL de cada proyecto",
+     "porque": "Son 12 páginas, y no incluye Spanner ni AlloyDB."
+    },
+    {
+     "texto": "Una consulta de `gcloud sql backups list` por cada una de las 60 bases",
+     "porque": "Solo sirve para Cloud SQL y es manual."
+    }
+   ],
+   "correcta": 0,
+   "explicacion": "“Flota de bases de datos” casi siempre señala a Database Center.",
+   "clave": "“Todas las bases en un solo lugar” → Database Center.",
+   "fuente": [
+    "Database Center",
+    "https://docs.cloud.google.com/database-center/docs/overview"
+   ]
+  }
+ ]
+}

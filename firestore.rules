@@ -1,0 +1,21 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Un documento por persona: usuarios/{uid}. Solo su dueño puede leerlo o escribirlo.
+    match /usuarios/{uid} {
+      function esDueno() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+      function esValido() {
+        return request.resource.data.keys().hasOnly(['datos', 'actualizado'])
+          && request.resource.data.keys().hasAll(['datos', 'actualizado'])
+          && request.resource.data.datos is string
+          && request.resource.data.datos.size() < 900000
+          && request.resource.data.actualizado == request.time;
+      }
+      allow read, delete: if esDueno();
+      allow create, update: if esDueno() && esValido();
+    }
+    // Todo lo demás queda cerrado: lo que no se permite aquí se rechaza.
+  }
+}

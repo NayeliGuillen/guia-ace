@@ -1,8 +1,8 @@
 // Permite abrir la página sin internet. Siempre intenta primero la red para mostrar lo más reciente.
-const CACHE = "ruta-ace-v7";
+const CACHE = "ruta-ace-v8";
 const BASICO = [
   "./", "css/estilos.css", "fuentes/bricolage-latin.woff2", "js/app.js", "js/contenido.js", "js/cuenta.js", "js/ejercicios.js", "js/examen.js", "js/firebase-config.js",
-  "js/lecciones.js", "js/nube.js", "js/panel.js", "js/plan.js", "js/progreso.js", "js/rapida.js", "js/util.js", "js/validador.js",
+  "js/lecciones.js", "js/nube.js", "js/panel.js", "js/plan.js", "js/progreso.js", "js/rapida.js", "js/tema.js", "js/util.js", "js/validador.js",
   "contenido/indice.json", "contenido/flags.json",
   ...["fichas", "tarjetas", "arboles", "autoevaluacion", "glosario", "cursos"].map((n) => `contenido/rapida/${n}.json`),
 ];

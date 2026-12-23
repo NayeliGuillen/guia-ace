@@ -7,6 +7,18 @@
   <meta name="description" content="Guía de estudio en español para la certificación Google Cloud Associate Cloud Engineer.">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23123a5c'/%3E%3Cpath d='M7 16h8M15 16l9-8M15 16h9M15 16l9 8' stroke='%23ffc93c' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <script>
+    // Antes de pintar, para que no parpadee: el tema elegido con el botón o, si no hay, el del dispositivo.
+    (() => {
+      const oscuro = matchMedia("(prefers-color-scheme: dark)");
+      window.aplicarTema = () => {
+        let t = null;
+        try { t = localStorage.getItem("ace.tema"); } catch { /* sin almacenamiento */ }
+        document.documentElement.dataset.tema = ["claro", "oscuro"].includes(t) ? t : oscuro.matches ? "oscuro" : "claro";
+      };
+      window.aplicarTema();
+    })();
+  </script>
   <link rel="preload" href="fuentes/bricolage-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/estilos.css">
   <script type="module" src="js/app.js"></script>
@@ -23,6 +35,7 @@
       <a href="#/errores" data-nav="errores">Repaso <span id="cuenta-errores" hidden></span></a>
       <a href="#/avance" data-nav="avance">Avance</a>
     </nav>
+    <button type="button" id="tema"></button>
     <div class="cuenta">
       <button type="button" id="cuenta-boton" aria-expanded="false" aria-controls="cuenta-panel" aria-label="Tu cuenta"></button>
       <div id="cuenta-panel" role="group" aria-label="Tu cuenta" hidden></div>

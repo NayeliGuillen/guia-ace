@@ -6,6 +6,7 @@ import { dibujarBloques } from "./lecciones.js";
 import { dibujarEjercicio, TIPOS } from "./ejercicios.js";
 import { vistaProgreso, vistaErrores, urlRepaso, colaRepaso, conectarRespaldo } from "./panel.js";
 import { montarCuenta } from "./cuenta.js";
+import { montarTema } from "./tema.js";
 import { RUTAS_RAPIDAS, dominio } from "./rapida.js";
 import { examen, dibujarPregunta } from "./examen.js";
 import { calcularPlan, tarjetaHoy, vistaPlan } from "./plan.js";
@@ -19,6 +20,7 @@ const progreso = new Progreso(almacen);
 const contenedor = document.getElementById("contenido");
 const nube = new Nube(progreso, () => dibujarCuenta());
 const dibujarCuenta = montarCuenta(nube);
+montarTema(almacen);
 
 /** Módulos del índice; los publicados traen además sus lecciones. */
 async function datosPlan() {

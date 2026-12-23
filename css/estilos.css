@@ -43,6 +43,18 @@ h1:focus-visible, main:focus-visible { outline: none; box-shadow: none; }
 .barra-superior nav a:hover { background: var(--noche-2); }
 .barra-superior nav a[aria-current] { background: #fff; color: #10283b; font-weight: 650; }
 #cuenta-errores { margin-left: .35rem; min-width: 1.5rem; text-align: center; padding: 0 .35rem; border-radius: 1rem; font-size: .85rem; background: var(--senal); color: var(--sobre-senal); }
+.barra-superior nav { margin-left: auto; }
+.cuenta { position: relative; }
+#cuenta-boton { gap: .45rem; padding: 0 .85rem; color: #fff; background: var(--noche-2); border: 1px solid rgb(255 255 255 / .22); }
+#cuenta-boton:hover { border-color: rgb(255 255 255 / .55); } #cuenta-boton.con-sesion { position: relative; width: 44px; padding: 0; justify-content: center; }
+.cuenta svg { width: 1.2rem; height: 1.2rem; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.avatar { display: grid; place-items: center; flex: none; width: 2.1rem; height: 2.1rem; border-radius: 50%; background: #2e6b1f; color: #fff; font-size: 1.05rem; font-weight: 600; line-height: 1; }
+.punto { flex: none; width: .7rem; height: .7rem; border-radius: 50%; } .punto.bien { background: #5fdc9b; } .punto.espera { background: var(--senal); } .punto.mal { background: #ff7b6e; }
+#cuenta-boton .punto { position: absolute; right: 1px; bottom: 1px; width: .85rem; height: .85rem; border: 2px solid var(--noche-2); }
+#cuenta-panel { position: absolute; top: calc(100% + .5rem); right: 0; z-index: 7; width: max-content; min-width: 17rem; max-width: min(24rem, calc(100vw - 2rem)); padding: 1.1rem; background: var(--papel); color: var(--tinta); border: 1px solid var(--linea); border-radius: 18px; box-shadow: 0 14px 36px rgb(0 0 0 / .28); }
+#cuenta-panel p { margin: 0; } #cuenta-panel .estado { display: flex; align-items: center; gap: .6rem; line-height: 1.4; } #cuenta-panel .mal { margin-top: .75rem; }
+#cuenta-panel .punto.bien { background: #1f9d63; } #cuenta-panel button { gap: .5rem; margin: .9rem .4rem 0 0; border-width: 1px; border-radius: 2rem; }
+.quien { display: flex; align-items: center; gap: .8rem; margin-bottom: .9rem; } .quien .avatar { width: 2.9rem; height: 2.9rem; font-size: 1.35rem; } .quien p { min-width: 0; line-height: 1.35; } .quien strong, .quien p span { display: block; overflow-wrap: anywhere; } .quien p span { color: var(--suave); }
 .franja { max-width: none; margin: 0; padding: .6rem 1rem; background: var(--cuidado-fondo); text-align: center; }
 footer { max-width: 60rem; margin: 0 auto; padding: 1.5rem 1rem 2.5rem; color: var(--suave); font-size: .9rem; border-top: 1px solid var(--linea); }
 .migas { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; margin-bottom: 1rem; color: var(--suave); }
@@ -148,7 +160,8 @@ main section { margin-bottom: 2.5rem; } .avance td { font-variant-numeric: tabul
 @media (max-width: 30rem) { .copiar { float: none; display: flex; margin: 0 0 .5rem auto; } }
 /* En el celular, el menú va abajo, al alcance del pulgar */
 @media (max-width: 47.99rem) {
-  #racha { margin-right: 0; }
+  #racha { margin: 0 0 0 auto; } .marca:has(+ #racha[hidden]) { margin-right: auto; } .barra-superior { gap: 0 .6rem; }
+  #cuenta-boton:not(.con-sesion) { width: 44px; padding: 0; justify-content: center; } #cuenta-boton:not(.con-sesion) span { display: none; }
   .barra-superior nav { position: fixed; inset: auto 0 0; z-index: 6; margin: 0; padding: .3rem .3rem calc(.3rem + env(safe-area-inset-bottom)); gap: .15rem; background: var(--noche); font-size: .88rem; }
   .barra-superior nav a { flex: 1; justify-content: center; padding: 0 .1rem; min-height: 48px; } #cuenta-errores { margin-left: .2rem; min-width: 1.2rem; font-size: .78rem; }
   footer { padding-bottom: 6.5rem; }
@@ -184,3 +197,4 @@ input[type="search"] { font: inherit; min-height: 44px; padding: .4rem .7rem; ma
 .oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .calendario h3::first-letter { text-transform: uppercase; } .calendario .meta::before { background: var(--examen); border-color: var(--examen); }
 input[type="date"] { font: inherit; min-height: 44px; padding: .4rem .7rem; color: var(--tinta); background: var(--papel); border: 1px solid var(--suave); border-radius: 8px; }
+@media (min-width: 48rem) and (max-width: 53.99rem) { #racha { display: none; } }

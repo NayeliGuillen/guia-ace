@@ -4,7 +4,8 @@ import { Progreso, resumir, preparacion } from "./progreso.js";
 import { Nube } from "./nube.js";
 import { dibujarBloques } from "./lecciones.js";
 import { dibujarEjercicio, TIPOS } from "./ejercicios.js";
-import { vistaProgreso, vistaErrores, urlRepaso, colaRepaso, conectarRespaldo, dibujarCuenta } from "./panel.js";
+import { vistaProgreso, vistaErrores, urlRepaso, colaRepaso, conectarRespaldo } from "./panel.js";
+import { montarCuenta } from "./cuenta.js";
 import { RUTAS_RAPIDAS, dominio } from "./rapida.js";
 import { examen, dibujarPregunta } from "./examen.js";
 import { calcularPlan, tarjetaHoy, vistaPlan } from "./plan.js";
@@ -16,10 +17,8 @@ const almacen = (() => {
 })();
 const progreso = new Progreso(almacen);
 const contenedor = document.getElementById("contenido");
-const nube = new Nube(progreso, () => {
-  const caja = document.querySelector(".cuenta");
-  if (caja) dibujarCuenta(caja, nube);
-});
+const nube = new Nube(progreso, () => dibujarCuenta());
+const dibujarCuenta = montarCuenta(nube);
 
 /** Módulos del índice; los publicados traen además sus lecciones. */
 async function datosPlan() {
@@ -136,7 +135,7 @@ async function repaso(idModulo, id) {
 
 let avisoPendiente = "";
 async function avance() {
-  const el = vistaProgreso(await cargarDisponibles(), progreso, nube, await cargarModulo("rapida"), await dominio(progreso));
+  const el = vistaProgreso(await cargarDisponibles(), progreso, await cargarModulo("rapida"), await dominio(progreso));
   conectarRespaldo(el, progreso, (texto) => { avisoPendiente = texto; navegar(); });
   if (avisoPendiente) { el.querySelector(".aviso-respaldo").textContent = avisoPendiente; avisoPendiente = ""; }
   return el;

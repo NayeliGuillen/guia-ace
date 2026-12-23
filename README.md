@@ -79,7 +79,7 @@ git commit -m "Conecta Firebase"
 git push
 ```
 
-9. Espera unos minutos, abre tu página, entra a **Avance** e inicia sesión con Google. Repite en otro dispositivo para confirmar que aparece tu avance.
+9. Espera unos minutos, abre tu página, presiona **Entrar** arriba a la derecha e inicia sesión con Google. Repite en otro dispositivo para confirmar que aparece tu avance.
 
 ### ¿Es seguro publicar la `apiKey`?
 

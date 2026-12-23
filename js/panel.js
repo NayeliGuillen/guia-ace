@@ -3,13 +3,12 @@ import { esc, fmt, nodo, fecha, barra, anillo } from "./util.js";
 import { resumir, preparacion } from "./progreso.js";
 import { TIPOS } from "./ejercicios.js";
 
-export function vistaProgreso(modulos, progreso, nube, rapida, dominio) {
+export function vistaProgreso(modulos, progreso, rapida, dominio) {
   const lecciones = modulos.flatMap((m) => m.lecciones), ejercicios = modulos.flatMap((m) => m.ejercicios);
   const t = resumir(progreso, lecciones, ejercicios);
   const pendientes = [...ejercicios, ...modulos.flatMap((m) => m.examen), ...rapida.ejercicios].filter((e) => progreso.ejercicio(e.id)?.pendiente).length;
   const el = nodo(`<div>
     <h1 tabindex="-1">Mi avance</h1><p><a href="#/plan">Ver mi plan diario</a></p>
-    <section><h2>Sincronizar entre dispositivos</h2><div class="cuenta"></div></section>
     <dl class="cifras">
       <div><dt>Lecciones vistas</dt><dd>${t.vistas} <small>de ${t.lecciones}</small></dd></div>
       <div><dt>Ejercicios resueltos</dt><dd>${t.resueltos} <small>de ${t.ejercicios}</small></dd></div>
@@ -33,26 +32,7 @@ export function vistaProgreso(modulos, progreso, nube, rapida, dominio) {
         <button type="button" class="peligro" data-r="borrar">Borrar progreso</button></div>
       <p class="aviso-respaldo" role="status"></p></section>
   </div>`);
-  dibujarCuenta(el.querySelector(".cuenta"), nube);
   return el;
-}
-
-const ESTADOS = {
-  "sin-configurar": "La sincronización aún no está configurada. Tu avance se guarda en este dispositivo.",
-  cargando: "Conectando…",
-  "sin-sesion": "Inicia sesión para continuar en otro dispositivo donde te quedaste aquí.",
-  sincronizando: "Sincronizando…",
-  sincronizado: "Tu avance está guardado en la nube.",
-  "sin-conexion": "Sin conexión. Tu avance se guarda aquí y se sincronizará cuando vuelva internet.",
-  error: "Hubo un problema al sincronizar.",
-};
-export function dibujarCuenta(caja, nube) {
-  const u = nube.usuario;
-  caja.innerHTML = `${u ? `<p>Sesión de <strong>${esc(u.displayName || u.email)}</strong></p>` : ""}
-    <p>${esc(ESTADOS[nube.estado])}</p>${nube.error ? `<p class="mal">${esc(nube.error)}</p>` : ""}
-    <div class="acciones">${u ? '<button type="button" data-n="sincronizar">Sincronizar ahora</button><button type="button" data-n="salir">Cerrar sesión</button>'
-    : nube.estado === "sin-sesion" ? '<button type="button" class="principal" data-n="entrar">Iniciar sesión con Google</button>' : ""}</div>`;
-  caja.onclick = (ev) => { const a = ev.target.closest("[data-n]")?.dataset.n; if (a) nube[a](); };
 }
 
 export function conectarRespaldo(el, progreso, alTerminar) {

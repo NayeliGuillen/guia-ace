@@ -18,3 +18,7 @@ node_modules/
 Thumbs.db
 .claude/
 .vscode/
+
+# Notas de trabajo: el repositorio es público
+AVANCES.md
+CLAUDE.md

@@ -13,6 +13,13 @@ Guía de estudio en español para la certificación Google Cloud Associate Cloud
 
 “Lo entiendo” mide lecciones y ejercicios. “Listo para el examen” mide las preguntas tipo examen que recuerdas en días distintos. No predice el resultado del examen.
 
+## Instalarla en el celular
+
+- **Android:** abre la página en Chrome o Brave y elige **Instalar aplicación** o **Agregar a pantalla de inicio** en el menú.
+- **iPhone:** ábrela en Safari, toca **Compartir** y luego **Agregar a pantalla de inicio**.
+
+Después de abrirla una vez con internet, también funciona sin conexión.
+
 ## Abrirla en tu computadora
 
 Los archivos JSON no cargan si abres `index.html` con doble clic. En la carpeta del proyecto, ejecuta:
